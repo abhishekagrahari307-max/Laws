@@ -178,7 +178,7 @@ export function App() {
           studiedIds={studiedIds}
         />
 
-        <main className="flex-1 min-w-0 w-full max-w-full overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+        <main className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
           <ErrorBoundary>
             <Suspense
               fallback={
