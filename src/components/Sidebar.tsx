@@ -18,6 +18,7 @@ import {
   ScrollText,
   Sparkles,
   Train,
+  X,
 } from 'lucide-react';
 import { ALL_PROVISIONS, ALL_STATUTES } from '../data';
 import { AppView, LanguageMode, LawLevel, StatuteId } from '../types/legal';
@@ -236,11 +237,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <aside className="relative w-76 max-w-[86vw] h-full bg-[var(--bg-secondary)] border-r border-[var(--border-subtle)] z-10 shadow-2xl">
-            {renderContent(false)}
+          <aside className="relative w-76 max-w-[86vw] h-full bg-[var(--bg-secondary)] border-r border-[var(--border-subtle)] z-10 shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between px-4 h-14 border-b border-[var(--border-subtle)] shrink-0">
+              <span className="font-legal-serif font-bold text-base text-[var(--text-primary)]">
+                VidhiSanhita · {lang === 'hi' ? 'मेनू' : 'Navigation'}
+              </span>
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close menu"
+                className="w-8 h-8 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0">{renderContent(false)}</div>
           </aside>
         </div>
       )}
