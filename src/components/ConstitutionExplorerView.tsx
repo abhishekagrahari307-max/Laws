@@ -1,0 +1,211 @@
+import React, { useState } from 'react';
+import { BookOpen, Compass, ScrollText } from 'lucide-react';
+import {
+  CONSTITUTION_AMENDMENTS,
+  CONSTITUTION_PARTS,
+  CONSTITUTION_PREAMBLE,
+  CONSTITUTION_SCHEDULES,
+} from '../data';
+import { AppView, LanguageMode, StatuteId } from '../types/legal';
+
+interface ConstitutionExplorerViewProps {
+  lang: LanguageMode;
+  onNavigate: (view: AppView, statute?: StatuteId | 'all') => void;
+}
+
+export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> = ({
+  lang,
+  onNavigate,
+}) => {
+  const [tab, setTab] = useState<'preamble' | 'parts' | 'schedules' | 'amendments'>('preamble');
+
+  return (
+    <div className="space-y-6 pb-16">
+      <div className="glass-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 text-xs font-mono-code text-[var(--accent-gold)]">
+            <Compass className="w-4 h-4" />
+            <span>26 Nov 1949 Adopted · 26 Jan 1950 Enforced</span>
+          </div>
+          <h1 className="font-legal-serif text-2xl sm:text-4xl font-bold text-[var(--text-primary)]">
+            {lang === 'hi'
+              ? 'भारत का संविधान — प्रस्तावना, 25 भाग, 12 अनुसूचियाँ व संशोधन'
+              : lang === 'en'
+              ? 'Constitution of India Architecture Explorer'
+              : 'Constitution Explorer · संविधान संरचना (प्रस्तावना, भाग व अनुसूचियाँ)'}
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('reader', 'constitution')}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-semibold shrink-0 cursor-pointer"
+        >
+          <BookOpen className="w-4 h-4" />
+          <span>{lang === 'hi' ? 'प्रमुख अनुच्छेद पढ़ें' : 'Read Landmark Articles'}</span>
+        </button>
+      </div>
+
+      {/* Sub-navigation Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {(
+          [
+            { id: 'preamble', en: 'The Preamble', hi: 'उद्देशिका (प्रस्तावना)' },
+            { id: 'parts', en: '25 Parts (I–XXII)', hi: 'सभी 25 भाग' },
+            { id: 'schedules', en: '12 Schedules', hi: '12 अनुसूचियाँ' },
+            { id: 'amendments', en: 'Key Amendments', hi: 'प्रमुख संविधान संशोधन' },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
+              tab === item.id
+                ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] border-[var(--accent-gold)]/40'
+                : 'glass-card text-[var(--text-secondary)]'
+            }`}
+          >
+            {lang === 'hi' ? item.hi : lang === 'en' ? item.en : `${item.en} · ${item.hi}`}
+          </button>
+        ))}
+      </div>
+
+      {/* TAB 1: PREAMBLE */}
+      {tab === 'preamble' && (
+        <div className="grid lg:grid-cols-2 gap-6">
+          {lang !== 'hi' && (
+            <div className="glass-card rounded-3xl p-6 sm:p-8 border-2 border-[var(--accent-gold)]/30 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono-code uppercase tracking-widest text-[var(--accent-gold)]">
+                <ScrollText className="w-4 h-4" />
+                <span>The Constitution of India — Preamble</span>
+              </div>
+              <p className="font-legal-serif text-lg sm:text-xl text-[var(--text-primary)] leading-relaxed">
+                {CONSTITUTION_PREAMBLE.opening}
+              </p>
+              <div className="font-legal-serif text-xl sm:text-2xl font-bold tracking-wide text-[var(--accent-teal)] py-2 border-y border-[var(--border-subtle)]">
+                {CONSTITUTION_PREAMBLE.sovereignLine}
+              </div>
+              <div className="space-y-2.5 pl-3 border-l-2 border-[var(--accent-gold)]">
+                {CONSTITUTION_PREAMBLE.pillars.map((p) => (
+                  <p key={p.label} className="font-legal-serif text-base sm:text-lg text-[var(--text-primary)]">
+                    <strong className="text-[var(--accent-gold)] tracking-wide">{p.label}</strong>,{' '}
+                    {p.detail}
+                  </p>
+                ))}
+              </div>
+              <p className="font-legal-serif italic text-base text-[var(--text-secondary)] pt-2">
+                {CONSTITUTION_PREAMBLE.closing}
+              </p>
+              <p className="text-xs text-[var(--text-muted)] pt-3 border-t border-[var(--border-subtle)]">
+                {CONSTITUTION_PREAMBLE.note}
+              </p>
+            </div>
+          )}
+
+          {(lang === 'hi' || lang === 'bilingual' || lang === 'en') && (
+            <div className="glass-card rounded-3xl p-6 sm:p-8 border-2 border-[var(--border-strong)] space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono-code uppercase tracking-widest text-[var(--accent-teal)]">
+                <ScrollText className="w-4 h-4" />
+                <span>भारत का संविधान — उद्देशिका (अधिकृत हिंदी पाठ)</span>
+              </div>
+              <p className="font-hindi text-base sm:text-lg text-[var(--text-primary)] leading-relaxed">
+                <strong>हम, भारत के लोग</strong>, भारत को एक
+              </p>
+              <div className="font-hindi text-lg sm:text-xl font-bold text-[var(--accent-gold)] py-2 border-y border-[var(--border-subtle)]">
+                संपूर्ण प्रभुत्व-संपन्न समाजवादी पंथनिरपेक्ष लोकतंत्रात्मक गणराज्य
+              </div>
+              <div className="space-y-2.5 pl-3 border-l-2 border-[var(--accent-teal)] font-hindi text-sm sm:text-base text-[var(--text-primary)]">
+                <p>बनाने के लिए, तथा उसके समस्त नागरिकों को:</p>
+                <p>
+                  <strong className="text-[var(--accent-teal)]">न्याय</strong> — सामाजिक, आर्थिक और राजनीतिक;
+                </p>
+                <p>
+                  <strong className="text-[var(--accent-teal)]">विचार, अभिव्यक्ति, विश्वास, धर्म और उपासना की स्वतंत्रता</strong>;
+                </p>
+                <p>
+                  <strong className="text-[var(--accent-teal)]">प्रतिष्ठा और अवसर की समता</strong> प्राप्त कराने के लिए, तथा उन सब में
+                </p>
+                <p>
+                  व्यक्ति की गरिमा और राष्ट्र की एकता और अखंडता सुनिश्चित करने वाली{' '}
+                  <strong className="text-[var(--accent-teal)]">बंधुता</strong> बढ़ाने के लिए
+                </p>
+              </div>
+              <p className="font-hindi text-sm sm:text-base text-[var(--text-secondary)] pt-2">
+                दृढ़संकल्प होकर अपनी इस संविधान सभा में आज तारीख 26 नवंबर, 1949 ई. (मिति मार्गशीर्ष शुक्ला सप्तमी, संवत् दो हजार छह विक्रमी) को एतद्द्वारा इस संविधान को अंगीकृत, अधिनियमित और आत्मार्पित करते हैं।
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: 25 PARTS */}
+      {tab === 'parts' && (
+        <div className="grid md:grid-cols-2 gap-4">
+          {CONSTITUTION_PARTS.map((pt) => (
+            <div key={pt.partNumber} className="glass-card rounded-2xl p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-code text-xs font-bold px-2.5 py-0.5 rounded bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+                  {pt.partNumber}
+                </span>
+                <span className="font-mono-code text-xs text-[var(--accent-gold)]">
+                  {pt.articlesRange}
+                </span>
+              </div>
+              <h3 className="font-legal-serif text-lg font-bold text-[var(--text-primary)]">
+                {pt.title}
+              </h3>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{pt.keyTopics}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* TAB 3: 12 SCHEDULES */}
+      {tab === 'schedules' && (
+        <div className="grid md:grid-cols-2 gap-4">
+          {CONSTITUTION_SCHEDULES.map((sch) => (
+            <div key={sch.number} className="glass-card rounded-2xl p-5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-code text-xs font-bold px-2.5 py-0.5 rounded bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
+                  Schedule {sch.number} · अनुसूची {sch.number}
+                </span>
+                <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                  {sch.articlesLinked}
+                </span>
+              </div>
+              <h3 className="font-legal-serif text-lg font-bold text-[var(--text-primary)]">
+                {sch.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                {sch.keyDetails}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* TAB 4: LANDMARK AMENDMENTS */}
+      {tab === 'amendments' && (
+        <div className="space-y-3">
+          {CONSTITUTION_AMENDMENTS.map((am) => (
+            <div key={am.number} className="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+                    {am.number} ({am.year})
+                  </span>
+                  <span className="text-xs font-semibold text-[var(--accent-gold)]">
+                    {am.knownAs}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                  {am.keyChanges}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
