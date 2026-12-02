@@ -1,0 +1,566 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Bookmark,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileEdit,
+  Filter,
+  Gavel,
+  Lightbulb,
+  Search,
+  Sparkles,
+} from 'lucide-react';
+import { ALL_PROVISIONS, ALL_STATUTES, STATUTE_BY_ID } from '../data';
+import {
+  LanguageMode,
+  ProvisionImportance,
+  StatuteId,
+} from '../types/legal';
+
+interface StatuteReaderViewProps {
+  lang: LanguageMode;
+  selectedStatute: StatuteId | 'all';
+  onSelectStatute: (statute: StatuteId | 'all') => void;
+  bookmarks: string[];
+  onToggleBookmark: (id: string) => void;
+  studiedIds: string[];
+  onToggleStudied: (id: string) => void;
+  notes: Record<string, string>;
+  onSaveNote: (id: string, text: string) => void;
+  highlightedProvisionId?: string | null;
+}
+
+export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
+  lang,
+  selectedStatute,
+  onSelectStatute,
+  bookmarks,
+  onToggleBookmark,
+  studiedIds,
+  onToggleStudied,
+  notes,
+  onSaveNote,
+  highlightedProvisionId,
+}) => {
+  const [query, setQuery] = useState('');
+  const [importanceFilter, setImportanceFilter] = useState<ProvisionImportance | 'all'>('all');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [openNoteIds, setOpenNoteIds] = useState<Record<string, boolean>>({});
+
+  const activeStatuteMeta =
+    selectedStatute !== 'all' ? STATUTE_BY_ID[selectedStatute] : null;
+
+  const filteredProvisions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ALL_PROVISIONS.filter((p) => {
+      if (selectedStatute !== 'all' && p.statuteId !== selectedStatute) return false;
+      if (importanceFilter !== 'all' && p.importance !== importanceFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        p.sectionLabel,
+        p.hindiSectionLabel || '',
+        p.numberKey,
+        p.title,
+        p.hindiTitle || '',
+        p.chapter,
+        p.formerProvision || '',
+        p.statutoryText,
+        p.hindiText || '',
+        ...(p.simplifiedPoints || []),
+        ...(p.hindiPoints || []),
+        p.landmarkCase?.name || '',
+        ...p.tags,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [selectedStatute, importanceFilter, query]);
+
+  const handleCopyCitation = (id: string, textToCopy: string) => {
+    navigator.clipboard?.writeText(textToCopy);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+  };
+
+  return (
+    <div className="space-y-6 pb-16">
+      {/* Horizontal Statute / Subject Selector */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-2">
+        <button
+          type="button"
+          onClick={() => onSelectStatute('all')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
+            selectedStatute === 'all'
+              ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-sm'
+              : 'glass-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          {lang === 'hi'
+            ? `सभी कानून (${ALL_PROVISIONS.length})`
+            : lang === 'en'
+            ? `All Laws (${ALL_PROVISIONS.length})`
+            : `All Laws · सभी अधिनियम (${ALL_PROVISIONS.length})`}
+        </button>
+
+        {ALL_STATUTES.map((st) => {
+          const active = selectedStatute === st.id;
+          return (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => onSelectStatute(st.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
+                active
+                  ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-sm'
+                  : 'glass-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {lang === 'hi'
+                ? st.hindiShortName || st.hindiTitle
+                : lang === 'en'
+                ? st.shortName
+                : `${st.shortName} · ${st.hindiShortName || ''}`}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Gazette Header Banner for Selected Statute */}
+      {activeStatuteMeta ? (
+        <div className="glass-card rounded-2xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-code text-[var(--accent-gold)]">
+            <span>{activeStatuteMeta.actNumber}</span>
+            <span>
+              Enacted: {activeStatuteMeta.enactedDate} · Enforced: {activeStatuteMeta.enforcedDate}
+            </span>
+          </div>
+
+          <div>
+            {lang !== 'hi' && (
+              <h1 className="font-legal-serif text-2xl sm:text-4xl font-bold text-[var(--text-primary)]">
+                {activeStatuteMeta.title}
+              </h1>
+            )}
+            {(lang === 'hi' || lang === 'bilingual') && (
+              <h2
+                className={`font-hindi font-bold ${
+                  lang === 'hi'
+                    ? 'text-2xl sm:text-3xl text-[var(--text-primary)]'
+                    : 'text-base sm:text-lg text-[var(--accent-teal)] mt-1'
+                }`}
+              >
+                {activeStatuteMeta.hindiTitle}
+              </h2>
+            )}
+          </div>
+
+          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+            {lang === 'hi' && activeStatuteMeta.hindiOverview
+              ? activeStatuteMeta.hindiOverview
+              : lang === 'bilingual' && activeStatuteMeta.hindiOverview
+              ? `${activeStatuteMeta.overview} — ${activeStatuteMeta.hindiOverview}`
+              : activeStatuteMeta.overview}
+          </p>
+
+          <div className="flex flex-wrap gap-2 pt-1 text-xs font-mono-code text-[var(--text-muted)]">
+            <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
+              {activeStatuteMeta.totalUnitsLabel}
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
+              {activeStatuteMeta.chaptersLabel}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="glass-card rounded-2xl p-6">
+          <h1 className="font-legal-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
+            {lang === 'hi'
+              ? 'संपूर्ण भारतीय विधि, अनुच्छेद एवं धारा निर्देशिका'
+              : lang === 'en'
+              ? 'Unified Directory of Indian Laws, Articles & Statutory Sections'
+              : 'Unified Indian Laws & Bare Acts Directory · संपूर्ण धारा एवं अनुच्छेद संकलन'}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1.5">
+            {lang === 'hi'
+              ? 'भारतीय संविधान, BNSS 2023, BNS 2023, BSA 2023, भारतीय संविदा अधिनियम 1872, माल विक्रय अधिनियम 1930 तथा प्रमुख वाणिज्यिक व नागरिक अधिनियम।'
+              : 'Browse and filter across Constitution of India, BNSS/BNS/BSA 2023, Indian Contract Act 1872, Sale of Goods Act 1930, Partnership, Companies, NI Act, Consumer, RTI & Cyber Laws.'}
+          </p>
+        </div>
+      )}
+
+      {/* Search & Importance Filter Toolbar */}
+      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-[var(--accent-teal)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              lang === 'hi'
+                ? 'धारा संख्या, शीर्षक, केस लॉ या शब्द खोजें (जैसे: 173, 21, 73, ज़ीरो एफआईआर, अवयस्क)...'
+                : 'Filter by Section/Article no., keyword, case name or Hindi term (e.g., 173, 21, 73, Caveat Emptor)...'
+            }
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] focus:outline-none text-sm text-[var(--text-primary)]"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto">
+          <Filter className="w-4 h-4 text-[var(--text-muted)] shrink-0 mr-1" />
+          {(
+            [
+              { id: 'all', en: 'All', hi: 'सभी' },
+              { id: 'landmark', en: 'Landmark', hi: 'ऐतिहासिक' },
+              { id: 'reform-2023', en: '2023 Reforms', hi: '2023 नए सुधार' },
+              { id: 'core', en: 'Core Exam', hi: 'परीक्षा विशेष' },
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setImportanceFilter(f.id)}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
+                importanceFilter === f.id
+                  ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] border-[var(--accent-gold)]/40'
+                  : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {lang === 'hi' ? f.hi : lang === 'en' ? f.en : `${f.en} · ${f.hi}`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="text-xs text-[var(--text-muted)] font-mono-code">
+        Showing {filteredProvisions.length} statutory provision blocks
+      </div>
+
+      {/* Provision Cards List */}
+      <div className="space-y-5">
+        {filteredProvisions.map((prov) => {
+          const stMeta = STATUTE_BY_ID[prov.statuteId];
+          const isBookmarked = bookmarks.includes(prov.id);
+          const isStudied = studiedIds.includes(prov.id);
+          const noteText = notes[prov.id] || '';
+          const noteOpen = openNoteIds[prov.id] || Boolean(noteText);
+          const isHighlighted = highlightedProvisionId === prov.id;
+
+          return (
+            <article
+              key={prov.id}
+              id={prov.id}
+              className={`glass-card rounded-2xl p-5 sm:p-6 space-y-4 transition ${
+                isHighlighted ? 'ring-2 ring-[var(--accent-teal)]' : ''
+              }`}
+            >
+              {/* Top Meta Badges */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] border border-[var(--border-strong)]">
+                    {lang === 'hi' && prov.hindiSectionLabel
+                      ? prov.hindiSectionLabel
+                      : lang === 'bilingual' && prov.hindiSectionLabel
+                      ? `${prov.sectionLabel} · ${prov.hindiSectionLabel}`
+                      : prov.sectionLabel}
+                  </span>
+
+                  <span className="text-xs font-medium px-2.5 py-1 rounded-lg bg-[var(--bg-input)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                    {lang === 'hi' ? stMeta.hindiShortName || stMeta.shortName : stMeta.shortName}
+                  </span>
+
+                  {prov.formerProvision && (
+                    <span className="font-mono-code text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/12 text-amber-400 border border-amber-500/25">
+                      Formerly: {prov.formerProvision}
+                    </span>
+                  )}
+
+                  {prov.importance === 'reform-2023' && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400">
+                      <Sparkles className="w-3 h-3" /> 2023 Reform
+                    </span>
+                  )}
+                </div>
+
+                {/* Chapter Label */}
+                <span className="text-xs text-[var(--text-muted)]">
+                  {lang === 'hi' && prov.hindiChapter ? prov.hindiChapter : prov.chapter}
+                </span>
+              </div>
+
+              {/* Provision Title */}
+              <div>
+                {lang !== 'hi' && (
+                  <h3 className="font-legal-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)] leading-snug">
+                    {prov.title}
+                  </h3>
+                )}
+                {(lang === 'hi' || lang === 'bilingual') && prov.hindiTitle && (
+                  <p
+                    className={`font-hindi font-bold ${
+                      lang === 'hi'
+                        ? 'text-xl text-[var(--text-primary)]'
+                        : 'text-base text-[var(--accent-gold)] mt-1'
+                    }`}
+                  >
+                    {prov.hindiTitle}
+                  </p>
+                )}
+              </div>
+
+              {/* Statutory Text Block(s) */}
+              <div
+                className={`grid gap-4 ${
+                  lang === 'bilingual' && prov.hindiText ? 'lg:grid-cols-2' : 'grid-cols-1'
+                }`}
+              >
+                {lang !== 'hi' && (
+                  <div className="p-4 rounded-xl bg-[var(--bg-input)] border-l-4 border-[var(--accent-teal)] space-y-1.5">
+                    <div className="text-[11px] font-mono-code uppercase tracking-wider text-[var(--accent-teal)]">
+                      Statutory Provision &amp; Legal Rule (English)
+                    </div>
+                    <p className="text-sm text-[var(--text-primary)] leading-relaxed">
+                      {prov.statutoryText}
+                    </p>
+                  </div>
+                )}
+
+                {(lang === 'hi' || lang === 'bilingual') && prov.hindiText && (
+                  <div className="p-4 rounded-xl bg-[var(--bg-input)] border-l-4 border-[var(--accent-gold)] space-y-1.5">
+                    <div className="text-[11px] font-mono-code uppercase tracking-wider text-[var(--accent-gold)]">
+                      विधिक उपबंध एवं सार (हिंदी)
+                    </div>
+                    <p className="text-sm font-hindi text-[var(--text-primary)] leading-relaxed">
+                      {prov.hindiText}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Simplified Key Essentials */}
+              <div
+                className={`grid gap-4 ${
+                  lang === 'bilingual' && prov.hindiPoints?.length ? 'lg:grid-cols-2' : 'grid-cols-1'
+                }`}
+              >
+                {lang !== 'hi' && prov.simplifiedPoints.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Key Essentials &amp; Exam Notes
+                    </h4>
+                    <ul className="space-y-1.5">
+                      {prov.simplifiedPoints.map((pt, idx) => (
+                        <li
+                          key={idx}
+                          className="text-xs sm:text-sm text-[var(--text-secondary)] flex items-start gap-2.5 leading-relaxed"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-teal)] mt-2 shrink-0" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {(lang === 'hi' || lang === 'bilingual') &&
+                  prov.hindiPoints &&
+                  prov.hindiPoints.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        प्रमुख बिंदु एवं सरल व्याख्या
+                      </h4>
+                      <ul className="space-y-1.5">
+                        {prov.hindiPoints.map((pt, idx) => (
+                          <li
+                            key={idx}
+                            className="text-xs sm:text-sm font-hindi text-[var(--text-secondary)] flex items-start gap-2.5 leading-relaxed"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-gold)] mt-2 shrink-0" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+              </div>
+
+              {/* Statutory Illustration (if available) */}
+              {(prov.illustration || prov.hindiIllustration) && (
+                <div className="p-3.5 rounded-xl bg-emerald-500/8 border border-emerald-500/25 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                    <Lightbulb className="w-4 h-4" />
+                    <span>
+                      {lang === 'hi'
+                        ? 'सांविधिक दृष्टांत / उदाहरण'
+                        : lang === 'en'
+                        ? 'Statutory Illustration'
+                        : 'Statutory Illustration · दृष्टांत'}
+                    </span>
+                  </div>
+                  {lang !== 'hi' && prov.illustration && (
+                    <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+                      {prov.illustration}
+                    </p>
+                  )}
+                  {(lang === 'hi' || lang === 'bilingual') && prov.hindiIllustration && (
+                    <p className="text-xs sm:text-sm font-hindi text-[var(--text-secondary)] leading-relaxed">
+                      {prov.hindiIllustration}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Landmark Case Law Box (if available) */}
+              {prov.landmarkCase && (
+                <div className="p-3.5 rounded-xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/25 space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent-gold)]">
+                      <Gavel className="w-3.5 h-3.5" />
+                      <span>{prov.landmarkCase.name}</span>
+                    </span>
+                    <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                      {prov.landmarkCase.citation}
+                    </span>
+                  </div>
+                  {lang !== 'hi' && (
+                    <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+                      {prov.landmarkCase.principle}
+                    </p>
+                  )}
+                  {(lang === 'hi' || lang === 'bilingual') && prov.landmarkCase.hindiPrinciple && (
+                    <p className="text-xs sm:text-sm font-hindi text-[var(--text-secondary)] leading-relaxed">
+                      {prov.landmarkCase.hindiPrinciple}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Action Bar + Personal Note Editor */}
+              <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onToggleStudied(prov.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border ${
+                      isStudied
+                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35'
+                        : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>
+                      {isStudied
+                        ? lang === 'hi'
+                          ? 'पढ़ लिया ✓'
+                          : 'Studied ✓'
+                        : lang === 'hi'
+                        ? 'पूर्ण चिह्नित करें'
+                        : 'Mark Studied'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onToggleBookmark(prov.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer border ${
+                      isBookmarked
+                        ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] border-[var(--accent-gold)]/40'
+                        : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Bookmark className="w-3.5 h-3.5" />
+                    <span>
+                      {isBookmarked
+                        ? lang === 'hi'
+                          ? 'बुकमार्क किया गया'
+                          : 'Bookmarked'
+                        : lang === 'hi'
+                        ? 'सेव करें'
+                        : 'Bookmark'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenNoteIds((prev) => ({ ...prev, [prov.id]: !noteOpen }))
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-input)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                  >
+                    <FileEdit className="w-3.5 h-3.5" />
+                    <span>{lang === 'hi' ? 'निजी नोट' : 'Add Note'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyCitation(
+                        prov.id,
+                        `${prov.sectionLabel}, ${stMeta.title} — ${prov.title}`
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-input)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                  >
+                    {copiedId === prov.id ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-emerald-400">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{lang === 'hi' ? 'उद्धरण कॉपी' : 'Copy Citation'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {prov.tags.slice(0, 3).map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[var(--bg-input)] text-[var(--text-muted)]"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Personal Study Note Box */}
+              {noteOpen && (
+                <div className="pt-2">
+                  <textarea
+                    rows={2}
+                    value={noteText}
+                    onChange={(e) => onSaveNote(prov.id, e.target.value)}
+                    placeholder={
+                      lang === 'hi'
+                        ? 'इस धारा पर अपने रिवीजन नोट्स यहाँ लिखें (यह स्वतः ब्राउज़र में सुरक्षित रहेगा)...'
+                        : 'Write your personal exam / case note for this section (auto-saved locally)...'
+                    }
+                    className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-strong)] text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none"
+                  />
+                </div>
+              )}
+            </article>
+          );
+        })}
+
+        {filteredProvisions.length === 0 && (
+          <div className="glass-card rounded-2xl p-10 text-center space-y-2">
+            <p className="text-base font-semibold text-[var(--text-primary)]">
+              {lang === 'hi' ? 'कोई मिलान धारा नहीं मिली' : 'No matching provisions found'}
+            </p>
+            <p className="text-xs text-[var(--text-muted)]">
+              {lang === 'hi'
+                ? 'कृपया खोज शब्द बदलें या "सभी कानून" फ़िल्टर चुनें।'
+                : 'Try clearing the search box or switching the Statute filter to "All Laws".'}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
