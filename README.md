@@ -1,26 +1,46 @@
-# VidhiSanhita — Complete Indian Laws, Acts & Constitutional Compendium
+# VidhiSanhita 2.0 (विधिसंहिता) — AI-Powered Indian Legal Learning Platform & Complete 4-Level Indian Laws + Government Services Encyclopedia
 
-An interactive, trilingual (**English · हिंदी · Bilingual**) Indian Legal Reference & Exam Mastery Platform covering:
+**Live Production URL (Vercel):** [https://vidhisanhita-indian-laws.vercel.app](https://vidhisanhita-indian-laws.vercel.app)  
+**Standalone Single-File Offline Edition:** [`/VidhiSanhita-Standalone.html`](https://vidhisanhita-indian-laws.vercel.app/VidhiSanhita-Standalone.html) · Local file: `standalone/VidhiSanhita-Standalone.html`
 
-- **Constitution of India, 1950** (*भारत का संविधान*) — Preamble, All 25 Parts, 12 Schedules, Key Amendments & Landmark Articles
-- **Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023** (*भारतीय नागरिक सुरक्षा संहिता*) — Zero FIR, e-FIR, Mandatory Forensics, Remand & Bail
-- **Bharatiya Nyaya Sanhita (BNS), 2023 & Bharatiya Sakshya Adhiniyam (BSA), 2023** — New Penal & Digital Evidence Codes
-- **Old ↔ New Criminal Law Converter** (`CrPC → BNSS`, `IPC → BNS`, `IEA → BSA`)
-- **Indian Contract Act, 1872** (*भारतीय संविदा अधिनियम*) — General Principles (Secs. 1–75) + Indemnity, Guarantee, Bailment, Pledge & Agency (Secs. 124–238)
-- **Sale of Goods Act, 1930** (*माल विक्रय अधिनियम*) — Goods, Conditions & Warranties, *Caveat Emptor*, Passing of Risk, *Nemo Dat* & Unpaid Seller Rights
-- **Indian Partnership Act 1932, Companies Act 2013, Negotiable Instruments Act 1881, Consumer Protection Act 2019, RTI Act 2005 & IT / DPDP Laws**
-- **Visual Notes & Tricks Section** — 6 Sticky-Notes Chapter Poster (with 1-Click PNG Image Download), 12-Yr Student Hinglish Real-Life Story & Top 10 Exam Points with Memory Tricks
-- **3D Flip Flashcards, MCQ Exam Engine, Landmark Judgments, Side-by-Side Distinctions, Latin Maxims & Personal Study Workspace**
+---
 
-## Quick Start
+## 🏛️ 4-Level Indian Legal Architecture (21 Statute Compendia · 12 Expanded Sectors)
 
+1. **Level 1 — Constitution & Fundamental Governance**
+   - Constitution of India, 1950 (Preamble, 25 Parts, 12 Schedules, Articles, 5 Writs, 106 Amendments)
+   - Government & Administrative Laws (RTI Act 2005, Lokpal 2013, CVC 2003, PCA 1988, CAT 1985, Public Records 1993, Official Languages 1963, CCS Rules, CPGRAMS)
+2. **Level 2 — Criminal, Civil & Commercial Laws**
+   - Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023 + CrPC 1973 Mapper
+   - Bharatiya Nyaya Sanhita (BNS), 2023 + IPC 1860 Mapper
+   - Bharatiya Sakshya Adhiniyam (BSA), 2023 + Evidence Act 1872 Mapper
+   - Indian Contract Act, 1872 · Sale of Goods Act, 1930 · Indian Partnership Act, 1932 · Companies Act, 2013 · Negotiable Instruments Act, 1881 · Consumer Protection Act, 2019
+3. **Level 3 — Departmental & Sectoral Laws**
+   - **🚆 Railway Laws:** Railways Act 1989, RCT Act 1987, RPF Act 1957, RP(UP) Act 1966, ₹8 Lakh Accident Compensation, Refund Rules 2015 (>3h delay 100% refund), RRB Recruitment, RailMadad 139
+   - **🚗 Transport & Parivahan:** Motor Vehicles Act 1988 (2019 Amend), CMVR Rule 139 (DigiLocker/mParivahan), E-Challan Penalties, Good Samaritan Sec. 134A, Hit-and-Run ₹2L & MACT Sec. 166, NH Act 1956, RTC Act 1950, Carriage by Road 2007
+   - **✈️ Aviation Laws:** Bharatiya Vayuyan Adhiniyam 2024 (with repealed Aircraft Act 1934 comparison), Aircraft Rules, AAI Act 1994, DGCA Passenger Charter
+   - **🚢 Maritime & Shipping:** Merchant Shipping, Major Port Authorities 2021, Inland Vessels 2021, Admiralty Act 2017, MARPOL
+   - **🏦 Banking & Finance:** RBI Act 1934, Banking Regulation 1949, SARFAESI 2002, RDB/DRT 1993, IBC 2016, PSS/UPI 2007 (3-Day Zero Liability), Insurance 1938, PMLA 2002, RBI Ombudsman
+   - **🏠 Property, Land & Housing:** Transfer of Property Act 1882, Registration Act 1908, Easements 1882, Specific Relief 1963 (2018 Amend), RERA 2016, Land Acquisition 2013, Stamp Act 1899
+   - **👨‍👩‍👧 Family & Personal Laws:** Hindu Marriage Act 1955, Hindu Succession Act 1956 (Sec. 6 Coparcenary), Special Marriage Act 1954, HAMA 1956, Guardians & Wards 1890, JJ Act 2015, PWDVA 2005, Dowry Prohibition 1961, Maintenance
+4. **Level 4 — Citizen Services, Cyber/IP, Health, Environment, Labour & State Laws**
+   - **💻 Cyber, Tech & IP:** IT Act 2000, DPDP Act 2023, Patents 1970, Trade Marks 1999, Copyright 1957, 1930 Cyber Helpline, E-Commerce Consumer Rules
+   - **🏥 Health & Medical:** NMC Act 2019, Clinical Establishments 2010, Drugs & Cosmetics 1940, Pharmacy 1948, Mental Healthcare 2017, MTP Act 1971 (2021 Amend), FSSAI 2006
+   - **🌱 Environment, Agriculture & Labour:** EPA 1986, Air 1981, Water 1974, Wildlife 1972, Biodiversity 2002, ECA 1955, Seeds 1966; RTE 2009, UGC/AICTE/NCTE; 4 New Labour Codes (Wages, IR, Social Security, OSHWC) + EPF/ESI
+   - **🗺️ State Laws Explorer:** UP, Maharashtra, Delhi, Bihar, Rajasthan, Madhya Pradesh, Karnataka, Tamil Nadu
+
+---
+
+## ✨ Key Modules & Features
+- **🤖 AI Legal Study Assistant:** Ask legal questions, explain sections, get Hinglish case-law stories, generate chapter notes, MCQs & Mains IRAC questions, and summarize pasted legal documents *(strictly presented as educational assistance, not personal legal advice)*.
+- **📌 3-in-1 Visual Learning System (All 15 Boards):** 6-Sticky-Notes One-Frame Poster (with `2400×1560` Ultra-HD `.PNG` download), 12-Yr Hinglish Explanation + Real-Life Story + Golden Rules, and 10 Exam Points + 10 Memory Tricks.
+- **🧮 Citizen Hub & Legal Calculators:** Sec. 138 Cheque Bounce Deadline Calculator, Railway Refund Calculator, Consumer Commission Jurisdiction Finder, Employee Gratuity Calculator, 5 Legal Draft Templates, Dept. Directory, Rules/Repeals Tracker, and State Laws Explorer.
+- **🎯 Advanced Test & Revision Engine:** 3D Flip Flashcards, Chapter Practice, Timed Mock Test (with `-0.25` negative marking option), PYQ Mode, Separate Wrong-Answers Practice Bank, Spaced-Repetition Revision Planner, PDF Export, and Schema-Validated JSON Backup/Restore.
+- **📲 PWA Offline Support:** Includes `manifest.webmanifest` + `sw.js` Service Worker + `React.lazy` code-splitting.
+
+## 🚀 Local Development & Build
 ```bash
 npm install
 npm run dev
-```
-
-## Production Build
-
-```bash
 npm run build
 ```

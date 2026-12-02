@@ -3,6 +3,8 @@ import {
   ArrowLeftRight,
   ArrowRight,
   BookOpen,
+  Bot,
+  Building2,
   CheckCircle2,
   CheckSquare,
   Columns,
@@ -13,6 +15,7 @@ import {
   ScrollText,
   Search,
   Sparkles,
+  Train,
 } from 'lucide-react';
 import {
   ALL_CRIMINAL_MAPPINGS,
@@ -134,16 +137,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => onNavigate('reader', 'all')}
+                onClick={() => onNavigate('ai-assistant')}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-white font-semibold text-sm shadow-md transition cursor-pointer"
               >
-                <BookOpen className="w-4 h-4" />
+                <Bot className="w-4 h-4" />
                 <span>
                   {lang === 'hi'
-                    ? 'सभी कानून व धाराएँ पढ़ें'
-                    : lang === 'en'
-                    ? 'Explore All Laws & Sections'
-                    : 'Explore All Laws · सभी कानून पढ़ें'}
+                    ? 'AI विधिक सहायक पूछें'
+                    : 'Ask AI Legal Assistant'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -156,31 +157,46 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <Sparkles className="w-4 h-4" />
                 <span>
                   {lang === 'hi'
-                    ? 'विज़ुअल स्टिकी नोट्स + 10 ट्रिक्स'
-                    : 'Visual Sticky Notes + Hinglish + 10 Tricks'}
+                    ? '15 विज़ुअल स्टिकी नोट्स + 10 ट्रिक्स'
+                    : '15 Visual Sticky Posters + 10 Tricks'}
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate('mapper')}
+                onClick={() => onNavigate('railway-parivahan')}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
               >
-                <ArrowLeftRight className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Train className="w-4 h-4 text-[var(--accent-teal)]" />
                 <span>
                   {lang === 'hi'
-                    ? 'CrPC/IPC ↔ BNSS/BNS कन्वर्टर'
-                    : 'CrPC/IPC ↔ BNSS/BNS Mapper'}
+                    ? '🚆 रेलवे व परिवहन (Parivahan)'
+                    : '🚆 Railway & Parivahan Explorer'}
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => onNavigate('mcq')}
+                onClick={() => onNavigate('citizen-gov-hub')}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
               >
-                <CheckSquare className="w-4 h-4 text-[var(--accent-teal)]" />
-                <span>{lang === 'hi' ? 'MCQ टेस्ट शुरू करें' : 'Start MCQ Practice'}</span>
+                <Building2 className="w-4 h-4 text-[var(--accent-gold)]" />
+                <span>
+                  {lang === 'hi'
+                    ? 'नागरिक सेवाएँ व विधिक कैलकुलेटर'
+                    : 'Citizen Hub, Forms & Calculators'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('reader', 'all')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4 text-[var(--accent-teal)]" />
+                <span>
+                  {lang === 'hi' ? 'सभी 21 कानून व धाराएँ' : 'All 21 Laws & Sections'}
+                </span>
               </button>
             </div>
           </div>
@@ -288,10 +304,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </span>
             <h2 className="font-legal-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1">
               {lang === 'hi'
-                ? 'सभी 10 प्रमुख कानून, संहिताएँ एवं अधिनियम'
+                ? 'सभी 21 केंद्रीय व विभागीय कानून (Level 1 से Level 4)'
                 : lang === 'en'
-                ? 'Complete 10-Subject Statutory Library'
-                : 'Complete 10-Subject Statutory Library · सभी प्रमुख अधिनियम'}
+                ? 'Complete 21-Law & 12-Sector Encyclopedia (Levels 1–4)'
+                : 'Complete 21-Law Encyclopedia · सभी 21 अधिनियम व विभागीय कानून (Levels 1–4)'}
             </h2>
           </div>
           <button
@@ -325,10 +341,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
                         accentBadgeMap[st.accentColor] || accentBadgeMap.teal
                       }`}
                     >
-                      {st.category}
+                      L{st.level || 2} · {st.category}
                     </span>
                     <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                      {sectionCount} {lang === 'hi' ? 'विस्तृत खंड' : 'Modules'}
+                      {sectionCount} {lang === 'hi' ? 'खंड' : 'Secs'}
                     </span>
                   </div>
 

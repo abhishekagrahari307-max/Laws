@@ -10,15 +10,44 @@ export type StatuteId =
   | 'partnership'
   | 'companies'
   | 'nia'
-  | 'consumer-rti-cyber';
+  | 'consumer-rti-cyber'
+  | 'railway'
+  | 'parivahan'
+  | 'aviation'
+  | 'maritime'
+  | 'banking'
+  | 'admin-gov'
+  | 'property'
+  | 'family'
+  | 'cyber-ip'
+  | 'health-medical'
+  | 'env-edu-labour';
+
+export type LawLevel = 1 | 2 | 3 | 4;
+
+export type InstrumentCategory =
+  | 'Central Act'
+  | 'Sectoral & Departmental'
+  | 'Rules & Regulations'
+  | 'State & Citizen Framework';
+
+export type LegislativeStatus =
+  | 'In Force'
+  | 'New Enactment (2023-25)'
+  | 'Amended & Modernized'
+  | 'Includes Repealed Comparison';
 
 export type AppView =
   | 'landing'
+  | 'ai-assistant'
   | 'smart-study'
   | 'reader'
   | 'mapper'
   | 'constitution-explorer'
+  | 'railway-parivahan'
+  | 'citizen-gov-hub'
   | 'cases'
+  | 'dictionary'
   | 'comparisons'
   | 'maxims'
   | 'flashcards'
@@ -36,7 +65,20 @@ export interface StatuteMeta {
   actNumber: string;
   enactedDate: string;
   enforcedDate: string;
-  category: 'Constitutional' | 'Criminal & Procedural' | 'Mercantile & Contract' | 'Corporate & Civic';
+  category:
+    | 'Constitutional'
+    | 'Criminal & Procedural'
+    | 'Mercantile & Contract'
+    | 'Corporate & Civic'
+    | 'Transport & Mobility'
+    | 'Banking & Governance'
+    | 'Property & Family'
+    | 'Cyber, Health & Labour';
+  level?: LawLevel;
+  instrumentCategory?: InstrumentCategory;
+  legislativeStatus?: LegislativeStatus;
+  ministry?: string;
+  repealedNote?: string;
   totalUnitsLabel: string;
   chaptersLabel: string;
   tagline: string;
@@ -59,6 +101,8 @@ export interface LegalProvision {
   title: string;
   hindiTitle?: string;
   formerProvision?: string;
+  instrumentType?: 'Central Act' | 'State Act' | 'Rules' | 'Regulations' | 'Notification';
+  legalStatus?: 'Active' | 'New Law' | 'Amended' | 'Repealed/Replaced Reference';
   importance: ProvisionImportance;
   statutoryText: string;
   hindiText?: string;
@@ -78,14 +122,19 @@ export interface LegalProvision {
 
 export interface CriminalLawMapping {
   id: string;
-  codePair: 'CrPC-BNSS' | 'IPC-BNS' | 'IEA-BSA';
+  codePair: 'CrPC-BNSS' | 'IPC-BNS' | 'IEA-BSA' | 'SECTORAL-REFORM';
   oldAct: string;
   oldSection: string;
   newAct: string;
   newSection: string;
   topic: string;
   hindiTopic?: string;
-  changeType: 'New Provision' | 'Major Reform' | 'Timeline Added' | 'Modified & Modernized' | 'Consolidated';
+  changeType:
+    | 'New Provision'
+    | 'Major Reform'
+    | 'Timeline Added'
+    | 'Modified & Modernized'
+    | 'Consolidated';
   summaryOfChange: string;
   hindiSummary?: string;
   practicalImpact: string;
@@ -132,6 +181,7 @@ export interface LandmarkCase {
   issue: string;
   held: string;
   hindiHeld?: string;
+  hinglishStory?: string;
   significance: string;
   hindiSignificance?: string;
 }
@@ -183,6 +233,8 @@ export interface McqQuestion {
   statuteId: StatuteId;
   sectionRef: string;
   difficulty: 'Foundation' | 'Intermediate' | 'Judiciary / Exam';
+  isPyq?: boolean;
+  examTag?: string;
   question: string;
   hindiQuestion: string;
   options: [string, string, string, string];
@@ -190,4 +242,30 @@ export interface McqQuestion {
   correctIndex: 0 | 1 | 2 | 3;
   explanation: string;
   hindiExplanation: string;
+}
+
+export interface LegalDictionaryEntry {
+  id: string;
+  term: string;
+  hindiTerm: string;
+  category:
+    | 'Constitutional'
+    | 'Criminal & Evidence'
+    | 'Civil & Contract'
+    | 'Property & Family'
+    | 'Banking & Corporate'
+    | 'Latin & Procedural';
+  definition: string;
+  hindiDefinition: string;
+  hinglishExplain: string;
+  linkedSection: string;
+}
+
+export interface RevisionPlanItem {
+  id: string;
+  statuteId: StatuteId;
+  topicTitle: string;
+  targetDate: string;
+  stage: 'Day 1' | 'Day 3' | 'Day 7' | 'Day 21' | 'Completed';
+  completed: boolean;
 }

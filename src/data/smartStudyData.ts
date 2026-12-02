@@ -46,6 +46,9 @@ export interface SmartStudyChapter {
     ExamTrickPoint,
     ExamTrickPoint
   ];
+  goldenRules?: string[];
+  importantSections?: { ref: string; summary: string }[];
+  faqs?: { q: string; a: string }[];
 }
 
 export const SMART_STUDY_CHAPTERS: SmartStudyChapter[] = [

@@ -1,21 +1,59 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { CaseLawsView } from './components/CaseLawsView';
-import { ComparisonsView } from './components/ComparisonsView';
-import { ConstitutionExplorerView } from './components/ConstitutionExplorerView';
-import { CriminalMapperView } from './components/CriminalMapperView';
-import { FlashcardsView } from './components/FlashcardsView';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { LandingView } from './components/LandingView';
-import { MaximsView } from './components/MaximsView';
-import { McqQuizView } from './components/McqQuizView';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
-import { SmartStudyView } from './components/SmartStudyView';
-import { StatuteReaderView } from './components/StatuteReaderView';
-import { WorkspaceView } from './components/WorkspaceView';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { AppView, LanguageMode, StatuteId } from './types/legal';
+import { AppView, LanguageMode, RevisionPlanItem, StatuteId } from './types/legal';
+import { VidhiSanhitaBackupPayload } from './utils/storageValidator';
+
+// Code-split views via React.lazy for instant initial load
+const AiAssistantView = lazy(() =>
+  import('./components/AiAssistantView').then((m) => ({ default: m.AiAssistantView }))
+);
+const SmartStudyView = lazy(() =>
+  import('./components/SmartStudyView').then((m) => ({ default: m.SmartStudyView }))
+);
+const RailwayParivahanView = lazy(() =>
+  import('./components/RailwayParivahanView').then((m) => ({ default: m.RailwayParivahanView }))
+);
+const CitizenGovHubView = lazy(() =>
+  import('./components/CitizenGovHubView').then((m) => ({ default: m.CitizenGovHubView }))
+);
+const StatuteReaderView = lazy(() =>
+  import('./components/StatuteReaderView').then((m) => ({ default: m.StatuteReaderView }))
+);
+const CriminalMapperView = lazy(() =>
+  import('./components/CriminalMapperView').then((m) => ({ default: m.CriminalMapperView }))
+);
+const ConstitutionExplorerView = lazy(() =>
+  import('./components/ConstitutionExplorerView').then((m) => ({
+    default: m.ConstitutionExplorerView,
+  }))
+);
+const CaseLawsView = lazy(() =>
+  import('./components/CaseLawsView').then((m) => ({ default: m.CaseLawsView }))
+);
+const ComparisonsView = lazy(() =>
+  import('./components/ComparisonsView').then((m) => ({ default: m.ComparisonsView }))
+);
+const LegalDictionaryView = lazy(() =>
+  import('./components/LegalDictionaryView').then((m) => ({ default: m.LegalDictionaryView }))
+);
+const MaximsView = lazy(() =>
+  import('./components/MaximsView').then((m) => ({ default: m.MaximsView }))
+);
+const FlashcardsView = lazy(() =>
+  import('./components/FlashcardsView').then((m) => ({ default: m.FlashcardsView }))
+);
+const McqQuizView = lazy(() =>
+  import('./components/McqQuizView').then((m) => ({ default: m.McqQuizView }))
+);
+const WorkspaceView = lazy(() =>
+  import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView }))
+);
 
 export function App() {
   const [currentView, setCurrentView] = useState<AppView>('landing');
@@ -35,6 +73,11 @@ export function App() {
     []
   );
   const [bestQuizScore, setBestQuizScore] = useLocalStorage<number>('laws_best_mcq', 0);
+  const [wrongMcqIds, setWrongMcqIds] = useLocalStorage<string[]>('laws_wrong_mcqs', []);
+  const [revisionPlan, setRevisionPlan] = useLocalStorage<RevisionPlanItem[]>(
+    'laws_revision_plan',
+    []
+  );
 
   const scrollProgress = useScrollProgress();
   useScrollReveal(`${currentView}-${selectedStatute}-${lang}`);
@@ -74,7 +117,7 @@ export function App() {
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-    }, 120);
+    }, 150);
   }, []);
 
   const toggleIdInList = (
@@ -96,6 +139,18 @@ export function App() {
     });
   };
 
+  const handleRestoreBackup = (data: VidhiSanhitaBackupPayload) => {
+    setLang(data.lang);
+    setTheme(data.theme);
+    setBookmarks(data.bookmarks);
+    setStudiedIds(data.studiedIds);
+    setMasteredFlashcards(data.masteredFlashcards);
+    setBestQuizScore(data.bestQuizScore);
+    setWrongMcqIds(data.wrongMcqIds);
+    setNotes(data.notes);
+    setRevisionPlan(data.revisionPlan);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <Navbar
@@ -111,7 +166,7 @@ export function App() {
         onNavigate={(v) => handleNavigate(v)}
       />
 
-      <div className="flex flex-1 max-w-[1600px] w-full mx-auto">
+      <div className="flex flex-1 max-w-[1640px] w-full mx-auto">
         <Sidebar
           currentView={currentView}
           selectedStatute={selectedStatute}
@@ -123,86 +178,118 @@ export function App() {
         />
 
         <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-6">
-          {currentView === 'landing' && (
-            <LandingView
-              lang={lang}
-              onNavigate={handleNavigate}
-              onOpenSearch={() => setSearchOpen(true)}
-              studiedIds={studiedIds}
-              masteredFlashcards={masteredFlashcards}
-            />
-          )}
+          <ErrorBoundary>
+            <Suspense
+              fallback={
+                <div className="glass-card rounded-3xl p-10 text-center text-sm font-mono-code text-[var(--accent-teal)]">
+                  Loading Legal Module...
+                </div>
+              }
+            >
+              {currentView === 'landing' && (
+                <LandingView
+                  lang={lang}
+                  onNavigate={handleNavigate}
+                  onOpenSearch={() => setSearchOpen(true)}
+                  studiedIds={studiedIds}
+                  masteredFlashcards={masteredFlashcards}
+                />
+              )}
 
-          {currentView === 'smart-study' && (
-            <SmartStudyView lang={lang} onNavigate={handleNavigate} />
-          )}
+              {currentView === 'ai-assistant' && <AiAssistantView lang={lang} />}
 
-          {currentView === 'reader' && (
-            <StatuteReaderView
-              lang={lang}
-              selectedStatute={selectedStatute}
-              onSelectStatute={setSelectedStatute}
-              bookmarks={bookmarks}
-              onToggleBookmark={(id) => toggleIdInList(setBookmarks, id)}
-              studiedIds={studiedIds}
-              onToggleStudied={(id) => toggleIdInList(setStudiedIds, id)}
-              notes={notes}
-              onSaveNote={handleSaveNote}
-              highlightedProvisionId={highlightedProvisionId}
-            />
-          )}
+              {currentView === 'smart-study' && <SmartStudyView lang={lang} />}
 
-          {currentView === 'mapper' && (
-            <CriminalMapperView lang={lang} onNavigate={handleNavigate} />
-          )}
+              {currentView === 'railway-parivahan' && (
+                <RailwayParivahanView lang={lang} onNavigate={handleNavigate} />
+              )}
 
-          {currentView === 'constitution-explorer' && (
-            <ConstitutionExplorerView lang={lang} onNavigate={handleNavigate} />
-          )}
+              {currentView === 'citizen-gov-hub' && <CitizenGovHubView lang={lang} />}
 
-          {currentView === 'cases' && (
-            <CaseLawsView lang={lang} onNavigate={handleNavigate} />
-          )}
+              {currentView === 'reader' && (
+                <StatuteReaderView
+                  lang={lang}
+                  selectedStatute={selectedStatute}
+                  onSelectStatute={setSelectedStatute}
+                  bookmarks={bookmarks}
+                  onToggleBookmark={(id) => toggleIdInList(setBookmarks, id)}
+                  studiedIds={studiedIds}
+                  onToggleStudied={(id) => toggleIdInList(setStudiedIds, id)}
+                  notes={notes}
+                  onSaveNote={handleSaveNote}
+                  highlightedProvisionId={highlightedProvisionId}
+                />
+              )}
 
-          {currentView === 'comparisons' && <ComparisonsView lang={lang} />}
+              {currentView === 'mapper' && (
+                <CriminalMapperView lang={lang} onNavigate={handleNavigate} />
+              )}
 
-          {currentView === 'maxims' && <MaximsView lang={lang} />}
+              {currentView === 'constitution-explorer' && (
+                <ConstitutionExplorerView lang={lang} onNavigate={handleNavigate} />
+              )}
 
-          {currentView === 'flashcards' && (
-            <FlashcardsView
-              lang={lang}
-              masteredIds={masteredFlashcards}
-              onToggleMastered={(id) => toggleIdInList(setMasteredFlashcards, id)}
-            />
-          )}
+              {currentView === 'cases' && (
+                <CaseLawsView lang={lang} onNavigate={handleNavigate} />
+              )}
 
-          {currentView === 'mcq' && (
-            <McqQuizView
-              lang={lang}
-              bestScorePct={bestQuizScore}
-              onUpdateBestScore={setBestQuizScore}
-            />
-          )}
+              {currentView === 'comparisons' && <ComparisonsView lang={lang} />}
 
-          {currentView === 'workspace' && (
-            <WorkspaceView
-              lang={lang}
-              bookmarks={bookmarks}
-              onToggleBookmark={(id) => toggleIdInList(setBookmarks, id)}
-              studiedIds={studiedIds}
-              notes={notes}
-              onSaveNote={handleSaveNote}
-              onJumpToProvision={handleJumpToProvision}
-            />
-          )}
+              {currentView === 'dictionary' && <LegalDictionaryView lang={lang} />}
 
-          {/* Editorial Legal Disclaimer Footer */}
+              {currentView === 'maxims' && <MaximsView lang={lang} />}
+
+              {currentView === 'flashcards' && (
+                <FlashcardsView
+                  lang={lang}
+                  masteredIds={masteredFlashcards}
+                  onToggleMastered={(id) => toggleIdInList(setMasteredFlashcards, id)}
+                />
+              )}
+
+              {currentView === 'mcq' && (
+                <McqQuizView
+                  lang={lang}
+                  bestScorePct={bestQuizScore}
+                  onUpdateBestScore={setBestQuizScore}
+                  wrongMcqIds={wrongMcqIds}
+                  onRecordWrongMcq={(id) =>
+                    setWrongMcqIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+                  }
+                  onResolveWrongMcq={(id) =>
+                    setWrongMcqIds((prev) => prev.filter((x) => x !== id))
+                  }
+                />
+              )}
+
+              {currentView === 'workspace' && (
+                <WorkspaceView
+                  lang={lang}
+                  theme={theme}
+                  bookmarks={bookmarks}
+                  onToggleBookmark={(id) => toggleIdInList(setBookmarks, id)}
+                  studiedIds={studiedIds}
+                  masteredCardIds={masteredFlashcards}
+                  bestQuizScore={bestQuizScore}
+                  wrongMcqIds={wrongMcqIds}
+                  notes={notes}
+                  onSaveNote={handleSaveNote}
+                  revisionPlan={revisionPlan}
+                  onUpdateRevisionPlan={setRevisionPlan}
+                  onRestoreBackup={handleRestoreBackup}
+                  onJumpToProvision={handleJumpToProvision}
+                />
+              )}
+            </Suspense>
+          </ErrorBoundary>
+
+          {/* Academic & Statutory Disclaimer Footer */}
           <footer className="mt-8 py-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
             <div>
-              <strong className="text-[var(--text-secondary)]">VidhiSanhita</strong> — Indian Laws, Acts, Constitution Articles, BNSS 2023, Indian Contract Act &amp; Sale of Goods Act.
+              <strong className="text-[var(--text-secondary)]">VidhiSanhita 2.0</strong> — AI-Powered Indian Laws, Railway &amp; Parivahan, Citizen Services &amp; Complete 4-Level Statutory Encyclopedia.
             </div>
             <div>
-              Educational &amp; Statutory Reference Portal · Switchable EN / हिंदी / Bilingual
+              Educational Reference Only (Not Personal Legal Advice) · Offline PWA Ready · EN / हिंदी / Bilingual
             </div>
           </footer>
         </main>
