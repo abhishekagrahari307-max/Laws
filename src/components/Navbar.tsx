@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { AppView, LanguageMode } from '../types/legal';
 import { UI_LABELS } from '../utils/i18n';
+import { FailoverStatusControl } from './FailoverGuardModal';
 
 interface NavbarProps {
   scrollProgress: number;
@@ -91,8 +92,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </kbd>
         </button>
 
-        {/* Right: 3-Mode Language Switcher + Bookmarks + Theme */}
+        {/* Right: Failover Shield + 3-Mode Language Switcher + Bookmarks + Theme */}
         <div className="flex items-center gap-2 shrink-0">
+          <FailoverStatusControl lang={lang} />
+
           <button
             type="button"
             onClick={onOpenSearch}

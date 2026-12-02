@@ -11,19 +11,95 @@
     />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1324'/%3E%3Cpath d='M32 10v44M16 20h32M20 20l-6 14h12l-6-14zm24 0l-6 14h12l-6-14zM22 54h20' stroke='%232dd4bf' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='14' r='3' fill='%23f59e0b'/%3E%3C/svg%3E" />
+
+    <!-- Pre-Boot Vercel -> GitHub High-Traffic & Server-Failure Watchdog -->
+    <script>
+      (function () {
+        var host = window.location.hostname.toLowerCase();
+        var isVercel = host.endsWith('.vercel.app');
+        var isGitHub = host.indexOf('github.io') !== -1 || host.indexOf('github.com') !== -1;
+        if (isGitHub) return; // Never redirect loop when already on GitHub
+
+        var PAGES_URL = 'https://abhishekagrahari307-max.github.io/Laws/';
+        var REPO_URL = 'https://github.com/abhishekagrahari307-max/Laws';
+        var redirecting = false;
+
+        function triggerPreBootRedirect(reason) {
+          if (redirecting) return;
+          redirecting = true;
+          var banner = document.createElement('div');
+          banner.style.cssText =
+            'position:fixed;inset:0;z-index:99999;background:rgba(7,13,25,0.96);color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;';
+          banner.innerHTML =
+            '<div style="max-width:460px;background:#0f172a;border:1px solid #fbbf24;border-radius:20px;padding:28px;">' +
+            '<h2 style="color:#fbbf24;margin:0 0 10px;font-size:20px;">⚡ Vercel Server Busy — Redirecting to GitHub</h2>' +
+            '<p style="color:#cbd5e1;font-size:14px;line-height:1.5;margin:0 0 14px;">High user load or server issue (' +
+            reason +
+            ') detected on Vercel. Redirecting you automatically to our GitHub Backup Server...</p>' +
+            '<a id="preboot-gh-btn" href="' +
+            REPO_URL +
+            '" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#0d9488;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Open GitHub Mirror Now →</a>' +
+            '</div>';
+          if (document.body) document.body.appendChild(banner);
+          else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(banner); });
+
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          if (ctrl) setTimeout(function () { ctrl.abort(); }, 1500);
+          fetch(PAGES_URL + 'manifest.webmanifest', {
+            mode: 'cors',
+            cache: 'no-store',
+            signal: ctrl ? ctrl.signal : undefined,
+          })
+            .then(function (r) {
+              var dest = r && r.ok ? PAGES_URL + '?from=vercel-preboot&reason=' + encodeURIComponent(reason) : REPO_URL;
+              var btn = document.getElementById('preboot-gh-btn');
+              if (btn) btn.href = dest;
+              setTimeout(function () { window.location.replace(dest); }, 1400);
+            })
+            .catch(function () {
+              setTimeout(function () { window.location.replace(REPO_URL); }, 1400);
+            });
+        }
+
+        if (isVercel) {
+          // 1. Catch critical script/bundle load errors on Vercel CDN (429 / 502 / 503 / 504)
+          window.addEventListener(
+            'error',
+            function (ev) {
+              var t = ev && ev.target;
+              if (t && t.tagName === 'SCRIPT' && t.src && t.src.indexOf(window.location.origin) === 0) {
+                triggerPreBootRedirect('bundle-load-error');
+              }
+            },
+            true
+          );
+
+          // 2. 8-second Boot Watchdog: if React root never mounts because Vercel stalled under heavy traffic
+          setTimeout(function () {
+            if (!window.__VIDHISANHITA_MOUNTED__) {
+              var rootEl = document.getElementById('root');
+              if (!rootEl || rootEl.children.length === 0) {
+                triggerPreBootRedirect('boot-timeout-overload');
+              }
+            }
+          }, 8000);
+        }
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-BoxaycRd.js"></script>
+    <script type="module" crossorigin src="./assets/index-InyM58v_.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-react-Pmd7FobU.js">
-    <link rel="modulepreload" crossorigin href="./assets/vendor-icons-BCHQYiU4.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-icons-FuUvCrsd.js">
     <link rel="modulepreload" crossorigin href="./assets/data-core-laws-DoWbCQj2.js">
-    <link rel="modulepreload" crossorigin href="./assets/data-sectoral-laws-XWwBXWZP.js">
+    <link rel="modulepreload" crossorigin href="./assets/data-sectoral-laws-0J3_nFxs.js">
     <link rel="modulepreload" crossorigin href="./assets/data-visual-study-Cm8R5pdO.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-Bg45B84S.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BGintzS_.css">
   </head>
   <body>
     <div id="root"></div>
