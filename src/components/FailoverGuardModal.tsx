@@ -164,14 +164,14 @@ export const FailoverStatusControl: React.FC<FailoverGuardProps> = ({ lang }) =>
           type="button"
           onClick={() => setPanelOpen((v) => !v)}
           title="Vercel → GitHub Auto-Failover & High-Traffic Guard"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--bg-input)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--bg-input)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
         >
           <span
-            className={`w-2 h-2 rounded-full ${
+            className={`w-2 h-2 rounded-full shrink-0 ${
               snapshot.healthy ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400 animate-ping'
             }`}
           />
-          <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent-teal)]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[var(--accent-teal)] shrink-0" />
           <span className="hidden xl:inline font-mono-code text-[11px]">
             {snapshot.hostKind === 'github'
               ? 'GitHub Mirror'
@@ -179,9 +179,9 @@ export const FailoverStatusControl: React.FC<FailoverGuardProps> = ({ lang }) =>
           </span>
         </button>
 
-        {/* Status & Manual Control Popover */}
+        {/* Status & Manual Control Popover (Mobile-safe centered sheet, Desktop right-aligned) */}
         {panelOpen && (
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl glass-card border border-[var(--border-strong)] shadow-2xl p-4 z-50 space-y-3 text-left">
+          <div className="fixed left-3 right-3 top-[6.25rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-2xl glass-card border border-[var(--border-strong)] shadow-2xl p-4 z-50 space-y-3 text-left">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
               <div className="flex items-center gap-2">
                 <Activity className="w-4 h-4 text-[var(--accent-teal)]" />

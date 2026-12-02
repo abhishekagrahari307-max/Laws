@@ -55,9 +55,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
   };
 
   return (
-    <div className="space-y-12 pb-16">
+    <div className="space-y-8 sm:space-y-12 pb-16 max-w-full overflow-x-hidden">
       {/* ================= HERO SECTION WITH FLOATING ORBS & 3D TILT ================= */}
-      <section className="relative rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 sm:p-10 lg:p-12">
+      <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 sm:p-8 lg:p-12">
         {/* Atmospheric Floating Orbs */}
         <div
           className="float-orb w-72 h-72 -top-16 -left-12"
@@ -73,89 +73,89 @@ export const LandingView: React.FC<LandingViewProps> = ({
         />
         <div className="absolute inset-0 legal-grid-bg opacity-45 pointer-events-none" />
 
-        <div className="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Left Hero Copy */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--accent-teal-soft)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--accent-teal)]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>
+          <div className="lg:col-span-7 min-w-0 space-y-4 sm:space-y-5">
+            <div className="inline-flex max-w-full items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--accent-teal-soft)] border border-[var(--border-strong)] text-[11px] sm:text-xs font-semibold text-[var(--accent-teal)]">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">
                 {lang === 'hi'
-                  ? 'संपूर्ण भारतीय विधि संहिता · 2024–2026 अद्यतन (BNSS · BNS · BSA सहित)'
+                  ? 'संपूर्ण भारतीय विधि संहिता · 2024–2026 अद्यतन (BNSS · BNS · BSA)'
                   : lang === 'en'
-                  ? 'Complete Indian Legal Compendium · Updated with BNSS, BNS & BSA 2023'
+                  ? 'Complete Indian Legal Compendium · Updated with BNSS, BNS & BSA'
                   : 'Complete Indian Laws Compendium · संपूर्ण भारतीय विधि संहिता'}
               </span>
             </div>
 
-            <h1 className="font-legal-serif text-3xl sm:text-5xl font-bold leading-[1.12] tracking-tight text-[var(--text-primary)]">
+            <h1 className="font-legal-serif text-2xl sm:text-4xl lg:text-5xl font-bold leading-[1.18] sm:leading-[1.12] tracking-tight text-[var(--text-primary)]">
               {lang === 'hi' ? (
                 <>
-                  सभी प्रमुख <span className="text-[var(--accent-teal)]">भारतीय कानून, अधिनियम, संविधान अनुच्छेद</span>, BNSS, संविदा एवं माल विक्रय अधिनियम
+                  सभी प्रमुख <span className="text-[var(--accent-teal)]">भारतीय कानून, अधिनियम, संविधान अनुच्छेद</span>, रेलवे, परिवहन एवं नागरिक अधिकार
                 </>
               ) : lang === 'en' ? (
                 <>
-                  All Indian <span className="text-[var(--accent-teal)]">Laws, Acts, Constitutional Articles</span>, BNSS, Contract &amp; Sale of Goods
+                  All Indian <span className="text-[var(--accent-teal)]">Laws, Acts, Constitution</span>, Railway, Parivahan &amp; Citizen Services
                 </>
               ) : (
                 <>
-                  All Indian <span className="text-[var(--accent-teal)]">Laws, Acts, Articles, BNSS</span>, Contract &amp; Sale of Goods Act
-                  <span className="block text-xl sm:text-2xl font-hindi font-semibold text-[var(--accent-gold)] mt-2">
-                    संविधान अनुच्छेद · भारतीय नागरिक सुरक्षा संहिता · संविदा एवं माल विक्रय अधिनियम
+                  All Indian <span className="text-[var(--accent-teal)]">Laws, Acts, Articles, BNSS</span>, Railway, Parivahan &amp; Contract
+                  <span className="block text-base sm:text-2xl font-hindi font-semibold text-[var(--accent-gold)] mt-2 leading-snug">
+                    संविधान अनुच्छेद · न्याय संहिता · रेलवे व परिवहन · संविदा एवं नागरिक अधिकार
                   </span>
                 </>
               )}
             </h1>
 
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
               {lang === 'hi'
-                ? 'विधि छात्रों (LLB), न्यायिक सेवा (Judiciary), CA/CS फाउंडेशन, UPSC/PCS और नागरिकों के लिए सटीक धाराएँ, सरल व्याख्या, दृष्टांत, ऐतिहासिक निर्णय, 3D फ्लैशकार्ड और MCQ परीक्षा मंच — English, हिंदी और Bilingual तीनों मोड में।'
+                ? 'विधि छात्रों (LLB), न्यायिक सेवा (Judiciary), CA/CS, UPSC/PCS और नागरिकों के लिए सटीक धाराएँ, AI अध्ययन सहायक, स्टिकी नोट्स, रेलवे/परिवहन नियम, 3D फ्लैशकार्ड और MCQ मंच — English, हिंदी और Bilingual तीनों मोड में।'
                 : lang === 'en'
-                ? 'Authoritative statutory reference and interactive exam suite covering Constitution Articles, BNSS/BNS/BSA 2023 (with Old-to-New CrPC/IPC mapper), Indian Contract Act 1872, Sale of Goods Act 1930, Commercial Acts, Landmark Cases, Flashcards, and MCQs.'
-                : 'Authoritative bare-act provisions, simplified notes, statutory illustrations, landmark Supreme Court cases, CrPC/IPC → BNSS/BNS converter, 3D Flashcards & MCQ Tests — seamlessly switchable across English, हिंदी & Bilingual.'}
+                ? 'Authoritative 4-Level statutory encyclopedia & AI study platform covering Core Codes (Constitution, BNSS/BNS/BSA, Contract) + 12 Departmental Sectors (Railway, Parivahan, Banking, Property, Family, Cyber, Medical, Labour).'
+                : 'Authoritative bare-act provisions, AI Legal Study Assistant, 15 Visual Sticky-Note Boards, Railway & Parivahan Explorers, Legal Calculators, 3D Flashcards & Mock Tests — in English, हिंदी & Bilingual.'}
             </p>
 
             {/* Instant Search Bar Trigger */}
             <button
               type="button"
               onClick={onOpenSearch}
-              className="w-full max-w-xl flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-strong)] shadow-lg hover:scale-[1.01] transition cursor-pointer text-left"
+              className="w-full max-w-xl flex items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-strong)] shadow-lg active:scale-[0.99] sm:hover:scale-[1.01] transition cursor-pointer text-left min-w-0"
             >
-              <span className="flex items-center gap-3 text-sm text-[var(--text-secondary)] truncate">
+              <span className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] truncate min-w-0 flex-1">
                 <Search className="w-4 h-4 text-[var(--accent-teal)] shrink-0" />
                 <span className="truncate">
                   {lang === 'hi'
-                    ? 'खोजें: "अनुच्छेद 21", "BNSS 173", "धारा 73", "Caveat Emptor", "धारा 138"...'
-                    : 'Try "Article 21", "BNSS 173", "Section 73", "Caveat Emptor", "Sec 138"...'}
+                    ? 'खोजें: "अनुच्छेद 21", "BNSS 173", "रेलवे रिफंड", "धारा 138"...'
+                    : 'Try "Article 21", "BNSS 173", "Railway Refund", "Sec 138"...'}
                 </span>
               </span>
-              <span className="font-mono-code text-xs px-2 py-1 rounded-lg bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] shrink-0">
+              <span className="hidden sm:inline-block font-mono-code text-xs px-2 py-1 rounded-lg bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] shrink-0">
                 Ctrl+K
               </span>
             </button>
 
-            {/* Primary CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            {/* Primary CTA Buttons — Full-width clean grid on small phones, wrap on tablet/desktop */}
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('ai-assistant')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-white font-semibold text-sm shadow-md transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer"
               >
-                <Bot className="w-4 h-4" />
-                <span>
+                <Bot className="w-4 h-4 shrink-0" />
+                <span className="truncate">
                   {lang === 'hi'
                     ? 'AI विधिक सहायक पूछें'
                     : 'Ask AI Legal Assistant'}
                 </span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('smart-study')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/40 text-sm font-semibold text-[var(--accent-gold)] cursor-pointer hover:scale-[1.02] transition"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/40 text-xs sm:text-sm font-semibold text-[var(--accent-gold)] cursor-pointer transition"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span className="truncate">
                   {lang === 'hi'
                     ? '15 विज़ुअल स्टिकी नोट्स + 10 ट्रिक्स'
                     : '15 Visual Sticky Posters + 10 Tricks'}
@@ -165,10 +165,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('railway-parivahan')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
               >
-                <Train className="w-4 h-4 text-[var(--accent-teal)]" />
-                <span>
+                <Train className="w-4 h-4 text-[var(--accent-teal)] shrink-0" />
+                <span className="truncate">
                   {lang === 'hi'
                     ? '🚆 रेलवे व परिवहन (Parivahan)'
                     : '🚆 Railway & Parivahan Explorer'}
@@ -178,10 +178,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('citizen-gov-hub')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
               >
-                <Building2 className="w-4 h-4 text-[var(--accent-gold)]" />
-                <span>
+                <Building2 className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
+                <span className="truncate">
                   {lang === 'hi'
                     ? 'नागरिक सेवाएँ व विधिक कैलकुलेटर'
                     : 'Citizen Hub, Forms & Calculators'}
@@ -191,10 +191,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('reader', 'all')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-card text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
               >
-                <BookOpen className="w-4 h-4 text-[var(--accent-teal)]" />
-                <span>
+                <BookOpen className="w-4 h-4 text-[var(--accent-teal)] shrink-0" />
+                <span className="truncate">
                   {lang === 'hi' ? 'सभी 21 कानून व धाराएँ' : 'All 21 Laws & Sections'}
                 </span>
               </button>
@@ -202,11 +202,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
 
           {/* Right 3D Perspective Showcase Card */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 min-w-0">
             <div
               onMouseMove={handleCardTiltMove}
               onMouseLeave={handleCardTiltLeave}
-              className="tilt-card glass-card rounded-2xl p-5 sm:p-6 space-y-4"
+              className="tilt-card glass-card rounded-2xl p-4 sm:p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
                 <div className="flex items-center gap-2.5">
@@ -264,15 +264,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 ))}
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/25 space-y-1.5">
-                <div className="text-xs font-bold text-[var(--accent-gold)] flex items-center justify-between">
-                  <span>
-                    {lang === 'hi'
-                      ? 'त्वरित धारा रूपांतरण झलक (1 जुलाई 2024 से प्रभावी)'
-                      : 'Key 2023 Sanhita Shifts (Effective 1 July 2024)'}
-                  </span>
+              <div className="p-3 sm:p-3.5 rounded-xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/25 space-y-1.5">
+                <div className="text-xs font-bold text-[var(--accent-gold)]">
+                  {lang === 'hi'
+                    ? 'त्वरित धारा रूपांतरण झलक (1 जुलाई 2024 से प्रभावी)'
+                    : 'Key 2023 Sanhita Shifts (Effective 1 July 2024)'}
                 </div>
-                <div className="grid grid-cols-2 gap-1.5 font-mono-code text-[11px] text-[var(--text-primary)]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5 font-mono-code text-[11px] text-[var(--text-primary)]">
                   <span>FIR: CrPC 154 → BNSS 173</span>
                   <span>Murder: IPC 302 → BNS 103</span>
                   <span>Cheating: IPC 420 → BNS 318(4)</span>
@@ -280,7 +278,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] pt-1">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   {studiedIds.length} {lang === 'hi' ? 'धाराएँ पढ़ी गईं' : 'provisions studied'}

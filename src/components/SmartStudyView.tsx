@@ -303,8 +303,8 @@ export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
           संविधान, BNS/BNSS/BSA, संविदा के साथ-साथ <strong>रेलवे, परिवहन, विमानन, समुद्री, बैंकिंग, प्रशासनिक, प्रॉपर्टी, पारिवारिक, साइबर, मेडिकल, पर्यावरण और श्रम कानून</strong> — हर विषय के लिए संपूर्ण 3-स्तरीय विजुअल लर्निंग बोर्ड!
         </p>
 
-        {/* All 15 Subject Pills */}
-        <div className="flex flex-wrap gap-2 pt-2">
+        {/* All 15 Subject Pills — Smooth horizontal swipe rail on mobile, wrapped grid on desktop */}
+        <div className="flex sm:flex-wrap gap-2 pt-2 pb-1 overflow-x-auto">
           {ALL_SMART_STUDY_CHAPTERS.map((item) => {
             const active = item.id === chapter.id;
             const st = STATUTE_BY_ID[item.statuteId];
@@ -313,7 +313,7 @@ export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedId(item.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer border ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border shrink-0 ${
                   active
                     ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-lg'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'

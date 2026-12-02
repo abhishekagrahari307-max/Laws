@@ -102,8 +102,8 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
 
   return (
     <div className="space-y-5 pb-16">
-      {/* 4-Level Hierarchy Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* 4-Level Hierarchy Filter Pills — Smooth horizontal scroll on mobile */}
+      <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto pb-1">
         {(
           [
             { id: 'all', en: 'All 4 Levels (21)', hi: 'सभी 4 स्तर (21)' },
@@ -120,7 +120,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
               setLevelFilter(lv.id);
               onSelectStatute('all');
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${
               levelFilter === lv.id
                 ? 'bg-[var(--accent-gold)] text-slate-950 border-transparent'
                 : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
