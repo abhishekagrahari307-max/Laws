@@ -195,8 +195,8 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
       <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-4 border border-[var(--border-strong)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] text-xs font-bold">
-            <Bot className="w-4 h-4" />
-            <span>AI-Powered Statutory Synthesis · Works 100% Instant &amp; Offline</span>
+            <Bot className="w-4 h-4" aria-hidden="true" />
+            <span>100% Offline &amp; Private Statutory Search Engine (No External API / Zero Tracking)</span>
           </div>
           <span className="font-mono-code text-xs text-[var(--accent-gold)]">
             21 Laws · EN / हिंदी / Hinglish
@@ -205,8 +205,8 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
 
         <h1 className="font-legal-serif text-2xl sm:text-4xl font-bold text-[var(--text-primary)]">
           {lang === 'hi'
-            ? 'AI विधिक अध्ययन सहायक (AI Legal Study Assistant)'
-            : 'VidhiSanhita AI Legal Study Assistant'}
+            ? 'स्मार्ट विधिक अध्ययन सहायक (ऑफलाइन व गोपनीय)'
+            : 'Smart Legal Study Assistant (Offline)'}
         </h1>
 
         <div className="p-3.5 rounded-2xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/35 flex items-start gap-2.5 text-xs text-[var(--text-primary)]">

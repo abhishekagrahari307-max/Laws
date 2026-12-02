@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
   Award,
@@ -8,6 +8,8 @@ import {
   Bot,
   Building2,
   CheckSquare,
+  ChevronDown,
+  ChevronRight,
   Columns,
   Compass,
   Gavel,
@@ -16,11 +18,12 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ScrollText,
+  Search,
   Sparkles,
   Train,
   X,
 } from 'lucide-react';
-import { ALL_PROVISIONS, ALL_STATUTES } from '../data';
+import { ALL_STATUTES, CATALOG_COUNTS } from '../data/catalogMeta';
 import { AppView, LanguageMode, LawLevel, StatuteId } from '../types/legal';
 import { labelOf, primaryText } from '../utils/i18n';
 
@@ -37,8 +40,8 @@ interface SidebarProps {
 const LEVEL_LABELS: Record<LawLevel, { en: string; hi: string }> = {
   1: { en: 'L1 · Constitution & Fundamental', hi: 'स्तर 1 · संविधान एवं मूल कानून' },
   2: { en: 'L2 · Criminal, Civil & Commercial', hi: 'स्तर 2 · आपराधिक, दीवानी व व्यापार' },
-  3: { en: 'L3 · Departmental (Rail/RTO/Bank...)', hi: 'स्तर 3 · विभागीय कानून (रेलवे/परिवहन...)' },
-  4: { en: 'L4 · Citizen, Cyber, Health & Labour', hi: 'स्तर 4 · नागरिक, साइबर, स्वास्थ्य व श्रम' },
+  3: { en: 'L3 · Departmental (Rail/RTO/Bank)', hi: 'स्तर 3 · विभागीय कानून (रेलवे/परिवहन)' },
+  4: { en: 'L4 · Citizen, Cyber, Health & Labour', hi: 'स्तर 4 · नागरिक, साइबर व श्रम' },
 };
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -51,14 +54,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
   studiedIds,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const [filterQuery, setFilterQuery] = useState('');
+  const [openLevels, setOpenLevels] = useState<Record<LawLevel, boolean>>({
+    1: true,
+    2: true,
+    3: false,
+    4: false,
+  });
 
   const navItems: { view: AppView; icon: React.ReactNode; badge?: string }[] = [
     { view: 'landing', icon: <Home className="w-4 h-4" /> },
-    { view: 'ai-assistant', icon: <Bot className="w-4 h-4" />, badge: 'AI' },
+    { view: 'ai-assistant', icon: <Bot className="w-4 h-4" />, badge: 'OFFLINE' },
     { view: 'smart-study', icon: <Sparkles className="w-4 h-4" />, badge: '15' },
     { view: 'railway-parivahan', icon: <Train className="w-4 h-4" />, badge: 'NEW' },
     { view: 'citizen-gov-hub', icon: <Building2 className="w-4 h-4" />, badge: '6-IN-1' },
-    { view: 'reader', icon: <BookOpen className="w-4 h-4" />, badge: `${ALL_PROVISIONS.length}` },
+    {
+      view: 'reader',
+      icon: <BookOpen className="w-4 h-4" />,
+      badge: `${CATALOG_COUNTS.provisions}`,
+    },
     { view: 'mapper', icon: <ArrowLeftRight className="w-4 h-4" /> },
     { view: 'constitution-explorer', icon: <Compass className="w-4 h-4" /> },
     { view: 'cases', icon: <Gavel className="w-4 h-4" /> },
@@ -71,8 +85,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   const completionPct = Math.round(
-    (studiedIds.length / Math.max(1, ALL_PROVISIONS.length)) * 100
+    (studiedIds.length / Math.max(1, CATALOG_COUNTS.provisions)) * 100
   );
+
+  const normalizedFilter = filterQuery.trim().toLowerCase();
+
+  const filteredNavItems = useMemo(() => {
+    if (!normalizedFilter) return navItems;
+    return navItems.filter((item) =>
+      labelOf(item.view, 'bilingual').toLowerCase().includes(normalizedFilter)
+    );
+  }, [normalizedFilter]);
+
+  const toggleLevel = (lvl: LawLevel) => {
+    setOpenLevels((prev) => ({ ...prev, [lvl]: !prev[lvl] }));
+  };
 
   const renderContent = (isDesktopCollapsed: boolean) => (
     <div className="flex flex-col h-full py-3 px-2.5 overflow-y-auto">
@@ -86,6 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
+          aria-label={isDesktopCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           title={isDesktopCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] cursor-pointer mx-auto lg:mx-0"
         >
@@ -97,10 +125,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
+      {/* Quick Sidebar Filter Search */}
+      {!isDesktopCollapsed && (
+        <div className="px-1 mb-2.5">
+          <label htmlFor="sidebar-quick-filter" className="sr-only">
+            Filter modules and statutes
+          </label>
+          <div className="relative">
+            <Search
+              className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id="sidebar-quick-filter"
+              type="search"
+              value={filterQuery}
+              onChange={(e) => setFilterQuery(e.target.value)}
+              placeholder={lang === 'hi' ? 'मॉड्यूल या कानून छानें...' : 'Filter modules or laws...'}
+              className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Navigation Modules */}
-      <div className="mb-4">
-        <nav className="space-y-1">
-          {navItems.map((item) => {
+      <div className="mb-3">
+        <nav aria-label="Primary modules" className="space-y-0.5">
+          {filteredNavItems.map((item) => {
             const active =
               currentView === item.view &&
               (item.view !== 'reader' || selectedStatute === 'all');
@@ -109,6 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.view}
                 type="button"
                 title={labelOf(item.view, lang)}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   onNavigate(item.view, item.view === 'reader' ? 'all' : undefined);
                   onCloseMobile();
@@ -124,6 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className={
                       active ? 'text-[var(--accent-teal)]' : 'text-[var(--text-muted)]'
                     }
+                    aria-hidden="true"
                   >
                     {item.icon}
                   </span>
@@ -142,82 +195,124 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* 4-Level Organized Statutes */}
+      {/* Collapsible 4-Level Organized Statutes */}
       {!isDesktopCollapsed && (
-        <div className="space-y-4 mb-5">
+        <div className="space-y-2 mb-4">
           {([1, 2, 3, 4] as LawLevel[]).map((lvl) => {
-            const levelStatutes = ALL_STATUTES.filter((s) => (s.level || 2) === lvl);
+            const levelStatutes = ALL_STATUTES.filter((s) => {
+              if ((s.level || 2) !== lvl) return false;
+              if (!normalizedFilter) return true;
+              const hay = `${s.shortName} ${s.title} ${s.hindiTitle} ${
+                s.hindiShortName || ''
+              }`.toLowerCase();
+              return hay.includes(normalizedFilter);
+            });
             if (levelStatutes.length === 0) return null;
+
+            const hasSelectedInLevel = levelStatutes.some(
+              (s) => currentView === 'reader' && selectedStatute === s.id
+            );
+            const isExpanded = Boolean(
+              normalizedFilter || hasSelectedInLevel || openLevels[lvl]
+            );
+
             return (
-              <div key={lvl}>
-                <div className="px-2 mb-1.5 text-[10px] font-mono-code uppercase tracking-wider text-[var(--accent-gold)] font-bold">
-                  {lang === 'hi' ? LEVEL_LABELS[lvl].hi : LEVEL_LABELS[lvl].en}
-                </div>
-                <div className="space-y-0.5">
-                  {levelStatutes.map((st) => {
-                    const count = ALL_PROVISIONS.filter(
-                      (p) => p.statuteId === st.id
-                    ).length;
-                    const active = currentView === 'reader' && selectedStatute === st.id;
-                    const label =
-                      lang === 'bilingual'
-                        ? `${st.shortName} · ${st.hindiShortName || st.hindiTitle}`
-                        : primaryText(
-                            lang,
-                            st.shortName,
-                            st.hindiShortName || st.hindiTitle
-                          );
-                    return (
-                      <button
-                        key={st.id}
-                        type="button"
-                        onClick={() => {
-                          onNavigate('reader', st.id);
-                          onCloseMobile();
-                        }}
-                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer ${
-                          active
-                            ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] border border-[var(--accent-gold)]/30 font-semibold'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)]'
-                        }`}
-                      >
-                        <span className="truncate text-left">{label}</span>
-                        <span className="font-mono-code text-[10px] text-[var(--text-muted)] shrink-0">
-                          {count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div key={lvl} className="rounded-xl border border-[var(--border-subtle)]/60 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleLevel(lvl)}
+                  aria-expanded={isExpanded}
+                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 bg-[var(--bg-input)]/60 hover:bg-[var(--bg-card-hover)] text-[10px] font-mono-code uppercase tracking-wider text-[var(--accent-gold)] font-bold cursor-pointer"
+                >
+                  <span className="truncate text-left">
+                    {lang === 'hi' ? LEVEL_LABELS[lvl].hi : LEVEL_LABELS[lvl].en}
+                  </span>
+                  <span className="flex items-center gap-1 shrink-0">
+                    <span className="text-[var(--text-muted)]">({levelStatutes.length})</span>
+                    {isExpanded ? (
+                      <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+
+                {isExpanded && (
+                  <div className="p-1 space-y-0.5">
+                    {levelStatutes.map((st) => {
+                      const active = currentView === 'reader' && selectedStatute === st.id;
+                      const label =
+                        lang === 'bilingual'
+                          ? `${st.shortName} · ${st.hindiShortName || st.hindiTitle}`
+                          : primaryText(
+                              lang,
+                              st.shortName,
+                              st.hindiShortName || st.hindiTitle
+                            );
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => {
+                            onNavigate('reader', st.id);
+                            onCloseMobile();
+                          }}
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                            active
+                              ? 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] border border-[var(--accent-gold)]/30 font-semibold'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)]'
+                          }`}
+                        >
+                          <span className="truncate text-left">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
       )}
 
-      {/* Mastery Tracker */}
+      {/* Mastery Tracker with Motivating Onboarding Hint */}
       {!isDesktopCollapsed && (
         <div className="mt-auto pt-2">
           <div className="p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]">
             <div className="flex items-center justify-between mb-1.5">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-                <Award className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Award className="w-4 h-4 text-[var(--accent-gold)]" aria-hidden="true" />
                 {lang === 'hi' ? 'अध्ययन प्रगति' : 'Study Mastery'}
               </span>
               <span className="font-mono-code text-xs font-bold text-[var(--accent-teal)]">
                 {completionPct}%
               </span>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden mb-1">
+            <div className="w-full h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden mb-1.5">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-teal-500 to-amber-400 transition-all duration-300"
-                style={{ width: `${completionPct}%` }}
+                style={{ width: `${Math.max(studiedIds.length > 0 ? 2 : 0, completionPct)}%` }}
               />
             </div>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              {studiedIds.length} / {ALL_PROVISIONS.length}{' '}
-              {lang === 'hi' ? 'धाराएँ पूर्ण' : 'provisions studied'}
-            </p>
+            {studiedIds.length === 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate('reader', 'constitution');
+                  onCloseMobile();
+                }}
+                className="text-[11px] text-[var(--accent-teal)] hover:underline text-left font-medium cursor-pointer"
+              >
+                {lang === 'hi'
+                  ? 'पहली धारा खोलें → 1% प्रगति शुरू करें →'
+                  : 'Open first statute → start 1% mastery →'}
+              </button>
+            ) : (
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {studiedIds.length} / {CATALOG_COUNTS.provisions}{' '}
+                {lang === 'hi' ? 'धाराएँ पूर्ण' : 'provisions studied'}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -227,6 +322,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       <aside
+        aria-label="Sidebar navigation"
         className={`hidden lg:block shrink-0 glass-sidebar sticky top-16 h-[calc(100vh-4rem)] transition-all duration-200 ${
           collapsed ? 'w-16' : 'w-72'
         }`}
@@ -235,7 +331,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true">
           <div
             className="fixed inset-0 bg-black/65 backdrop-blur-xs"
             onClick={onCloseMobile}
@@ -248,7 +344,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onCloseMobile}
-                aria-label="Close menu"
+                aria-label="Close navigation drawer"
                 className="w-8 h-8 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
