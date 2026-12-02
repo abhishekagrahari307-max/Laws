@@ -1,18 +1,33 @@
 {
-  "name": "VidhiSanhita — Indian Laws, Govt Services & AI Encyclopedia",
+  "name": "VidhiSanhita — Indian Laws, Constitution & Citizen Rights Encyclopedia",
   "short_name": "VidhiSanhita",
-  "description": "Complete Indian Laws, Constitution, BNSS/BNS/BSA, Railway, Parivahan, Banking, Citizen Services & AI Legal Learning Platform",
+  "description": "Complete 21-Law Indian Statutory Encyclopedia, BNSS/BNS/BSA 2023 Mapper, Railway & Parivahan Rules, Citizen Calculators & Offline Study Suite in English & Hindi.",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#060b16",
+  "orientation": "portrait-primary",
+  "background_color": "#070b14",
   "theme_color": "#0d9488",
+  "categories": ["education", "reference", "books", "government"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%230b1324'/%3E%3Cpath d='M96 30v132M48 60h96M60 60l-18 42h36L60 60zm72 0l-18 42h36l-18-42zM66 162h60' stroke='%232dd4bf' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='96' cy='42' r='9' fill='%23f59e0b'/%3E%3C/svg%3E",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

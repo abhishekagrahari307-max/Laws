@@ -1,4 +1,10 @@
-import { STATUTES_META } from './statutesMeta';
+import {
+  ALL_STATUTES,
+  CATALOG_COUNTS,
+  STATUTE_BY_ID,
+  STATUTE_VERIFICATION,
+  buildErrorReportUrl,
+} from './catalogMeta';
 import {
   CONSTITUTION_AMENDMENTS,
   CONSTITUTION_PARTS,
@@ -46,7 +52,6 @@ import {
 import {
   MAPPINGS_HINDI_PATCH,
   PROVISIONS_HINDI_PATCH,
-  STATUTES_HINDI_PATCH,
 } from './hindiContent';
 import {
   CriminalLawMapping,
@@ -54,22 +59,15 @@ import {
   LandmarkCase,
   LegalProvision,
   McqQuestion,
-  StatuteId,
-  StatuteMeta,
 } from '../types/legal';
 
-export const ALL_STATUTES: StatuteMeta[] = STATUTES_META.map((s) => ({
-  ...s,
-  ...(STATUTES_HINDI_PATCH[s.id] ?? {}),
-}));
-
-export const STATUTE_BY_ID: Record<StatuteId, StatuteMeta> = ALL_STATUTES.reduce(
-  (acc, item) => {
-    acc[item.id] = item;
-    return acc;
-  },
-  {} as Record<StatuteId, StatuteMeta>
-);
+export {
+  ALL_STATUTES,
+  CATALOG_COUNTS,
+  STATUTE_BY_ID,
+  STATUTE_VERIFICATION,
+  buildErrorReportUrl,
+};
 
 const RAW_PROVISIONS: LegalProvision[] = [
   ...CONSTITUTION_PROVISIONS,

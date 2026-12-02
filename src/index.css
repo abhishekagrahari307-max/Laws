@@ -13,8 +13,8 @@ html[data-theme="dark"] {
   --border-subtle: rgba(148, 163, 184, 0.15);
   --border-strong: rgba(45, 212, 191, 0.36);
   --text-primary: #f5f2eb;
-  --text-secondary: #b6c2d9;
-  --text-muted: #7e8da8;
+  --text-secondary: #c5d0e3;
+  --text-muted: #94a3b8;
   --accent-teal: #2dd4bf;
   --accent-teal-strong: #14b8a6;
   --accent-teal-soft: rgba(45, 212, 191, 0.13);
@@ -40,8 +40,8 @@ html[data-theme="light"] {
   --border-subtle: rgba(15, 23, 42, 0.12);
   --border-strong: rgba(13, 148, 136, 0.38);
   --text-primary: #121926;
-  --text-secondary: #374357;
-  --text-muted: #64748b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
   --accent-teal: #0f766e;
   --accent-teal-strong: #0d9488;
   --accent-teal-soft: rgba(13, 148, 136, 0.1);
@@ -94,12 +94,21 @@ body {
 }
 
 .font-legal-serif {
-  font-family: 'Crimson Pro', Georgia, Cambria, 'Times New Roman', serif;
+  font-family: Georgia, Cambria, 'Times New Roman', serif;
   overflow-wrap: break-word;
 }
 
 .font-mono-code {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
 }
 
 /* Smooth touch horizontal scroll rails without ugly scrollbars on mobile */

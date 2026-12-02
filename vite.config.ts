@@ -9,6 +9,13 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (
+            id.includes('src/data/catalogMeta') ||
+            id.includes('src/data/statutesMeta') ||
+            id.includes('src/data/statutesHindiPatch')
+          ) {
+            return 'catalog-meta';
+          }
           if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
             return 'vendor-react';
           }

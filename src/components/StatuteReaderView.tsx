@@ -1,18 +1,28 @@
 import React, { useMemo, useState } from 'react';
 import {
   Bookmark,
+  Bug,
   Check,
   CheckCircle2,
   Copy,
+  ExternalLink,
   FileEdit,
   Filter,
   Gavel,
   Lightbulb,
   Printer,
   Search,
+  Share2,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { ALL_PROVISIONS, ALL_STATUTES, STATUTE_BY_ID } from '../data';
+import {
+  ALL_PROVISIONS,
+  ALL_STATUTES,
+  STATUTE_BY_ID,
+  STATUTE_VERIFICATION,
+  buildErrorReportUrl,
+} from '../data';
 import {
   LanguageMode,
   LawLevel,
@@ -20,6 +30,7 @@ import {
   StatuteId,
 } from '../types/legal';
 import { exportAsPrintablePdf } from '../utils/printExport';
+import { buildShareableUrl } from '../utils/router';
 
 interface StatuteReaderViewProps {
   lang: LanguageMode;
@@ -223,30 +234,56 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
               <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
                 {activeStatuteMeta.chaptersLabel}
               </span>
+              {STATUTE_VERIFICATION[activeStatuteMeta.id] && (
+                <a
+                  href={STATUTE_VERIFICATION[activeStatuteMeta.id].officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:underline font-semibold"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {STATUTE_VERIFICATION[activeStatuteMeta.id].officialPortalName} · Verified{' '}
+                    {STATUTE_VERIFICATION[activeStatuteMeta.id].lastVerified}
+                  </span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                exportAsPrintablePdf(
-                  `${activeStatuteMeta.title} (${activeStatuteMeta.hindiTitle})`,
-                  `${activeStatuteMeta.actNumber} · ${activeStatuteMeta.enforcedDate}`,
-                  filteredProvisions.map((fp) => ({
-                    heading: `${fp.sectionLabel} — ${fp.title} (${fp.hindiTitle || ''})`,
-                    badge: fp.formerProvision || fp.chapter,
-                    paragraphs: [
-                      fp.statutoryText,
-                      ...(fp.hindiText ? [fp.hindiText] : []),
-                      ...fp.simplifiedPoints,
-                    ],
-                  }))
-                )
-              }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Export Statute PDF</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={buildErrorReportUrl(activeStatuteMeta.title, activeStatuteMeta.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-gold)] text-xs font-semibold"
+              >
+                <Bug className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Report Error</span>
+              </a>
+              <button
+                type="button"
+                onClick={() =>
+                  exportAsPrintablePdf(
+                    `${activeStatuteMeta.title} (${activeStatuteMeta.hindiTitle})`,
+                    `${activeStatuteMeta.actNumber} · ${activeStatuteMeta.enforcedDate}`,
+                    filteredProvisions.map((fp) => ({
+                      heading: `${fp.sectionLabel} — ${fp.title} (${fp.hindiTitle || ''})`,
+                      badge: fp.formerProvision || fp.chapter,
+                      paragraphs: [
+                        fp.statutoryText,
+                        ...(fp.hindiText ? [fp.hindiText] : []),
+                        ...fp.simplifiedPoints,
+                      ],
+                    }))
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Export Statute PDF</span>
+              </button>
+            </div>
           </div>
 
           {activeStatuteMeta.repealedNote && (
@@ -579,23 +616,66 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
                     onClick={() =>
                       handleCopyCitation(
                         prov.id,
-                        `${prov.sectionLabel}, ${stMeta.title} — ${prov.title}`
+                        `${prov.sectionLabel}, ${stMeta.title} — ${prov.title}\n${buildShareableUrl(
+                          'reader',
+                          prov.statuteId,
+                          prov.id
+                        )}`
                       )
                     }
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-input)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] transition cursor-pointer"
                   >
                     {copiedId === prov.id ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-emerald-400">Copied!</span>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                        <span className="text-emerald-400">Link Copied!</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>{lang === 'hi' ? 'उद्धरण कॉपी' : 'Copy Citation'}</span>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{lang === 'hi' ? 'लिंक व उद्धरण कॉपी' : 'Copy Link & Cite'}</span>
                       </>
                     )}
                   </button>
+
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `${prov.sectionLabel} (${stMeta.shortName}): ${prov.title} — ${buildShareableUrl(
+                        'reader',
+                        prov.statuteId,
+                        prov.id
+                      )}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Share ${prov.sectionLabel} on WhatsApp`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-input)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:text-emerald-400 transition"
+                  >
+                    <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>WhatsApp</span>
+                  </a>
+
+                  {STATUTE_VERIFICATION[prov.statuteId] && (
+                    <a
+                      href={STATUTE_VERIFICATION[prov.statuteId].officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono-code bg-[var(--bg-input)] text-[var(--accent-teal)] border border-[var(--border-subtle)] hover:underline"
+                    >
+                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      <span>India Code ({STATUTE_VERIFICATION[prov.statuteId].lastVerified})</span>
+                    </a>
+                  )}
+
+                  <a
+                    href={buildErrorReportUrl(`${prov.sectionLabel} — ${prov.title}`, prov.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-[var(--bg-input)] text-[var(--text-muted)] hover:text-[var(--accent-gold)] border border-[var(--border-subtle)]"
+                  >
+                    <Bug className="w-3 h-3" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'त्रुटि बताएँ' : 'Report Error'}</span>
+                  </a>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">

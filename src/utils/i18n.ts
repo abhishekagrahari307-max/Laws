@@ -14,9 +14,9 @@ export function primaryText(lang: LanguageMode, en: string, hi?: string): string
 
 export const UI_LABELS = {
   brandSub: {
-    en: 'Complete Indian Laws, Govt Services & AI Encyclopedia',
-    hi: 'संपूर्ण भारतीय विधि, सरकारी सेवाएँ एवं AI विश्वकोश',
-    bilingual: 'Indian Laws, Govt Services & AI · संपूर्ण विधि विश्वकोश',
+    en: 'Complete Indian Laws, Govt Services & Offline Legal Encyclopedia',
+    hi: 'संपूर्ण भारतीय विधि, सरकारी सेवाएँ एवं ऑफलाइन विश्वकोश',
+    bilingual: 'Indian Laws & Citizen Services · संपूर्ण विधि विश्वकोश',
   },
   searchPlaceholder: {
     en: 'Search Constitution, BNSS, Railway, Parivahan, Banking, Contract, Cases... (Ctrl+K)',
@@ -25,7 +25,7 @@ export const UI_LABELS = {
   },
   nav: {
     landing: { en: '4-Level Encyclopedia Hub', hi: 'मुख्य पटल एवं 4-स्तरीय संहिता', bilingual: 'Home · 4-Level Hub' },
-    'ai-assistant': { en: 'AI Legal Study Assistant', hi: 'AI विधिक अध्ययन सहायक', bilingual: 'AI Assistant · विधिक AI' },
+    'ai-assistant': { en: 'Smart Study Assistant (Offline)', hi: 'स्मार्ट अध्ययन सहायक (ऑफलाइन)', bilingual: 'Smart Assistant · अध्ययन सहायक' },
     'smart-study': { en: 'Visual Notes & 10 Tricks', hi: 'विज़ुअल स्टिकी नोट्स व ट्रिक्स', bilingual: 'Visual Notes · स्टिकी नोट्स' },
     reader: { en: 'Central & Sectoral Laws', hi: 'केंद्रीय एवं विभागीय अधिनियम', bilingual: 'All Laws Reader · अधिनियम' },
     mapper: { en: 'Old ↔ New Law Mapper', hi: 'पुराने ↔ नए कानून रूपांतरण', bilingual: 'Old ↔ New Mapper · रूपांतरण' },

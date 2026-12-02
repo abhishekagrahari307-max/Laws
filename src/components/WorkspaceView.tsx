@@ -287,7 +287,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
             >
               <FileCode2 className="w-4 h-4 text-[var(--accent-teal)]" />
-              <span>Standalone Offline .HTML</span>
+              <span>Quick Reference (Offline .HTML)</span>
             </button>
           </div>
         </div>

@@ -6,7 +6,6 @@ import {
   Bot,
   Building2,
   CheckCircle2,
-  CheckSquare,
   Columns,
   Compass,
   Gavel,
@@ -17,16 +16,7 @@ import {
   Sparkles,
   Train,
 } from 'lucide-react';
-import {
-  ALL_CRIMINAL_MAPPINGS,
-  ALL_PROVISIONS,
-  ALL_STATUTES,
-  FLASHCARDS_DATA,
-  LANDMARK_CASES,
-  LEGAL_COMPARISONS,
-  LEGAL_MAXIMS,
-  MCQ_QUESTIONS,
-} from '../data';
+import { ALL_STATUTES, CATALOG_COUNTS } from '../data/catalogMeta';
 import { handleCardTiltLeave, handleCardTiltMove } from '../hooks/useEffects';
 import { AppView, LanguageMode, StatuteId } from '../types/legal';
 
@@ -90,17 +80,17 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <h1 className="font-legal-serif text-2xl sm:text-4xl lg:text-5xl font-bold leading-[1.18] sm:leading-[1.12] tracking-tight text-[var(--text-primary)]">
               {lang === 'hi' ? (
                 <>
-                  सभी प्रमुख <span className="text-[var(--accent-teal)]">भारतीय कानून, अधिनियम, संविधान अनुच्छेद</span>, रेलवे, परिवहन एवं नागरिक अधिकार
+                  संपूर्ण <span className="text-[var(--accent-teal)]">भारतीय कानून एवं संविधान</span> विश्वकोश
                 </>
               ) : lang === 'en' ? (
                 <>
-                  All Indian <span className="text-[var(--accent-teal)]">Laws, Acts, Constitution</span>, Railway, Parivahan &amp; Citizen Services
+                  Complete <span className="text-[var(--accent-teal)]">Indian Laws &amp; Citizen Rights</span> Encyclopedia
                 </>
               ) : (
                 <>
-                  All Indian <span className="text-[var(--accent-teal)]">Laws, Acts, Articles, BNSS</span>, Railway, Parivahan &amp; Contract
-                  <span className="block text-base sm:text-2xl font-hindi font-semibold text-[var(--accent-gold)] mt-2 leading-snug">
-                    संविधान अनुच्छेद · न्याय संहिता · रेलवे व परिवहन · संविदा एवं नागरिक अधिकार
+                  Complete <span className="text-[var(--accent-teal)]">Indian Laws &amp; Citizen Rights</span> Hub
+                  <span className="block text-base sm:text-xl font-hindi font-semibold text-[var(--accent-gold)] mt-1.5 leading-snug">
+                    संविधान · BNSS/BNS 2023 · रेलवे व परिवहन · नागरिक अधिकार
                   </span>
                 </>
               )}
@@ -108,10 +98,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
             <p className="text-xs sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
               {lang === 'hi'
-                ? 'विधि छात्रों (LLB), न्यायिक सेवा (Judiciary), CA/CS, UPSC/PCS और नागरिकों के लिए सटीक धाराएँ, AI अध्ययन सहायक, स्टिकी नोट्स, रेलवे/परिवहन नियम, 3D फ्लैशकार्ड और MCQ मंच — English, हिंदी और Bilingual तीनों मोड में।'
+                ? 'विधि छात्रों (LLB), न्यायिक सेवा (Judiciary), CA/CS, UPSC और नागरिकों के लिए सभी 21 कानून, ऑफलाइन अध्ययन सहायक, स्टिकी नोट्स, रेलवे/परिवहन नियम, 3D फ्लैशकार्ड और MCQ मंच — English, हिंदी और Bilingual तीनों मोड में।'
                 : lang === 'en'
-                ? 'Authoritative 4-Level statutory encyclopedia & AI study platform covering Core Codes (Constitution, BNSS/BNS/BSA, Contract) + 12 Departmental Sectors (Railway, Parivahan, Banking, Property, Family, Cyber, Medical, Labour).'
-                : 'Authoritative bare-act provisions, AI Legal Study Assistant, 15 Visual Sticky-Note Boards, Railway & Parivahan Explorers, Legal Calculators, 3D Flashcards & Mock Tests — in English, हिंदी & Bilingual.'}
+                ? 'Authoritative 4-Level statutory encyclopedia covering Constitution, BNSS/BNS/BSA 2023, Contract, Railway, Parivahan, Banking, Property, Family, Cyber & Labour Laws — with 100% offline study tools.'
+                : '21 Central & Sectoral Laws, Offline Smart Study Assistant, 15 Visual Sticky-Note Posters, Railway & Parivahan Rules, Legal Calculators, 3D Flashcards & PYQ Mock Tests — in English, हिंदी & Bilingual.'}
             </p>
 
             {/* Instant Search Bar Trigger */}
@@ -140,13 +130,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 onClick={() => onNavigate('ai-assistant')}
                 className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer"
               >
-                <Bot className="w-4 h-4 shrink-0" />
+                <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">
                   {lang === 'hi'
-                    ? 'AI विधिक सहायक पूछें'
-                    : 'Ask AI Legal Assistant'}
+                    ? 'स्मार्ट अध्ययन सहायक (ऑफलाइन)'
+                    : 'Smart Study Assistant (Offline)'}
                 </span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
 
               <button
@@ -230,22 +220,22 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 {[
                   {
-                    value: `${ALL_STATUTES.length}`,
+                    value: `${CATALOG_COUNTS.statutes}`,
                     en: 'Major Acts & Codes',
                     hi: 'प्रमुख अधिनियम व संहिताएँ',
                   },
                   {
-                    value: `${ALL_PROVISIONS.length}+`,
+                    value: `${CATALOG_COUNTS.provisions}+`,
                     en: 'Deep Statutory Blocks',
                     hi: 'विस्तृत धारा व अनुच्छेद खंड',
                   },
                   {
-                    value: `${ALL_CRIMINAL_MAPPINGS.length}`,
+                    value: `${CATALOG_COUNTS.criminalMappings}`,
                     en: 'Old ↔ New Law Maps',
                     hi: 'पुरानी ↔ नई धारा मैपिंग',
                   },
                   {
-                    value: `${MCQ_QUESTIONS.length + FLASHCARDS_DATA.length}`,
+                    value: `${CATALOG_COUNTS.mcqs + CATALOG_COUNTS.flashcards}`,
                     en: 'MCQs & 3D Flashcards',
                     hi: 'MCQ एवं 3D फ्लैशकार्ड',
                   },
@@ -279,12 +269,25 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)] pt-1">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  {studiedIds.length} {lang === 'hi' ? 'धाराएँ पढ़ी गईं' : 'provisions studied'}
-                </span>
+                {studiedIds.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('reader', 'constitution')}
+                    className="flex items-center gap-1.5 text-[var(--accent-teal)] hover:underline font-semibold cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                    {lang === 'hi'
+                      ? 'पहला कानून खोलें → 1% प्रगति शुरू करें'
+                      : 'Open first statute → start 1% mastery'}
+                  </button>
+                ) : (
+                  <span className="flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                    {studiedIds.length} {lang === 'hi' ? 'धाराएँ पढ़ी गईं' : 'provisions studied'}
+                  </span>
+                )}
                 <span>
-                  {masteredFlashcards.length}/{FLASHCARDS_DATA.length}{' '}
+                  {masteredFlashcards.length}/{CATALOG_COUNTS.flashcards}{' '}
                   {lang === 'hi' ? 'कार्ड सिद्ध' : 'cards mastered'}
                 </span>
               </div>
@@ -320,7 +323,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
           {ALL_STATUTES.map((st) => {
-            const sectionCount = ALL_PROVISIONS.filter((p) => p.statuteId === st.id).length;
             const highlights =
               lang === 'hi' && st.hindiHighlights ? st.hindiHighlights : st.keyHighlights;
 
@@ -341,8 +343,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     >
                       L{st.level || 2} · {st.category}
                     </span>
-                    <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                      {sectionCount} {lang === 'hi' ? 'खंड' : 'Secs'}
+                    <span className="font-mono-code text-[11px] text-[var(--text-muted)] shrink-0">
+                      L{st.level || 2} Act
                     </span>
                   </div>
 
@@ -434,7 +436,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {
               view: 'mapper' as AppView,
               icon: <ArrowLeftRight className="w-5 h-5 text-[var(--accent-teal)]" />,
-              stat: `${ALL_CRIMINAL_MAPPINGS.length} Mappings`,
+              stat: `${CATALOG_COUNTS.criminalMappings} Mappings`,
               enTitle: 'Old ↔ New Criminal Law Mapper',
               hiTitle: 'CrPC/IPC/IEA ↔ BNSS/BNS/BSA कन्वर्टर',
               enDesc: 'Instant cross-reference between old CrPC, IPC & Evidence Act sections and new 2023 Sanhitas with reform impact.',
@@ -452,7 +454,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {
               view: 'cases' as AppView,
               icon: <Gavel className="w-5 h-5 text-rose-400" />,
-              stat: `${LANDMARK_CASES.length} Judgments`,
+              stat: `${CATALOG_COUNTS.landmarkCases} Judgments`,
               enTitle: 'Landmark Supreme Court & Privy Council Cases',
               hiTitle: 'ऐतिहासिक न्यायिक निर्णय (Case Laws)',
               enDesc: 'Kesavananda Bharati, Maneka Gandhi, Lalita Kumari, Mohori Bibee, Carlill, Hadley v. Baxendale, Priest v. Last & more.',
@@ -461,7 +463,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {
               view: 'comparisons' as AppView,
               icon: <Columns className="w-5 h-5 text-sky-400" />,
-              stat: `${LEGAL_COMPARISONS.length} Tables`,
+              stat: `${CATALOG_COUNTS.comparisons} Tables`,
               enTitle: 'Side-by-Side Legal Distinctions',
               hiTitle: 'प्रमुख विधिक अंतर (तुलनात्मक सारणियाँ)',
               enDesc: 'Sale vs Agreement to Sell, Condition vs Warranty, Indemnity vs Guarantee, Bailment vs Pledge, FIR vs Complaint & more.',
@@ -470,7 +472,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {
               view: 'maxims' as AppView,
               icon: <ScrollText className="w-5 h-5 text-amber-400" />,
-              stat: `${LEGAL_MAXIMS.length} Maxims`,
+              stat: `${CATALOG_COUNTS.maxims} Maxims`,
               enTitle: 'Latin Legal Maxims Vault',
               hiTitle: 'प्रमुख लैटिन विधिक सूत्र (Legal Maxims)',
               enDesc: 'Caveat emptor, Nemo dat quod non habet, Consensus ad idem, Audi alteram partem, Ubi jus ibi remedium with examples.',
@@ -479,7 +481,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {
               view: 'flashcards' as AppView,
               icon: <Layers className="w-5 h-5 text-emerald-400" />,
-              stat: `${FLASHCARDS_DATA.length} Cards + ${MCQ_QUESTIONS.length} MCQs`,
+              stat: `${CATALOG_COUNTS.flashcards} Cards + ${CATALOG_COUNTS.mcqs} MCQs`,
               enTitle: '3D Flip Flashcards & MCQ Exam Engine',
               hiTitle: '3D फ्लैशकार्ड एवं MCQ परीक्षा इंजन',
               enDesc: 'Active-recall 3D flip deck with mastery tracking plus instant-explanation MCQs for Judiciary, LLB, CA & UPSC.',

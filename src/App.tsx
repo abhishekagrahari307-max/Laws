@@ -1,84 +1,95 @@
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { LandingView } from './components/LandingView';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { useStudyContext } from './context/StudyContext';
+import { buildErrorReportUrl } from './data/catalogMeta';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
-import { useLocalStorage } from './hooks/useLocalStorage';
-import { AppView, LanguageMode, RevisionPlanItem, StatuteId } from './types/legal';
-import { lazyWithFailover } from './utils/failoverSystem';
-import { VidhiSanhitaBackupPayload } from './utils/storageValidator';
+import { AppView, StatuteId } from './types/legal';
+import { buildHashRoute, parseHashRoute, syncDocumentMeta } from './utils/router';
 
-// Code-split views via lazyWithFailover (auto-retries & redirects to GitHub on Vercel overload)
-const AiAssistantView = lazyWithFailover(() =>
+// Lazy-loaded feature views & search modal (keeps initial landing bundle ultra-fast)
+const GlobalSearchModal = lazy(() =>
+  import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }))
+);
+const AiAssistantView = lazy(() =>
   import('./components/AiAssistantView').then((m) => ({ default: m.AiAssistantView }))
 );
-const SmartStudyView = lazyWithFailover(() =>
+const SmartStudyView = lazy(() =>
   import('./components/SmartStudyView').then((m) => ({ default: m.SmartStudyView }))
 );
-const RailwayParivahanView = lazyWithFailover(() =>
+const RailwayParivahanView = lazy(() =>
   import('./components/RailwayParivahanView').then((m) => ({ default: m.RailwayParivahanView }))
 );
-const CitizenGovHubView = lazyWithFailover(() =>
+const CitizenGovHubView = lazy(() =>
   import('./components/CitizenGovHubView').then((m) => ({ default: m.CitizenGovHubView }))
 );
-const StatuteReaderView = lazyWithFailover(() =>
+const StatuteReaderView = lazy(() =>
   import('./components/StatuteReaderView').then((m) => ({ default: m.StatuteReaderView }))
 );
-const CriminalMapperView = lazyWithFailover(() =>
+const CriminalMapperView = lazy(() =>
   import('./components/CriminalMapperView').then((m) => ({ default: m.CriminalMapperView }))
 );
-const ConstitutionExplorerView = lazyWithFailover(() =>
+const ConstitutionExplorerView = lazy(() =>
   import('./components/ConstitutionExplorerView').then((m) => ({
     default: m.ConstitutionExplorerView,
   }))
 );
-const CaseLawsView = lazyWithFailover(() =>
+const CaseLawsView = lazy(() =>
   import('./components/CaseLawsView').then((m) => ({ default: m.CaseLawsView }))
 );
-const ComparisonsView = lazyWithFailover(() =>
+const ComparisonsView = lazy(() =>
   import('./components/ComparisonsView').then((m) => ({ default: m.ComparisonsView }))
 );
-const LegalDictionaryView = lazyWithFailover(() =>
+const LegalDictionaryView = lazy(() =>
   import('./components/LegalDictionaryView').then((m) => ({ default: m.LegalDictionaryView }))
 );
-const MaximsView = lazyWithFailover(() =>
+const MaximsView = lazy(() =>
   import('./components/MaximsView').then((m) => ({ default: m.MaximsView }))
 );
-const FlashcardsView = lazyWithFailover(() =>
+const FlashcardsView = lazy(() =>
   import('./components/FlashcardsView').then((m) => ({ default: m.FlashcardsView }))
 );
-const McqQuizView = lazyWithFailover(() =>
+const McqQuizView = lazy(() =>
   import('./components/McqQuizView').then((m) => ({ default: m.McqQuizView }))
 );
-const WorkspaceView = lazyWithFailover(() =>
+const WorkspaceView = lazy(() =>
   import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView }))
 );
 
 export function App() {
-  const [currentView, setCurrentView] = useState<AppView>('landing');
-  const [selectedStatute, setSelectedStatute] = useState<StatuteId | 'all'>('all');
-  const [highlightedProvisionId, setHighlightedProvisionId] = useState<string | null>(null);
+  const initialRoute = parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '');
+  const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
+  const [selectedStatute, setSelectedStatute] = useState<StatuteId | 'all'>(initialRoute.statute);
+  const [highlightedProvisionId, setHighlightedProvisionId] = useState<string | null>(
+    initialRoute.provisionId
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // Persistent Preferences & Study Progress
-  const [lang, setLang] = useLocalStorage<LanguageMode>('laws_lang_mode', 'bilingual');
-  const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('laws_theme', 'dark');
-  const [bookmarks, setBookmarks] = useLocalStorage<string[]>('laws_bookmarks', []);
-  const [studiedIds, setStudiedIds] = useLocalStorage<string[]>('laws_studied_ids', []);
-  const [notes, setNotes] = useLocalStorage<Record<string, string>>('laws_notes', {});
-  const [masteredFlashcards, setMasteredFlashcards] = useLocalStorage<string[]>(
-    'laws_mastered_fc',
-    []
-  );
-  const [bestQuizScore, setBestQuizScore] = useLocalStorage<number>('laws_best_mcq', 0);
-  const [wrongMcqIds, setWrongMcqIds] = useLocalStorage<string[]>('laws_wrong_mcqs', []);
-  const [revisionPlan, setRevisionPlan] = useLocalStorage<RevisionPlanItem[]>(
-    'laws_revision_plan',
-    []
-  );
+  const {
+    lang,
+    setLang,
+    theme,
+    toggleTheme,
+    bookmarks,
+    toggleBookmark,
+    studiedIds,
+    toggleStudied,
+    notes,
+    saveNote,
+    masteredFlashcards,
+    toggleMasteredFlashcard,
+    bestQuizScore,
+    setBestQuizScore,
+    wrongMcqIds,
+    recordWrongMcq,
+    resolveWrongMcq,
+    revisionPlan,
+    setRevisionPlan,
+    restoreBackup,
+  } = useStudyContext();
 
   const scrollProgress = useScrollProgress();
   useScrollReveal(`${currentView}-${selectedStatute}-${lang}`);
@@ -86,6 +97,38 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // Sync route state with URL hash (supports Refresh, Back/Forward & Deep Links)
+  useEffect(() => {
+    syncDocumentMeta({
+      view: currentView,
+      statute: selectedStatute,
+      provisionId: highlightedProvisionId,
+    });
+  }, [currentView, selectedStatute, highlightedProvisionId]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseHashRoute(window.location.hash);
+      setCurrentView(parsed.view);
+      setSelectedStatute(parsed.statute);
+      setHighlightedProvisionId(parsed.provisionId);
+      if (parsed.provisionId) {
+        setTimeout(() => {
+          const el = document.getElementById(parsed.provisionId!);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 220);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    if (initialRoute.provisionId) {
+      setTimeout(() => {
+        const el = document.getElementById(initialRoute.provisionId!);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -100,66 +143,71 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
-  const handleNavigate = useCallback((view: AppView, statute?: StatuteId | 'all') => {
-    setCurrentView(view);
-    if (statute !== undefined) {
+  const pushRoute = useCallback(
+    (view: AppView, statute: StatuteId | 'all', provisionId?: string | null) => {
+      const targetHash = buildHashRoute(view, statute, provisionId);
+      if (window.location.hash !== targetHash) {
+        window.history.pushState(null, '', targetHash);
+      }
+    },
+    []
+  );
+
+  const handleNavigate = useCallback(
+    (view: AppView, statute?: StatuteId | 'all') => {
+      const nextStatute = statute !== undefined ? statute : selectedStatute;
+      setCurrentView(view);
+      if (statute !== undefined) {
+        setSelectedStatute(statute);
+      }
+      setHighlightedProvisionId(null);
+      pushRoute(view, view === 'reader' ? nextStatute : 'all', null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [pushRoute, selectedStatute]
+  );
+
+  const handleSelectStatute = useCallback(
+    (statute: StatuteId | 'all') => {
       setSelectedStatute(statute);
-    }
-    setHighlightedProvisionId(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+      setHighlightedProvisionId(null);
+      pushRoute('reader', statute, null);
+    },
+    [pushRoute]
+  );
 
-  const handleJumpToProvision = useCallback((statuteId: StatuteId, provisionId: string) => {
-    setCurrentView('reader');
-    setSelectedStatute(statuteId);
-    setHighlightedProvisionId(provisionId);
-    setTimeout(() => {
-      const el = document.getElementById(provisionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 150);
-  }, []);
-
-  const toggleIdInList = (
-    setter: (val: string[] | ((prev: string[]) => string[])) => void,
-    id: string
-  ) => {
-    setter((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-
-  const handleSaveNote = (id: string, text: string) => {
-    setNotes((prev) => {
-      const next = { ...prev };
-      if (!text) {
-        delete next[id];
-      } else {
-        next[id] = text;
-      }
-      return next;
-    });
-  };
-
-  const handleRestoreBackup = (data: VidhiSanhitaBackupPayload) => {
-    setLang(data.lang);
-    setTheme(data.theme);
-    setBookmarks(data.bookmarks);
-    setStudiedIds(data.studiedIds);
-    setMasteredFlashcards(data.masteredFlashcards);
-    setBestQuizScore(data.bestQuizScore);
-    setWrongMcqIds(data.wrongMcqIds);
-    setNotes(data.notes);
-    setRevisionPlan(data.revisionPlan);
-  };
+  const handleJumpToProvision = useCallback(
+    (statuteId: StatuteId, provisionId: string) => {
+      setCurrentView('reader');
+      setSelectedStatute(statuteId);
+      setHighlightedProvisionId(provisionId);
+      pushRoute('reader', statuteId, provisionId);
+      setTimeout(() => {
+        const el = document.getElementById(provisionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 200);
+    },
+    [pushRoute]
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      {/* Keyboard Accessibility Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-teal-strong)] focus:text-white focus:font-bold focus:text-xs"
+      >
+        Skip to main content
+      </a>
+
       <Navbar
         scrollProgress={scrollProgress}
         lang={lang}
         onChangeLang={setLang}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={toggleTheme}
         onOpenSearch={() => setSearchOpen(true)}
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
@@ -178,7 +226,11 @@ export function App() {
           studiedIds={studiedIds}
         />
 
-        <main className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 focus:outline-none"
+        >
           <ErrorBoundary>
             <Suspense
               fallback={
@@ -198,26 +250,23 @@ export function App() {
               )}
 
               {currentView === 'ai-assistant' && <AiAssistantView lang={lang} />}
-
               {currentView === 'smart-study' && <SmartStudyView lang={lang} />}
-
               {currentView === 'railway-parivahan' && (
                 <RailwayParivahanView lang={lang} onNavigate={handleNavigate} />
               )}
-
               {currentView === 'citizen-gov-hub' && <CitizenGovHubView lang={lang} />}
 
               {currentView === 'reader' && (
                 <StatuteReaderView
                   lang={lang}
                   selectedStatute={selectedStatute}
-                  onSelectStatute={setSelectedStatute}
+                  onSelectStatute={handleSelectStatute}
                   bookmarks={bookmarks}
-                  onToggleBookmark={(id) => toggleIdInList(setBookmarks, id)}
+                  onToggleBookmark={toggleBookmark}
                   studiedIds={studiedIds}
-                  onToggleStudied={(id) => toggleIdInList(setStudiedIds, id)}
+                  onToggleStudied={toggleStudied}
                   notes={notes}
-                  onSaveNote={handleSaveNote}
+                  onSaveNote={saveNote}
                   highlightedProvisionId={highlightedProvisionId}
                 />
               )}
@@ -225,26 +274,21 @@ export function App() {
               {currentView === 'mapper' && (
                 <CriminalMapperView lang={lang} onNavigate={handleNavigate} />
               )}
-
               {currentView === 'constitution-explorer' && (
                 <ConstitutionExplorerView lang={lang} onNavigate={handleNavigate} />
               )}
-
               {currentView === 'cases' && (
                 <CaseLawsView lang={lang} onNavigate={handleNavigate} />
               )}
-
               {currentView === 'comparisons' && <ComparisonsView lang={lang} />}
-
               {currentView === 'dictionary' && <LegalDictionaryView lang={lang} />}
-
               {currentView === 'maxims' && <MaximsView lang={lang} />}
 
               {currentView === 'flashcards' && (
                 <FlashcardsView
                   lang={lang}
                   masteredIds={masteredFlashcards}
-                  onToggleMastered={(id) => toggleIdInList(setMasteredFlashcards, id)}
+                  onToggleMastered={toggleMasteredFlashcard}
                 />
               )}
 
@@ -254,12 +298,8 @@ export function App() {
                   bestScorePct={bestQuizScore}
                   onUpdateBestScore={setBestQuizScore}
                   wrongMcqIds={wrongMcqIds}
-                  onRecordWrongMcq={(id) =>
-                    setWrongMcqIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
-                  }
-                  onResolveWrongMcq={(id) =>
-                    setWrongMcqIds((prev) => prev.filter((x) => x !== id))
-                  }
+                  onRecordWrongMcq={recordWrongMcq}
+                  onResolveWrongMcq={resolveWrongMcq}
                 />
               )}
 
@@ -268,41 +308,73 @@ export function App() {
                   lang={lang}
                   theme={theme}
                   bookmarks={bookmarks}
-                  onToggleBookmark={(id) => toggleIdInList(setBookmarks, id)}
+                  onToggleBookmark={toggleBookmark}
                   studiedIds={studiedIds}
                   masteredCardIds={masteredFlashcards}
                   bestQuizScore={bestQuizScore}
                   wrongMcqIds={wrongMcqIds}
                   notes={notes}
-                  onSaveNote={handleSaveNote}
+                  onSaveNote={saveNote}
                   revisionPlan={revisionPlan}
                   onUpdateRevisionPlan={setRevisionPlan}
-                  onRestoreBackup={handleRestoreBackup}
+                  onRestoreBackup={restoreBackup}
                   onJumpToProvision={handleJumpToProvision}
                 />
               )}
             </Suspense>
           </ErrorBoundary>
 
-          {/* Academic & Statutory Disclaimer Footer */}
-          <footer className="mt-8 py-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
-            <div>
-              <strong className="text-[var(--text-secondary)]">VidhiSanhita 2.0</strong> — AI-Powered Indian Laws, Railway &amp; Parivahan, Citizen Services &amp; Complete 4-Level Statutory Encyclopedia.
+          {/* Academic & Statutory Disclaimer + Verification Footer */}
+          <footer className="mt-8 py-6 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+            <div className="space-y-1">
+              <div>
+                <strong className="text-[var(--text-secondary)]">VidhiSanhita</strong> — Indian Laws, Constitution, BNSS 2023, Railway/Parivahan &amp; Citizen Encyclopedia.
+              </div>
+              <div>
+                Educational Reference Only (Not Legal Advice) · Free Legal Aid: <strong className="text-[var(--text-secondary)]">NALSA 15100</strong> · Last Updated: <span className="font-mono-code text-[var(--accent-teal)]">Dec 2026</span>
+              </div>
             </div>
-            <div>
-              Educational Reference Only (Not Personal Legal Advice) · Offline PWA Ready · EN / हिंदी / Bilingual
+            <div className="flex flex-wrap items-center gap-3 font-medium">
+              <a
+                href="https://www.indiacode.nic.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)] underline-offset-4 hover:underline"
+              >
+                Verify on India Code ↗
+              </a>
+              <a
+                href={buildErrorReportUrl('General Statutory Feedback')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent-gold)] hover:underline underline-offset-4"
+              >
+                Report Error / Amendment ↗
+              </a>
+              <a
+                href="https://github.com/abhishekagrahari307-max/Laws"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline"
+              >
+                GitHub Source ↗
+              </a>
             </div>
           </footer>
         </main>
       </div>
 
-      <GlobalSearchModal
-        open={searchOpen}
-        lang={lang}
-        onClose={() => setSearchOpen(false)}
-        onJumpToProvision={handleJumpToProvision}
-        onNavigate={(v) => handleNavigate(v)}
-      />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchModal
+            open={searchOpen}
+            lang={lang}
+            onClose={() => setSearchOpen(false)}
+            onJumpToProvision={handleJumpToProvision}
+            onNavigate={(v) => handleNavigate(v)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -10,7 +10,7 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VidhiSanhita 2.0 — Complete Standalone Offline Indian Laws & Citizen Services Encyclopedia</title>
+  <title>VidhiSanhita — Quick Reference (Offline Edition)</title>
   <style>
     :root {
       --bg: #070d19; --card: rgba(15, 25, 45, 0.85); --border: rgba(45, 212, 191, 0.25);
@@ -50,7 +50,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
   <header>
-    <div class="brand">⚖️ VidhiSanhita 2.0 <span class="badge gold-badge">Standalone Offline Edition</span></div>
+    <div class="brand">⚖️ VidhiSanhita <span class="badge gold-badge">Quick Reference (Offline Edition)</span></div>
     <div style="display:flex; gap:8px; align-items:center;">
       <select id="langSelect" style="width:auto;" onchange="renderAll()">
         <option value="bilingual">Bilingual (EN + हिंदी)</option>
