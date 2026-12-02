@@ -1,78 +1,84 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Baby,
   BookOpen,
+  Brain,
+  CheckCircle2,
   Download,
+  HelpCircle,
   Lightbulb,
   Pin,
+  Printer,
   Sparkles,
   Trophy,
-  Wand2,
 } from 'lucide-react';
-import { SMART_STUDY_CHAPTERS, SmartStudyChapter } from '../data/smartStudyData';
-import { AppView, LanguageMode, StatuteId } from '../types/legal';
+import { ALL_SMART_STUDY_CHAPTERS, STATUTE_BY_ID } from '../data';
+import { SmartStudyChapter, StickyNotePoint } from '../data/smartStudyData';
+import { LanguageMode } from '../types/legal';
+import { exportAsPrintablePdf } from '../utils/printExport';
 
 interface SmartStudyViewProps {
   lang: LanguageMode;
-  onNavigate: (view: AppView, statute?: StatuteId | 'all') => void;
 }
 
 const STICKY_THEMES: Record<
-  string,
-  { bg: string; border: string; pin: string; badge: string; text: string; canvasBg: string; canvasAccent: string }
+  StickyNotePoint['color'],
+  {
+    fill: string;
+    header: string;
+    text: string;
+    cardClass: string;
+    badgeClass: string;
+    rotate: string;
+  }
 > = {
   yellow: {
-    bg: 'bg-amber-200/95 text-slate-900',
-    border: 'border-amber-400/80',
-    pin: 'bg-rose-500',
-    badge: 'bg-slate-900/12 text-slate-900',
-    text: 'text-slate-800',
-    canvasBg: '#fef08a',
-    canvasAccent: '#b45309',
-  },
-  teal: {
-    bg: 'bg-teal-200/95 text-slate-900',
-    border: 'border-teal-400/80',
-    pin: 'bg-amber-500',
-    badge: 'bg-slate-900/12 text-slate-900',
-    text: 'text-slate-800',
-    canvasBg: '#99f6e4',
-    canvasAccent: '#0f766e',
+    fill: '#FEF08A',
+    header: '#CA8A04',
+    text: '#1E293B',
+    cardClass: 'bg-yellow-200/95 text-slate-900 border-yellow-400',
+    badgeClass: 'bg-yellow-700 text-white',
+    rotate: '-rotate-1',
   },
   pink: {
-    bg: 'bg-rose-200/95 text-slate-900',
-    border: 'border-rose-400/80',
-    pin: 'bg-indigo-600',
-    badge: 'bg-slate-900/12 text-slate-900',
-    text: 'text-slate-800',
-    canvasBg: '#fecdd3',
-    canvasAccent: '#be123c',
-  },
-  amber: {
-    bg: 'bg-orange-200/95 text-slate-900',
-    border: 'border-orange-400/80',
-    pin: 'bg-teal-600',
-    badge: 'bg-slate-900/12 text-slate-900',
-    text: 'text-slate-800',
-    canvasBg: '#fed7aa',
-    canvasAccent: '#c2410c',
+    fill: '#FBCFE8',
+    header: '#BE185D',
+    text: '#1E293B',
+    cardClass: 'bg-pink-200/95 text-slate-900 border-pink-400',
+    badgeClass: 'bg-pink-700 text-white',
+    rotate: 'rotate-1',
   },
   sky: {
-    bg: 'bg-sky-200/95 text-slate-900',
-    border: 'border-sky-400/80',
-    pin: 'bg-rose-500',
-    badge: 'bg-slate-900/12 text-slate-900',
-    text: 'text-slate-800',
-    canvasBg: '#bae6fd',
-    canvasAccent: '#0369a1',
+    fill: '#BAE6FD',
+    header: '#0369A1',
+    text: '#0F172A',
+    cardClass: 'bg-sky-200/95 text-slate-900 border-sky-400',
+    badgeClass: 'bg-sky-700 text-white',
+    rotate: '-rotate-1',
   },
   emerald: {
-    bg: 'bg-emerald-200/95 text-slate-900',
-    border: 'border-emerald-400/80',
-    pin: 'bg-amber-600',
-    badge: 'bg-slate-900/12 text-slate-900',
-    text: 'text-slate-800',
-    canvasBg: '#a7f3d0',
-    canvasAccent: '#047857',
+    fill: '#BBF7D0',
+    header: '#15803D',
+    text: '#0F172A',
+    cardClass: 'bg-emerald-200/95 text-slate-900 border-emerald-400',
+    badgeClass: 'bg-emerald-700 text-white',
+    rotate: 'rotate-1',
+  },
+  amber: {
+    fill: '#FED7AA',
+    header: '#C2410C',
+    text: '#1E293B',
+    cardClass: 'bg-orange-200/95 text-slate-900 border-orange-400',
+    badgeClass: 'bg-orange-700 text-white',
+    rotate: '-rotate-1',
+  },
+  teal: {
+    fill: '#99F6E4',
+    header: '#0F766E',
+    text: '#0F172A',
+    cardClass: 'bg-teal-200/95 text-slate-900 border-teal-400',
+    badgeClass: 'bg-teal-800 text-white',
+    rotate: 'rotate-1',
   },
 };
 
@@ -87,6 +93,7 @@ function wrapCanvasText(
   const words = text.split(' ');
   let line = '';
   let currY = y;
+
   for (let n = 0; n < words.length; n++) {
     const testLine = line + words[n] + ' ';
     const metrics = ctx.measureText(testLine);
@@ -105,297 +112,452 @@ function wrapCanvasText(
   return currY;
 }
 
-function downloadChapterStickyPoster(chapter: SmartStudyChapter) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1600;
-  canvas.height = 1040;
+function drawStickyBoardToCanvas(canvas: HTMLCanvasElement, chapter: SmartStudyChapter) {
+  const scale = 1.5; // 2400 x 1560 Ultra-HD Export
+  const W = 1600;
+  const H = 1040;
+  canvas.width = W * scale;
+  canvas.height = H * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  ctx.scale(scale, scale);
 
-  // Dark Corkboard / Slate Poster Background
-  const bgGrad = ctx.createLinearGradient(0, 0, 1600, 1040);
-  bgGrad.addColorStop(0, '#09101f');
-  bgGrad.addColorStop(1, '#111c33');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, 1600, 1040);
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#0F172A');
+  grad.addColorStop(0.5, '#1E293B');
+  grad.addColorStop(1, '#0F292E');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
 
-  // Header Strip
-  ctx.fillStyle = '#2dd4bf';
-  ctx.font = 'bold 22px monospace';
-  ctx.fillText('VIDHISANHITA · 1-IMAGE VISUAL STICKY NOTES REVISION SHEET', 60, 56);
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < W; gx += 40) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, H);
+    ctx.stroke();
+  }
+  for (let gy = 0; gy < H; gy += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(W, gy);
+    ctx.stroke();
+  }
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 36px Georgia, serif';
-  ctx.fillText(chapter.chapterTitle, 60, 104);
+  ctx.fillStyle = '#2DD4BF';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('VIDHISANHITA 2.0 · 6-POINT STICKY NOTES POSTER (1-VIEW REVISION)', 60, 52);
 
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = '600 22px sans-serif';
-  ctx.fillText(chapter.hindiSubtitle, 60, 142);
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = 'bold 34px Georgia, serif';
+  ctx.fillText(chapter.chapterTitle, 60, 96);
 
-  // Draw 6 Sticky Notes (3 cols x 2 rows)
+  ctx.fillStyle = '#FBBF24';
+  ctx.font = '20px sans-serif';
+  ctx.fillText(chapter.hindiSubtitle, 60, 130);
+
+  const cols = 3;
   const cardW = 466;
-  const cardH = 370;
+  const cardH = 375;
   const startX = 60;
-  const startY = 185;
-  const gapX = 40;
-  const gapY = 44;
+  const startY = 165;
+  const gapX = 41;
+  const gapY = 42;
 
-  chapter.stickyNotes.forEach((note, idx) => {
-    const col = idx % 3;
-    const row = Math.floor(idx / 3);
+  chapter.stickyNotes.slice(0, 6).forEach((note, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
     const x = startX + col * (cardW + gapX);
     const y = startY + row * (cardH + gapY);
-    const palette = STICKY_THEMES[note.color] || STICKY_THEMES.yellow;
+    const theme = STICKY_THEMES[note.color] || STICKY_THEMES.yellow;
+    const tilt = idx % 2 === 0 ? -0.012 : 0.012;
 
     ctx.save();
-    // Subtle sticky shadow
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.translate(x + cardW / 2, y + cardH / 2);
+    ctx.rotate(tilt);
+    ctx.translate(-(x + cardW / 2), -(y + cardH / 2));
+
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
     ctx.shadowBlur = 22;
+    ctx.shadowOffsetX = 4;
     ctx.shadowOffsetY = 10;
 
-    // Sticky card body
-    ctx.fillStyle = palette.canvasBg;
+    ctx.fillStyle = theme.fill;
     ctx.beginPath();
-    ctx.roundRect(x, y, cardW, cardH, 18);
-    ctx.fill();
-    ctx.restore();
-
-    // Top Pin circle
-    ctx.fillStyle = '#e11d48';
-    ctx.beginPath();
-    ctx.arc(x + cardW / 2, y + 18, 9, 0, Math.PI * 2);
+    ctx.roundRect(x, y, cardW, cardH, 16);
     ctx.fill();
 
-    // Tag pill
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.1)';
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.fillRect(x + cardW / 2 - 48, y - 10, 96, 22);
+
     ctx.beginPath();
-    ctx.roundRect(x + 26, y + 36, 175, 34, 8);
+    ctx.arc(x + cardW - 28, y + 26, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#EF4444';
     ctx.fill();
 
-    ctx.fillStyle = palette.canvasAccent;
-    ctx.font = 'bold 18px monospace';
-    ctx.fillText(`#${note.number} · ${note.tag}`, x + 38, y + 59);
+    ctx.fillStyle = theme.header;
+    ctx.beginPath();
+    ctx.roundRect(x + 22, y + 22, 165, 32, 8);
+    ctx.fill();
 
-    // Heading
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 27px Georgia, serif';
-    const nextY = wrapCanvasText(ctx, note.heading, x + 26, y + 112, cardW - 52, 34);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 15px monospace';
+    ctx.fillText(`#${idx + 1} · ${note.tag.slice(0, 14)}`, x + 32, y + 43);
 
-    // Divider
+    ctx.fillStyle = theme.text;
+    ctx.font = 'bold 23px sans-serif';
+    const afterHeadY = wrapCanvasText(ctx, note.heading, x + 22, y + 88, cardW - 44, 30);
+
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(x + 26, nextY + 4);
-    ctx.lineTo(x + cardW - 26, nextY + 4);
+    ctx.moveTo(x + 22, afterHeadY + 4);
+    ctx.lineTo(x + cardW - 22, afterHeadY + 4);
     ctx.stroke();
 
-    // Body text
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '500 22px sans-serif';
-    wrapCanvasText(ctx, note.body, x + 26, nextY + 40, cardW - 52, 32);
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '19px sans-serif';
+    wrapCanvasText(ctx, note.body, x + 22, afterHeadY + 34, cardW - 44, 27);
+
+    ctx.restore();
   });
 
-  // Footer
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '18px monospace';
-  ctx.fillText('VidhiSanhita — All Indian Laws, Acts, Articles, BNSS, Contract & Sale of Goods Act', 60, 1012);
-
-  const link = document.createElement('a');
-  link.download = `${chapter.id}-visual-sticky-notes.png`;
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '17px sans-serif';
+  ctx.fillText(
+    'VidhiSanhita 2.0 (विधिसंहिता) · Complete Indian Laws & Citizen Services Visual Encyclopedia',
+    60,
+    1012
+  );
 }
 
-export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang, onNavigate }) => {
-  const [activeId, setActiveId] = useState<string>(SMART_STUDY_CHAPTERS[0].id);
+export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
+  const [selectedId, setSelectedId] = useState<string>(ALL_SMART_STUDY_CHAPTERS[0].id);
+  const [downloaded, setDownloaded] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const chapter =
-    SMART_STUDY_CHAPTERS.find((c) => c.id === activeId) || SMART_STUDY_CHAPTERS[0];
+    ALL_SMART_STUDY_CHAPTERS.find((c) => c.id === selectedId) || ALL_SMART_STUDY_CHAPTERS[0];
 
-  const rotations = ['-rotate-1', 'rotate-1', '-rotate-1', 'rotate-1', '-rotate-1', 'rotate-1'];
+  useEffect(() => {
+    if (canvasRef.current) {
+      drawStickyBoardToCanvas(canvasRef.current, chapter);
+    }
+  }, [chapter]);
+
+  const handleDownloadPoster = useCallback(() => {
+    const offscreen = document.createElement('canvas');
+    drawStickyBoardToCanvas(offscreen, chapter);
+    const dataUrl = offscreen.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `${chapter.statuteId}-6-sticky-notes-hd-poster.png`;
+    a.click();
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 2500);
+  }, [chapter]);
+
+  const handlePrintPdf = useCallback(() => {
+    exportAsPrintablePdf(chapter.chapterTitle, chapter.hindiSubtitle, [
+      {
+        heading: 'Part 1: 6 Sticky-Note Key Points',
+        paragraphs: chapter.stickyNotes.map(
+          (s, i) => `#${i + 1} [${s.tag}] ${s.heading}: ${s.body}`
+        ),
+      },
+      {
+        heading: `Part 2: 12-Yr Hinglish Explanation (${chapter.easyExplanation.headline})`,
+        paragraphs: [
+          ...chapter.easyExplanation.hinglishSimpleExplain,
+          `${chapter.easyExplanation.realLifeStoryTitle}: ${chapter.easyExplanation.realLifeStory}`,
+          chapter.easyExplanation.moralRule,
+        ],
+      },
+      {
+        heading: 'Part 3: 10 Exam Points + Memory Tricks',
+        paragraphs: chapter.examTenPoints.map(
+          (p) => `${p.pointNumber}. ${p.examPoint} | ${p.memoryTrick}`
+        ),
+      },
+    ]);
+  }, [chapter]);
 
   return (
     <div className="space-y-8 pb-16">
-      {/* Page Hero */}
-      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>3-in-1 Rapid Mastery: Visual Sticky Poster · 12-Yr Hinglish Story · 10 Exam Tricks</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('reader', chapter.statuteId)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-semibold cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{lang === 'hi' ? 'पूरा बेयर एक्ट खोलें' : 'Open Full Bare Act'}</span>
-          </button>
+      {/* Header Banner */}
+      <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-3 border border-[var(--border-strong)]">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] text-xs font-bold">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>
+            3-in-1 Visual Learning System · All {ALL_SMART_STUDY_CHAPTERS.length} Core &amp; Sectoral Law Boards
+          </span>
         </div>
 
         <h1 className="font-legal-serif text-2xl sm:text-4xl font-bold text-[var(--text-primary)]">
           {lang === 'hi'
-            ? 'विज़ुअल स्टिकी नोट्स, आसान Hinglish कहानी एवं 10 परीक्षा ट्रिक्स'
-            : 'Visual Sticky-Notes Poster, 12-Yr Hinglish Guide & 10 Exam Tricks'}
+            ? 'विजुअल स्टिकी-नोट्स पोस्टर · 12-साल आसान Hinglish समझ · 10 एग्ज़ाम पॉइंट्स + मेमोरी ट्रिक्स'
+            : 'Visual Sticky-Notes Poster · 12-Yr Hinglish Story · 10 Exam Points & Tricks'}
         </h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          एक ही स्क्रीन पर पूरे विषय के <strong>6 Sticky-Notes (PNG Image डाउनलोड सहित)</strong>, <strong>12 साल के विद्यार्थी स्तर की Hinglish कहानी</strong>, और <strong>परीक्षा के 10 सबसे महत्वपूर्ण बिंदु (हर बिंदु की याद रखने की Trick सहित)</strong>!
+        <p className="font-hindi text-sm sm:text-base text-[var(--text-secondary)] max-w-4xl">
+          संविधान, BNS/BNSS/BSA, संविदा के साथ-साथ <strong>रेलवे, परिवहन, विमानन, समुद्री, बैंकिंग, प्रशासनिक, प्रॉपर्टी, पारिवारिक, साइबर, मेडिकल, पर्यावरण और श्रम कानून</strong> — हर विषय के लिए संपूर्ण 3-स्तरीय विजुअल लर्निंग बोर्ड!
         </p>
 
-        {/* Subject Chapter Selector Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-2 pb-1">
-          {SMART_STUDY_CHAPTERS.map((ch) => {
-            const active = ch.id === chapter.id;
+        {/* All 15 Subject Pills */}
+        <div className="flex flex-wrap gap-2 pt-2">
+          {ALL_SMART_STUDY_CHAPTERS.map((item) => {
+            const active = item.id === chapter.id;
+            const st = STATUTE_BY_ID[item.statuteId];
             return (
               <button
-                key={ch.id}
+                key={item.id}
                 type="button"
-                onClick={() => setActiveId(ch.id)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
+                onClick={() => setSelectedId(item.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer border ${
                   active
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-md'
-                    : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-lg'
+                    : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                 }`}
               >
-                {ch.hindiSubtitle.split('—')[0].trim()} ({ch.statuteId.toUpperCase()})
+                {lang === 'hi' ? st?.hindiShortName || item.chapterTitle : st?.shortName || item.chapterTitle}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* ================= PART 1: 1-IMAGE VISUAL STICKY-NOTES BOARD ================= */}
-      <section className="rounded-3xl p-5 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 border-2 border-[var(--border-strong)] shadow-2xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+      {/* PART 1: ONE-IMAGE 6 STICKY NOTES VISUAL POSTER + ULTRA-HD PNG DOWNLOAD */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="font-mono-code text-xs uppercase tracking-widest text-teal-400">
-              1 · VISUAL NOTES (ONE-FRAME 6 STICKY NOTES)
+            <span className="font-mono-code text-xs uppercase tracking-wider text-[var(--accent-teal)] font-bold">
+              Part 1 of 3 · Visual 6-Sticky-Notes Revision Image
             </span>
-            <h2 className="font-legal-serif text-xl sm:text-3xl font-bold text-white mt-1">
-              {chapter.chapterTitle}
+            <h2 className="font-legal-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+              📌 {chapter.chapterTitle}
             </h2>
-            <p className="font-hindi text-sm text-amber-300 mt-0.5">{chapter.hindiSubtitle}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => downloadChapterStickyPoster(chapter)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-lg transition cursor-pointer shrink-0"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download 1-Image Poster (PNG)</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePrintPdf}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+            >
+              <Printer className="w-4 h-4 text-[var(--accent-teal)]" />
+              <span>Print / Save PDF Notes</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadPoster}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs sm:text-sm font-bold shadow-md hover:opacity-95 transition cursor-pointer"
+            >
+              {downloaded ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Ultra-HD Poster Saved!</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" />
+                  <span>Download HD Poster (.PNG)</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* 6 Sticky Notes Grid inside Single Visual Poster Frame */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-1">
-          {chapter.stickyNotes.map((note, idx) => {
-            const style = STICKY_THEMES[note.color] || STICKY_THEMES.yellow;
-            return (
-              <div
-                key={note.number}
-                className={`relative rounded-2xl p-5 border-b-4 shadow-xl transition hover:rotate-0 hover:scale-[1.02] ${style.bg} ${style.border} ${rotations[idx]}`}
-              >
-                {/* Push-pin visual */}
-                <div className="flex items-center justify-between mb-3">
-                  <span
-                    className={`font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg ${style.badge}`}
-                  >
-                    #{note.number} · {note.tag}
-                  </span>
-                  <span
-                    className={`w-6 h-6 rounded-full ${style.pin} text-white flex items-center justify-center shadow`}
-                  >
-                    <Pin className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-
-                <h3 className="font-legal-serif text-xl font-bold text-slate-950 leading-snug mb-2">
-                  {note.heading}
-                </h3>
-                <p className={`text-xs sm:text-sm font-medium leading-relaxed ${style.text}`}>
-                  {note.body}
-                </p>
+        <div className="rounded-3xl p-5 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 border-2 border-slate-700 shadow-2xl space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+            <div>
+              <div className="text-[11px] font-mono-code uppercase tracking-widest text-teal-300 font-bold">
+                ONE-GLANCE STICKY NOTES WALL · 6 CORE POINTS IN ONE FRAME
               </div>
-            );
-          })}
+              <h3 className="font-legal-serif text-xl sm:text-2xl font-bold text-white mt-0.5">
+                {chapter.chapterTitle}
+              </h3>
+            </div>
+            <span className="font-hindi text-xs sm:text-sm px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+              {chapter.hindiSubtitle}
+            </span>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {chapter.stickyNotes.map((note, idx) => {
+              const style = STICKY_THEMES[note.color] || STICKY_THEMES.yellow;
+              return (
+                <div
+                  key={idx}
+                  className={`relative rounded-2xl p-5 border-b-4 shadow-xl transition-transform duration-200 hover:scale-[1.02] hover:rotate-0 ${style.cardClass} ${style.rotate}`}
+                >
+                  <div className="w-16 h-3.5 bg-white/70 rounded-sm mx-auto -mt-7 mb-3 shadow-sm" />
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <span
+                      className={`font-mono-code text-[11px] font-bold px-2.5 py-0.5 rounded-md ${style.badgeClass}`}
+                    >
+                      #{idx + 1} · {note.tag}
+                    </span>
+                    <Pin className="w-4 h-4 text-rose-600 shrink-0" />
+                  </div>
+                  <h4 className="font-hindi text-base sm:text-lg font-extrabold leading-snug mb-2">
+                    {note.heading}
+                  </h4>
+                  <p className="font-hindi text-xs sm:text-sm leading-relaxed font-medium text-slate-800">
+                    {note.body}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
         </div>
       </section>
 
-      {/* ================= PART 2: 12-YEAR-OLD LEVEL HINGLISH + REAL-LIFE STORY ================= */}
-      <section className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 border-l-4 border-[var(--accent-teal)]">
-        <div className="space-y-1">
-          <span className="inline-flex items-center gap-1.5 font-mono-code text-xs uppercase tracking-wider text-[var(--accent-teal)] font-bold">
-            <Lightbulb className="w-4 h-4" />
-            <span>2 · EASY EXPLANATION (12 साल के विद्यार्थी के स्तर पर Hinglish + Real-Life Example)</span>
-          </span>
-          <h2 className="font-hindi text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
-            {chapter.easyExplanation.headline}
-          </h2>
+      {/* PART 2: 12-YEAR-OLD HINGLISH + REAL-LIFE EXAMPLE + GOLDEN RULES */}
+      <section className="glass-card rounded-3xl p-6 sm:p-8 space-y-5 border-l-4 border-l-[var(--accent-teal)]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-2xl bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] flex items-center justify-center shrink-0">
+            <Baby className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="font-mono-code text-xs uppercase tracking-wider text-[var(--accent-teal)] font-bold">
+              Part 2 of 3 · Explain Like I&apos;m 12 (आसान Hinglish + Real-Life Story)
+            </span>
+            <h2 className="font-hindi text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+              {chapter.easyExplanation.headline}
+            </h2>
+          </div>
         </div>
 
         <div className="space-y-3">
           {chapter.easyExplanation.hinglishSimpleExplain.map((para, i) => (
-            <p
+            <div
               key={i}
-              className="font-hindi text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed"
+              className="p-4 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-subtle)] font-hindi text-sm sm:text-base text-[var(--text-primary)] leading-relaxed"
             >
+              <span className="font-mono-code font-bold text-[var(--accent-teal)] mr-2">
+                Step {i + 1}:
+              </span>
               {para}
-            </p>
+            </div>
           ))}
         </div>
 
-        {/* Real-Life Story Box */}
-        <div className="p-5 rounded-2xl bg-[var(--accent-teal-soft)] border border-[var(--border-strong)] space-y-2">
-          <div className="text-xs sm:text-sm font-bold text-[var(--accent-teal)] font-hindi">
-            🎯 {chapter.easyExplanation.realLifeStoryTitle}
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-teal-500/10 to-transparent border border-[var(--accent-gold)]/40 space-y-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-gold)] uppercase tracking-wider">
+            <Lightbulb className="w-4 h-4" />
+            <span>{chapter.easyExplanation.realLifeStoryTitle}</span>
           </div>
           <p className="font-hindi text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
             {chapter.easyExplanation.realLifeStory}
           </p>
-          <div className="pt-2 border-t border-[var(--border-subtle)] font-hindi text-xs sm:text-sm font-bold text-[var(--accent-gold)]">
-            💡 {chapter.easyExplanation.moralRule}
+          <div className="pt-2 font-hindi text-xs sm:text-sm font-bold text-[var(--accent-teal)]">
+            {chapter.easyExplanation.moralRule}
           </div>
         </div>
+
+        {(chapter.goldenRules || chapter.importantSections) && (
+          <div className="grid md:grid-cols-2 gap-4 pt-1">
+            {chapter.goldenRules && (
+              <div className="p-4 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-subtle)] space-y-2">
+                <div className="font-mono-code text-xs font-bold text-[var(--accent-gold)]">
+                  ⚡ GOLDEN RULES TO NEVER FORGET
+                </div>
+                <ul className="space-y-1.5 text-xs sm:text-sm font-hindi text-[var(--text-primary)] list-disc pl-4">
+                  {chapter.goldenRules.map((gr, idx) => (
+                    <li key={idx}>{gr}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {chapter.importantSections && (
+              <div className="p-4 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-subtle)] space-y-2">
+                <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-[var(--accent-teal)]">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>MUST-KNOW STATUTORY SECTIONS</span>
+                </div>
+                <div className="space-y-1.5 text-xs">
+                  {chapter.importantSections.map((sec, idx) => (
+                    <div key={idx} className="flex flex-wrap gap-1.5">
+                      <span className="font-mono-code font-bold text-[var(--accent-gold)]">
+                        {sec.ref}:
+                      </span>
+                      <span className="text-[var(--text-secondary)]">{sec.summary}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
-      {/* ================= PART 3: EXAM PREPARATION — 10 POINTS + MEMORY TRICKS ================= */}
+      {/* PART 3: 10 EXAM-ORIENTED POINTS + MEMORY TRICK FOR EVERY POINT */}
       <section className="space-y-4">
-        <div className="glass-card rounded-2xl p-6">
-          <span className="inline-flex items-center gap-1.5 font-mono-code text-xs uppercase tracking-wider text-[var(--accent-gold)] font-bold">
-            <Trophy className="w-4 h-4" />
-            <span>3 · EXAM PREPARATION (परीक्षा के 10 सबसे महत्वपूर्ण Points + याद रखने की Trick)</span>
-          </span>
-          <h2 className="font-legal-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1">
-            Top 10 High-Yield Exam Points &amp; Memory Mnemonics
-          </h2>
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-2xl bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] flex items-center justify-center shrink-0">
+            <Trophy className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="font-mono-code text-xs uppercase tracking-wider text-[var(--accent-gold)] font-bold">
+              Part 3 of 3 · 10 Sure-Shot Exam Points + 10 Memory Tricks
+            </span>
+            <h2 className="font-legal-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+              {lang === 'hi'
+                ? 'परीक्षा के 10 सबसे महत्वपूर्ण बिंदु (हर पॉइंट की याद रखने की ट्रिक के साथ)'
+                : '10 High-Yield Exam Points with Instant Memory Tricks'}
+            </h2>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">
           {chapter.examTenPoints.map((item) => (
             <div
               key={item.pointNumber}
-              className="glass-card rounded-2xl p-5 flex flex-col justify-between gap-3"
+              className="glass-card rounded-2xl p-5 flex flex-col justify-between gap-3 border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition"
             >
-              <div className="flex items-start gap-3">
-                <span className="w-8 h-8 rounded-xl bg-[var(--accent-teal-soft)] border border-[var(--border-strong)] text-[var(--accent-teal)] font-mono-code text-sm font-bold flex items-center justify-center shrink-0">
-                  {item.pointNumber}
-                </span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[var(--accent-teal-strong)] text-white font-mono-code text-xs font-bold">
+                    Exam Point #{item.pointNumber}
+                  </span>
+                  <Brain className="w-4 h-4 text-[var(--accent-gold)]" />
+                </div>
+
                 <p className="font-hindi text-sm sm:text-base font-medium text-[var(--text-primary)] leading-relaxed">
                   {item.examPoint}
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/30 flex items-start gap-2.5">
-                <Wand2 className="w-4 h-4 text-[var(--accent-gold)] shrink-0 mt-0.5" />
-                <p className="font-hindi text-xs sm:text-sm font-semibold text-[var(--accent-gold)] leading-relaxed">
-                  {item.memoryTrick}
-                </p>
+              <div className="p-3 rounded-xl bg-[var(--accent-gold-soft)] border border-[var(--accent-gold)]/30 font-hindi text-xs sm:text-sm font-semibold text-[var(--accent-gold)]">
+                {item.memoryTrick}
               </div>
             </div>
           ))}
         </div>
+
+        {chapter.faqs && chapter.faqs.length > 0 && (
+          <div className="glass-card rounded-2xl p-6 space-y-3 mt-4">
+            <div className="inline-flex items-center gap-2 font-mono-code text-xs text-[var(--accent-teal)] font-bold">
+              <HelpCircle className="w-4 h-4" />
+              <span>FREQUENTLY ASKED CITIZEN &amp; EXAM QUESTIONS (FAQs)</span>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {chapter.faqs.map((fq, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] space-y-1.5 font-hindi"
+                >
+                  <div className="font-bold text-sm text-[var(--text-primary)]">Q: {fq.q}</div>
+                  <div className="text-xs sm:text-sm text-[var(--text-secondary)]">A: {fq.a}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

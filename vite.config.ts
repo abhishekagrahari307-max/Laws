@@ -5,6 +5,43 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'vendor-icons';
+          }
+          if (
+            id.includes('src/data/sectoralLawsPart1') ||
+            id.includes('src/data/sectoralLawsPart2') ||
+            id.includes('src/data/sectoralPracticeAndMappings')
+          ) {
+            return 'data-sectoral-laws';
+          }
+          if (
+            id.includes('src/data/smartStudyData') ||
+            id.includes('src/data/smartStudyExpandedData')
+          ) {
+            return 'data-visual-study';
+          }
+          if (
+            id.includes('src/data/constitutionData') ||
+            id.includes('src/data/bnssAndCriminalData') ||
+            id.includes('src/data/contractActData') ||
+            id.includes('src/data/saleOfGoodsData') ||
+            id.includes('src/data/otherActsData') ||
+            id.includes('src/data/hindiContent')
+          ) {
+            return 'data-core-laws';
+          }
+        },
+      },
+    },
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,

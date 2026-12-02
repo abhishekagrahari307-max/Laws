@@ -13,7 +13,9 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
   onNavigate,
 }) => {
   const [query, setQuery] = useState('');
-  const [codeFilter, setCodeFilter] = useState<'ALL' | 'CrPC-BNSS' | 'IPC-BNS' | 'IEA-BSA'>('ALL');
+  const [codeFilter, setCodeFilter] = useState<
+    'ALL' | 'CrPC-BNSS' | 'IPC-BNS' | 'IEA-BSA' | 'SECTORAL-REFORM'
+  >('ALL');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -99,10 +101,11 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
         <div className="flex items-center gap-1.5 overflow-x-auto">
           {(
             [
-              { id: 'ALL', label: 'All Codes' },
+              { id: 'ALL', label: 'All Reforms' },
               { id: 'CrPC-BNSS', label: 'CrPC → BNSS' },
               { id: 'IPC-BNS', label: 'IPC → BNS' },
               { id: 'IEA-BSA', label: 'IEA → BSA' },
+              { id: 'SECTORAL-REFORM', label: 'Sectoral Repeals & New Acts' },
             ] as const
           ).map((tab) => (
             <button
@@ -129,7 +132,19 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
               ? 'bnss'
               : item.codePair === 'IPC-BNS'
               ? 'bns'
-              : 'bsa';
+              : item.codePair === 'IEA-BSA'
+              ? 'bsa'
+              : item.newAct.includes('Vayuyan')
+              ? 'aviation'
+              : item.newAct.includes('Medical')
+              ? 'health-medical'
+              : item.newAct.includes('Labour')
+              ? 'env-edu-labour'
+              : item.newAct.includes('DPDP')
+              ? 'cyber-ip'
+              : item.newAct.includes('Consumer')
+              ? 'consumer-rti-cyber'
+              : 'property';
 
           return (
             <div key={item.id} className="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">

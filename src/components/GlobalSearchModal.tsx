@@ -11,6 +11,7 @@ import {
   ALL_CRIMINAL_MAPPINGS,
   ALL_PROVISIONS,
   LANDMARK_CASES,
+  LEGAL_DICTIONARY,
   LEGAL_MAXIMS,
   STATUTE_BY_ID,
 } from '../data';
@@ -50,6 +51,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         mappings: ALL_CRIMINAL_MAPPINGS.slice(0, 3),
         cases: LANDMARK_CASES.slice(0, 3),
         maxims: LEGAL_MAXIMS.slice(0, 2),
+        dictionary: LEGAL_DICTIONARY.slice(0, 3),
       };
     }
 
@@ -80,6 +82,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       ).slice(0, 4),
       maxims: LEGAL_MAXIMS.filter((m) =>
         [m.latin, m.literalMeaning, m.hindiMeaning].join(' ').toLowerCase().includes(q)
+      ).slice(0, 4),
+      dictionary: LEGAL_DICTIONARY.filter((d) =>
+        [d.term, d.hindiTerm, d.definition, d.linkedSection]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)
       ).slice(0, 4),
     };
   }, [query]);
@@ -236,6 +244,33 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     <p className="text-xs text-[var(--text-secondary)]">
                       {m.literalMeaning} · {m.hindiMeaning}
                     </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {results.dictionary.length > 0 && (
+            <div className="space-y-1">
+              <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
+                Legal Dictionary Terms
+              </div>
+              {results.dictionary.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => {
+                    onNavigate('dictionary');
+                    onClose();
+                  }}
+                  className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
+                >
+                  <BookOpen className="w-4 h-4 text-[var(--accent-teal)] mt-0.5 shrink-0" />
+                  <div>
+                    <div className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                      {d.term} ({d.hindiTerm})
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)]">{d.linkedSection}</p>
                   </div>
                 </button>
               ))}

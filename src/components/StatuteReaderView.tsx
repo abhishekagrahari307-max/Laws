@@ -8,15 +8,18 @@ import {
   Filter,
   Gavel,
   Lightbulb,
+  Printer,
   Search,
   Sparkles,
 } from 'lucide-react';
 import { ALL_PROVISIONS, ALL_STATUTES, STATUTE_BY_ID } from '../data';
 import {
   LanguageMode,
+  LawLevel,
   ProvisionImportance,
   StatuteId,
 } from '../types/legal';
+import { exportAsPrintablePdf } from '../utils/printExport';
 
 interface StatuteReaderViewProps {
   lang: LanguageMode;
@@ -44,6 +47,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
   highlightedProvisionId,
 }) => {
   const [query, setQuery] = useState('');
+  const [levelFilter, setLevelFilter] = useState<LawLevel | 'all'>('all');
   const [importanceFilter, setImportanceFilter] = useState<ProvisionImportance | 'all'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openNoteIds, setOpenNoteIds] = useState<Record<string, boolean>>({});
@@ -51,10 +55,22 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
   const activeStatuteMeta =
     selectedStatute !== 'all' ? STATUTE_BY_ID[selectedStatute] : null;
 
+  const visibleStatutes = useMemo(() => {
+    if (levelFilter === 'all') return ALL_STATUTES;
+    return ALL_STATUTES.filter((s) => (s.level || 2) === levelFilter);
+  }, [levelFilter]);
+
   const filteredProvisions = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ALL_PROVISIONS.filter((p) => {
       if (selectedStatute !== 'all' && p.statuteId !== selectedStatute) return false;
+      if (
+        selectedStatute === 'all' &&
+        levelFilter !== 'all' &&
+        (STATUTE_BY_ID[p.statuteId].level || 2) !== levelFilter
+      ) {
+        return false;
+      }
       if (importanceFilter !== 'all' && p.importance !== importanceFilter) return false;
       if (!q) return true;
       const haystack = [
@@ -76,7 +92,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [selectedStatute, importanceFilter, query]);
+  }, [selectedStatute, levelFilter, importanceFilter, query]);
 
   const handleCopyCitation = (id: string, textToCopy: string) => {
     navigator.clipboard?.writeText(textToCopy);
@@ -85,7 +101,36 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-5 pb-16">
+      {/* 4-Level Hierarchy Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            { id: 'all', en: 'All 4 Levels (21)', hi: 'सभी 4 स्तर (21)' },
+            { id: 1, en: 'Level 1: Constitution & Fundamental', hi: 'स्तर 1: संविधान व मूल कानून' },
+            { id: 2, en: 'Level 2: Criminal, Civil & Commercial', hi: 'स्तर 2: आपराधिक व व्यापार' },
+            { id: 3, en: 'Level 3: Departmental (Rail/RTO/Bank...)', hi: 'स्तर 3: विभागीय कानून' },
+            { id: 4, en: 'Level 4: Citizen, Cyber, Health & Labour', hi: 'स्तर 4: नागरिक व सेवाएँ' },
+          ] as const
+        ).map((lv) => (
+          <button
+            key={String(lv.id)}
+            type="button"
+            onClick={() => {
+              setLevelFilter(lv.id);
+              onSelectStatute('all');
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              levelFilter === lv.id
+                ? 'bg-[var(--accent-gold)] text-slate-950 border-transparent'
+                : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+            }`}
+          >
+            {lang === 'hi' ? lv.hi : lv.en}
+          </button>
+        ))}
+      </div>
+
       {/* Horizontal Statute / Subject Selector */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         <button
@@ -98,13 +143,11 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
           }`}
         >
           {lang === 'hi'
-            ? `सभी कानून (${ALL_PROVISIONS.length})`
-            : lang === 'en'
-            ? `All Laws (${ALL_PROVISIONS.length})`
-            : `All Laws · सभी अधिनियम (${ALL_PROVISIONS.length})`}
+            ? `सभी कानून (${filteredProvisions.length})`
+            : `All Shown (${filteredProvisions.length})`}
         </button>
 
-        {ALL_STATUTES.map((st) => {
+        {visibleStatutes.map((st) => {
           const active = selectedStatute === st.id;
           return (
             <button
@@ -164,14 +207,53 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
               : activeStatuteMeta.overview}
           </p>
 
-          <div className="flex flex-wrap gap-2 pt-1 text-xs font-mono-code text-[var(--text-muted)]">
-            <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
-              {activeStatuteMeta.totalUnitsLabel}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
-              {activeStatuteMeta.chaptersLabel}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-mono-code text-[var(--text-muted)]">
+            <div className="flex flex-wrap gap-2">
+              <span className="px-2.5 py-1 rounded-lg bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] font-bold">
+                Level {activeStatuteMeta.level || 2} · {activeStatuteMeta.instrumentCategory || 'Central Act'}
+              </span>
+              {activeStatuteMeta.legislativeStatus && (
+                <span className="px-2.5 py-1 rounded-lg bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] font-bold">
+                  {activeStatuteMeta.legislativeStatus}
+                </span>
+              )}
+              <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
+                {activeStatuteMeta.totalUnitsLabel}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
+                {activeStatuteMeta.chaptersLabel}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                exportAsPrintablePdf(
+                  `${activeStatuteMeta.title} (${activeStatuteMeta.hindiTitle})`,
+                  `${activeStatuteMeta.actNumber} · ${activeStatuteMeta.enforcedDate}`,
+                  filteredProvisions.map((fp) => ({
+                    heading: `${fp.sectionLabel} — ${fp.title} (${fp.hindiTitle || ''})`,
+                    badge: fp.formerProvision || fp.chapter,
+                    paragraphs: [
+                      fp.statutoryText,
+                      ...(fp.hindiText ? [fp.hindiText] : []),
+                      ...fp.simplifiedPoints,
+                    ],
+                  }))
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Export Statute PDF</span>
+            </button>
           </div>
+
+          {activeStatuteMeta.repealedNote && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 font-hindi">
+              <strong>Old Law / Repeal &amp; Amendment Status:</strong> {activeStatuteMeta.repealedNote}
+            </div>
+          )}
         </div>
       ) : (
         <div className="glass-card rounded-2xl p-6">
