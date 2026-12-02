@@ -1,5 +1,9 @@
 export type LanguageMode = 'bilingual' | 'en' | 'hi';
 
+export type UserMode = 'student' | 'citizen';
+
+export type DraftTemplateId = 'rti' | 'cheque138' | 'cyber1930' | 'consumer' | 'fir' | 'rent';
+
 export type StatuteId =
   | 'constitution'
   | 'bnss'
@@ -46,6 +50,7 @@ export type AppView =
   | 'constitution-explorer'
   | 'railway-parivahan'
   | 'citizen-gov-hub'
+  | 'drafts'
   | 'cases'
   | 'dictionary'
   | 'comparisons'
@@ -268,4 +273,28 @@ export interface RevisionPlanItem {
   targetDate: string;
   stage: 'Day 1' | 'Day 3' | 'Day 7' | 'Day 21' | 'Completed';
   completed: boolean;
+}
+
+export interface BareActUnit {
+  id: string;
+  actCode: 'COI' | 'IPC' | 'CRPC' | 'IEA' | 'CPC' | 'MVA' | 'NIA' | 'IDA';
+  actName: string;
+  statuteId: StatuteId;
+  unitType: 'Preamble' | 'Article' | 'Section';
+  number: string;
+  label: string;
+  chapter?: string;
+  title: string;
+  text: string;
+  status: string;
+  replacement?: string;
+}
+
+export interface GazetteIpcBnsEntry {
+  oldAct: string;
+  oldSection: string;
+  newAct: string;
+  newSection: string;
+  category: string;
+  notes: string;
 }

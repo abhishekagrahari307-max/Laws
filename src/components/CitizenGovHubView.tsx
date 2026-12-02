@@ -3,7 +3,10 @@ import {
   Building2,
   Calculator,
   Copy,
+  ExternalLink,
   FileCheck2,
+  FileSignature,
+  Globe,
   MapPin,
   Printer,
   Scroll,
@@ -16,14 +19,16 @@ import {
   LEGAL_FORMS_LIBRARY,
   STATE_LAWS_EXPLORER,
 } from '../data';
-import { LanguageMode } from '../types/legal';
+import { OPEN_LEGAL_DATA_PORTALS } from '../data/catalogMeta';
+import { AppView, DraftTemplateId, LanguageMode } from '../types/legal';
 import { exportAsPrintablePdf } from '../utils/printExport';
 
 interface CitizenGovHubViewProps {
   lang: LanguageMode;
+  onNavigate?: (view: AppView, statute?: 'all', draftTemplate?: DraftTemplateId) => void;
 }
 
-type HubTab = 'rights' | 'calculators' | 'forms' | 'departments' | 'rules' | 'states';
+type HubTab = 'rights' | 'calculators' | 'forms' | 'portals' | 'departments' | 'rules' | 'states';
 
 function addDays(dateStr: string, days: number): string {
   const d = new Date(dateStr);
@@ -32,7 +37,7 @@ function addDays(dateStr: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang }) => {
+export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNavigate }) => {
   const [tab, setTab] = useState<HubTab>('rights');
 
   // Calculator 1: Cheque Bounce Sec 138
@@ -117,6 +122,7 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang }) =>
     { id: 'rights', icon: <ShieldAlert className="w-4 h-4" />, en: 'Citizen Rights', hi: 'नागरिक अधिकार' },
     { id: 'calculators', icon: <Calculator className="w-4 h-4" />, en: 'Legal Calculators', hi: 'विधिक कैलकुलेटर' },
     { id: 'forms', icon: <FileCheck2 className="w-4 h-4" />, en: 'Legal Forms Library', hi: 'आवेदन प्रारूप' },
+    { id: 'portals', icon: <Globe className="w-4 h-4" />, en: 'eCourts & Open Justice Data', hi: 'ई-कोर्ट्स व न्यायिक पोर्टल' },
     { id: 'departments', icon: <Building2 className="w-4 h-4" />, en: 'Dept. Directory', hi: 'मंत्रालय व विभाग' },
     { id: 'rules', icon: <Scroll className="w-4 h-4" />, en: 'Rules & Repeals', hi: 'नियम व संशोधन' },
     { id: 'states', icon: <MapPin className="w-4 h-4" />, en: 'State Laws Explorer', hi: 'राज्यवार कानून' },
@@ -126,9 +132,25 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang }) =>
     <div className="space-y-6 pb-16">
       {/* Header */}
       <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
-        <span className="font-mono-code text-xs uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] font-bold">
-          Level 4 · Citizen Services, Statutory Calculators, Forms, Rules &amp; State Laws
-        </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono-code text-xs uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] font-bold">
+            Level 4 · Citizen Services, Statutory Calculators, Forms, Open Justice Portals &amp; State Laws
+          </span>
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('drafts', 'all', 'rti')}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold shadow-sm cursor-pointer"
+            >
+              <FileSignature className="w-4 h-4" />
+              <span>
+                {lang === 'hi'
+                  ? 'ऑटो ड्राफ्ट जनरेटर खोलें (RTI / धारा 138 / साइबर 1930) →'
+                  : 'Open Guided Draft Generator (RTI / Sec. 138 / Cyber 1930) →'}
+              </span>
+            </button>
+          )}
+        </div>
         <h1 className="font-legal-serif text-2xl sm:text-4xl font-bold text-[var(--text-primary)]">
           {lang === 'hi'
             ? 'नागरिक अधिकार, विधिक कैलकुलेटर, सरकारी विभाग, प्रारूप एवं राज्य कानून केंद्र'
@@ -596,6 +618,42 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang }) =>
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TAB: OPEN LEGAL DATA & OFFICIAL JUDICIAL PORTALS */}
+      {tab === 'portals' && (
+        <div className="grid md:grid-cols-2 gap-4">
+          {OPEN_LEGAL_DATA_PORTALS.map((portal) => (
+            <div
+              key={portal.id}
+              className="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-code text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] font-semibold">
+                    {portal.category}
+                  </span>
+                  <span className="text-[11px] text-[var(--text-muted)]">{portal.authority}</span>
+                </div>
+                <h3 className="font-legal-serif text-lg font-bold text-[var(--text-primary)]">
+                  {lang === 'hi' ? portal.hindiTitle : portal.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                  {lang === 'hi' ? portal.hindiDescription : portal.description}
+                </p>
+              </div>
+              <a
+                href={portal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-teal)] text-xs font-semibold text-[var(--accent-teal)] transition"
+              >
+                <span>Open Official Portal ({portal.url.replace(/^https:\/\//, '')})</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </a>
+            </div>
+          ))}
         </div>
       )}
     </div>

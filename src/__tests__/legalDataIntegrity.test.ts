@@ -13,6 +13,13 @@ import {
   STATUTE_BY_ID,
   STATUTE_VERIFICATION,
 } from '../data';
+import {
+  loadAllBareActs,
+  loadConstitutionBareAct,
+  loadGazetteIpcBnsMap,
+  searchBareActs,
+} from '../utils/lawSearch';
+import { runLegalAiAssistant } from '../utils/legalAiEngine';
 import { buildHashRoute, parseHashRoute } from '../utils/router';
 
 describe('VidhiSanhita Statutory Data Integrity', () => {
@@ -26,6 +33,44 @@ describe('VidhiSanhita Statutory Data Integrity', () => {
     expect(FLASHCARDS_DATA.length).toBe(CATALOG_COUNTS.flashcards);
     expect(MCQ_QUESTIONS.length).toBe(CATALOG_COUNTS.mcqs);
     expect(ALL_SMART_STUDY_CHAPTERS.length).toBe(CATALOG_COUNTS.smartStudyChapters);
+  });
+
+  it('loads all 2,396 Bare-Act JSON units, 465 Constitution Articles, and 86 Gazette IPC->BNS mappings', async () => {
+    const coi = await loadConstitutionBareAct();
+    const allBare = await loadAllBareActs();
+    const gazette = await loadGazetteIpcBnsMap();
+
+    expect(coi.length).toBe(CATALOG_COUNTS.constitutionArticles);
+    expect(allBare.length).toBe(CATALOG_COUNTS.bareActUnits);
+    expect(gazette.length).toBe(CATALOG_COUNTS.gazetteIpcBnsMappings);
+  });
+
+  it('searches exact section & article numbers accurately via lawSearch.ts', async () => {
+    const ipc420 = await searchBareActs('IPC 420', { limit: 3 });
+    expect(ipc420[0].actCode).toBe('IPC');
+    expect(ipc420[0].number).toBe('420');
+    expect(ipc420[0].replacement).toContain('318');
+
+    const art21 = await searchBareActs('Article 21', { limit: 3 });
+    expect(art21[0].actCode).toBe('COI');
+    expect(art21[0].number).toBe('21');
+
+    const nia138 = await searchBareActs('NIA 138', { limit: 3 });
+    expect(nia138[0].actCode).toBe('NIA');
+    expect(nia138[0].number).toBe('138');
+  });
+
+  it('grounds Offline RAG Study Assistant on Bare-Act JSON for uncurated sections (zero hallucination)', async () => {
+    const barePool = await loadAllBareActs();
+    const res = runLegalAiAssistant({
+      mode: 'explain-section',
+      prompt: 'IPC 379',
+      statuteFilter: 'all',
+      lang: 'en',
+      bareActPool: barePool,
+    });
+    expect(res.title).toContain('379');
+    expect(res.sections[0].body.join(' ').toLowerCase()).toContain('theft');
   });
 
   it('ensures every statute has unique ID, bilingual title, and India Code verification URL', () => {
@@ -102,8 +147,79 @@ describe('VidhiSanhita Deep-Link Hash Router', () => {
     });
   });
 
+  it('round-trips Legal Draft Generator template routes (#/drafts/cheque138, #/drafts/rti)', () => {
+    const hash = buildHashRoute('drafts', 'all', null, 'cheque138');
+    expect(hash).toBe('#/drafts/cheque138');
+    expect(parseHashRoute(hash)).toEqual({
+      view: 'drafts',
+      statute: 'all',
+      provisionId: null,
+      draftTemplate: 'cheque138',
+    });
+  });
+
   it('parses module routes and falls back safely on unknown routes', () => {
     expect(parseHashRoute('#/railway-parivahan').view).toBe('railway-parivahan');
     expect(parseHashRoute('#/does-not-exist').view).toBe('landing');
   });
 });
+
+describe('Adopted Reference Utilities (URL Safety, Query Bounds, Cue Normalization & Cache Workflow)', () => {
+  it('enforces http/https/mailto protocol allowlist in isAllowedExternalUrl', async () => {
+    const { isAllowedExternalUrl } = await import('../utils/pdfAdoptedHelpers');
+    expect(isAllowedExternalUrl('https://www.indiacode.nic.in/')).toBe(true);
+    expect(isAllowedExternalUrl('mailto:help@nalsa.gov.in')).toBe(true);
+    expect(isAllowedExternalUrl('javascript:alert(1)')).toBe(false);
+    expect(isAllowedExternalUrl('data:text/html,<script>alert(1)</script>')).toBe(false);
+    expect(isAllowedExternalUrl('not-a-valid-url')).toBe(false);
+  });
+
+  it('bounds search queries, normalizes follow-up cues, and dispatches quiz review events', async () => {
+    const {
+      normalizeSearchQuery,
+      normalizeCueUserOptions,
+      emitQuizReviewed,
+      onQuizReviewed,
+      runClearOfflineCache,
+    } = await import('../utils/pdfAdoptedHelpers');
+    expect(normalizeSearchQuery(`   ${'a'.repeat(550)}   `).length).toBe(400);
+    expect(
+      normalizeCueUserOptions(['  Article 21  ', 'Article 21', '', 'BNS 103', 'BNSS 173', 'NIA 138', 'Extra'])
+    ).toEqual(['Article 21', 'BNS 103', 'BNSS 173', 'NIA 138']);
+    expect(normalizeCueUserOptions(['OnlyOne'])).toBeUndefined();
+
+    const received: Array<[string, number]> = [];
+    const unsub = onQuizReviewed((id, pct) => received.push([id, pct]));
+    emitQuizReviewed('bnss-quiz', 90);
+    unsub();
+    emitQuizReviewed('ignored', 50);
+    expect(received).toEqual([['bnss-quiz', 90]]);
+
+    const stepsCalled: string[] = [];
+    await runClearOfflineCache({
+      clearServiceWorkerCaches: async () => {
+        stepsCalled.push('caches');
+      },
+      unregisterServiceWorkers: async () => {
+        stepsCalled.push('sw');
+      },
+      clearSessionStorage: () => {
+        stepsCalled.push('session');
+      },
+    });
+    expect(stepsCalled).toEqual(['caches', 'sw', 'session']);
+  });
+
+  it('selects hi-IN and en-IN voices preferentially in pickPreferredLegalVoice', async () => {
+    const { pickPreferredLegalVoice } = await import('../utils/browserSpeech');
+    const mockVoices = [
+      { lang: 'en-US', name: 'US Voice', voiceURI: 'us' },
+      { lang: 'en-IN', name: 'Indian English', voiceURI: 'en-in' },
+      { lang: 'hi-IN', name: 'Hindi India', voiceURI: 'hi-in' },
+    ] as unknown as SpeechSynthesisVoice[];
+
+    expect(pickPreferredLegalVoice(mockVoices, 'hi')?.lang).toBe('hi-IN');
+    expect(pickPreferredLegalVoice(mockVoices, 'en')?.lang).toBe('en-IN');
+  });
+});
+

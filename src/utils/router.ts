@@ -1,10 +1,11 @@
-import { AppView, StatuteId } from '../types/legal';
+import { AppView, DraftTemplateId, StatuteId } from '../types/legal';
 import { ALL_STATUTES, STATUTE_BY_ID } from '../data/catalogMeta';
 
 export interface RouteState {
   view: AppView;
   statute: StatuteId | 'all';
   provisionId: string | null;
+  draftTemplate?: DraftTemplateId;
 }
 
 const VALID_VIEWS = new Set<AppView>([
@@ -16,6 +17,7 @@ const VALID_VIEWS = new Set<AppView>([
   'constitution-explorer',
   'railway-parivahan',
   'citizen-gov-hub',
+  'drafts',
   'cases',
   'dictionary',
   'comparisons',
@@ -23,6 +25,15 @@ const VALID_VIEWS = new Set<AppView>([
   'flashcards',
   'mcq',
   'workspace',
+]);
+
+const VALID_DRAFTS = new Set<DraftTemplateId>([
+  'rti',
+  'cheque138',
+  'cyber1930',
+  'consumer',
+  'fir',
+  'rent',
 ]);
 
 const VALID_STATUTES = new Set<string>(ALL_STATUTES.map((s) => s.id));
@@ -57,13 +68,24 @@ export function parseHashRoute(rawHash: string): RouteState {
     };
   }
 
+  if (first === 'drafts') {
+    const second = parts[1] as DraftTemplateId | undefined;
+    return {
+      view: 'drafts',
+      statute: 'all',
+      provisionId: null,
+      draftTemplate: second && VALID_DRAFTS.has(second) ? second : undefined,
+    };
+  }
+
   return { view: first, statute: 'all', provisionId: null };
 }
 
 export function buildHashRoute(
   view: AppView,
   statute: StatuteId | 'all' = 'all',
-  provisionId?: string | null
+  provisionId?: string | null,
+  draftTemplate?: DraftTemplateId
 ): string {
   if (view === 'landing') return '#/';
   if (view === 'reader') {
@@ -77,6 +99,9 @@ export function buildHashRoute(
       return `#/reader/all/${encodeURIComponent(provisionId)}`;
     }
     return '#/reader';
+  }
+  if (view === 'drafts' && draftTemplate) {
+    return `#/drafts/${draftTemplate}`;
   }
   return `#/${view}`;
 }
@@ -95,13 +120,14 @@ export function buildShareableUrl(
 
 const VIEW_TITLES: Record<AppView, string> = {
   landing: 'VidhiSanhita — Indian Laws, Constitution, BNSS 2023 & Citizen Rights Encyclopedia',
-  'ai-assistant': 'Smart Legal Study Assistant (Offline) | VidhiSanhita',
+  'ai-assistant': 'Smart Legal Study Assistant (Offline RAG) | VidhiSanhita',
   'smart-study': '15 Visual Sticky-Notes Posters, Hinglish & 10 Exam Tricks | VidhiSanhita',
-  reader: 'All 21 Indian Laws & Bare Act Sections (EN + हिंदी) | VidhiSanhita',
+  reader: 'All 21 Indian Laws & 2,396 Bare Act Sections (EN + हिंदी) | VidhiSanhita',
   mapper: 'CrPC/IPC/IEA to BNSS/BNS/BSA 2023 Section Converter | VidhiSanhita',
-  'constitution-explorer': 'Constitution of India — Preamble, 25 Parts & 12 Schedules | VidhiSanhita',
+  'constitution-explorer': 'Constitution of India — All 465 Articles, 25 Parts & 12 Schedules | VidhiSanhita',
   'railway-parivahan': 'Railway Refund Rules & Parivahan Traffic Fines Explorer | VidhiSanhita',
-  'citizen-gov-hub': 'Citizen Rights, Legal Calculators, Helplines & Forms | VidhiSanhita',
+  'citizen-gov-hub': 'Citizen Rights, Legal Calculators, Helplines & Open Portals | VidhiSanhita',
+  drafts: 'Legal Draft Generator — RTI, Sec. 138 Cheque Notice, Cyber 1930 & Consumer | VidhiSanhita',
   cases: 'Landmark Supreme Court & Privy Council Judgments | VidhiSanhita',
   dictionary: 'Bilingual Legal Dictionary (English + हिंदी) | VidhiSanhita',
   comparisons: 'Side-by-Side Legal Distinctions for Exams | VidhiSanhita',

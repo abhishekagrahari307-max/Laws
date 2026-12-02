@@ -6,6 +6,7 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   build: {
+    chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -15,6 +16,15 @@ export default defineConfig({
             id.includes('src/data/statutesHindiPatch')
           ) {
             return 'catalog-meta';
+          }
+          if (id.includes('src/data/bareActs/constitution.json')) {
+            return 'bare-constitution';
+          }
+          if (id.includes('src/data/bareActs/penalAndProcedural.json')) {
+            return 'bare-penal-procedural';
+          }
+          if (id.includes('src/data/bareActs/civilAndSectoral.json')) {
+            return 'bare-civil-sectoral';
           }
           if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
             return 'vendor-react';

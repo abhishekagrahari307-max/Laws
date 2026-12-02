@@ -1,10 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
   Bug,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
+  Database,
   ExternalLink,
   FileEdit,
   Filter,
@@ -15,6 +18,8 @@ import {
   Share2,
   ShieldCheck,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   ALL_PROVISIONS,
@@ -24,11 +29,15 @@ import {
   buildErrorReportUrl,
 } from '../data';
 import {
+  BareActUnit,
   LanguageMode,
   LawLevel,
   ProvisionImportance,
   StatuteId,
 } from '../types/legal';
+import { useSpeechAloud } from '../utils/browserSpeech';
+import { loadAllBareActs, searchBareActsSync } from '../utils/lawSearch';
+import { isAllowedExternalUrl } from '../utils/pdfAdoptedHelpers';
 import { exportAsPrintablePdf } from '../utils/printExport';
 import { buildShareableUrl } from '../utils/router';
 
@@ -62,6 +71,25 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
   const [importanceFilter, setImportanceFilter] = useState<ProvisionImportance | 'all'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openNoteIds, setOpenNoteIds] = useState<Record<string, boolean>>({});
+  const [bareArchiveOpen, setBareArchiveOpen] = useState(false);
+  const [bareActPool, setBareActPool] = useState<BareActUnit[]>([]);
+  const [bareActCodeFilter, setBareActCodeFilter] = useState<BareActUnit['actCode'] | 'ALL'>('ALL');
+  const [expandedBareId, setExpandedBareId] = useState<string | null>(null);
+  const speech = useSpeechAloud();
+
+  useEffect(() => {
+    if ((bareArchiveOpen || query.trim().length > 0) && bareActPool.length === 0) {
+      loadAllBareActs().then(setBareActPool).catch(() => {});
+    }
+  }, [bareArchiveOpen, bareActPool.length, query]);
+
+  const filteredBareUnits = useMemo(() => {
+    if (bareActPool.length === 0) return [];
+    return searchBareActsSync(bareActPool, query, {
+      actFilter: bareActCodeFilter,
+      limit: 60,
+    });
+  }, [bareActCodeFilter, bareActPool, query]);
 
   const activeStatuteMeta =
     selectedStatute !== 'all' ? STATUTE_BY_ID[selectedStatute] : null;
@@ -315,16 +343,34 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
           <Search className="w-4 h-4 text-[var(--accent-teal)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            aria-label="Filter statutory sections, bare acts, and case laws"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'hi'
-                ? 'धारा संख्या, शीर्षक, केस लॉ या शब्द खोजें (जैसे: 173, 21, 73, ज़ीरो एफआईआर, अवयस्क)...'
-                : 'Filter by Section/Article no., keyword, case name or Hindi term (e.g., 173, 21, 73, Caveat Emptor)...'
+                ? 'धारा संख्या, मूल बेयर एक्ट (420, 302, 138, 243) या केस लॉ खोजें...'
+                : 'Filter Curated Cards + 2,396 Bare Act JSON Sections (e.g., 173, 420, 138, 243)...'
             }
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] focus:outline-none text-sm text-[var(--text-primary)]"
           />
         </div>
+
+        <button
+          type="button"
+          onClick={() => setBareArchiveOpen((v) => !v)}
+          className={`inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 ${
+            bareArchiveOpen
+              ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+              : 'bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] border-[var(--border-strong)]'
+          }`}
+        >
+          <Database className="w-3.5 h-3.5" />
+          <span>
+            {bareArchiveOpen
+              ? 'Hide 2,396 Bare-Act JSON Archive'
+              : 'Browse 2,396 Full Bare-Act JSON Secs'}
+          </span>
+        </button>
 
         <div className="flex items-center gap-1.5 overflow-x-auto">
           <Filter className="w-4 h-4 text-[var(--text-muted)] shrink-0 mr-1" />
@@ -351,6 +397,91 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Full Bare-Act JSON Archive Panel (2,396 Verbatim Sections across 8 Core Bare Acts) */}
+      {(bareArchiveOpen || (query.trim().length > 0 && filteredProvisions.length === 0)) && (
+        <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-4 border border-[var(--border-strong)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-legal-serif text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                Open-Source Verbatim Bare-Act JSON Archive ({bareActPool.length || 2396} Sections &amp; Articles)
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Complete text of COI (465 Articles), IPC (575), CrPC (525), IEA (184), CPC (171), Motor Vehicles Act (256), NI Act (156) &amp; Divorce Act — with 2023 BNS/BNSS/BSA cross-links.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {(['ALL', 'COI', 'IPC', 'CRPC', 'IEA', 'CPC', 'MVA', 'NIA', 'IDA'] as const).map(
+                (code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setBareActCodeFilter(code)}
+                    className={`font-mono-code text-[11px] px-2.5 py-1 rounded-lg border cursor-pointer transition ${
+                      bareActCodeFilter === code
+                        ? 'bg-[var(--accent-gold)] text-slate-950 font-bold border-transparent'
+                        : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+            {filteredBareUnits.map((unit) => {
+              const open = expandedBareId === unit.id;
+              return (
+                <div
+                  key={unit.id}
+                  className="rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedBareId(open ? null : unit.id)}
+                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-card-hover)] cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono-code text-xs font-bold text-[var(--accent-teal)]">
+                          {unit.label}
+                        </span>
+                        {unit.replacement && (
+                          <span className="font-mono-code text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-[var(--accent-gold)]">
+                            → {unit.replacement.split('(')[0].trim()}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
+                        {unit.title}
+                      </p>
+                    </div>
+                    {open ? (
+                      <ChevronUp className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                    )}
+                  </button>
+                  {open && (
+                    <div className="px-4 pb-4 pt-2 border-t border-[var(--border-subtle)] space-y-2 bg-[var(--bg-primary)]/60">
+                      {unit.replacement && (
+                        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-[var(--accent-gold)]">
+                          <strong>2023 Sanhita Cross-Reference:</strong> {unit.replacement}
+                        </div>
+                      )}
+                      <p className="whitespace-pre-wrap text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+                        {unit.text}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="text-xs text-[var(--text-muted)] font-mono-code">
         Showing {filteredProvisions.length} statutory provision blocks
@@ -611,6 +742,34 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
                     <span>{lang === 'hi' ? 'निजी नोट' : 'Add Note'}</span>
                   </button>
 
+                  {speech.supported && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speech.speak(
+                          prov.id,
+                          lang === 'hi' && prov.hindiText
+                            ? `${prov.sectionLabel}. ${prov.hindiTitle || prov.title}. ${prov.hindiText}. ${(prov.hindiPoints || []).join('. ')}`
+                            : `${prov.sectionLabel}. ${prov.title}. ${prov.statutoryText}. ${prov.simplifiedPoints.join('. ')}`,
+                          lang === 'hi' && prov.hindiText ? 'hi' : 'en'
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-input)] text-[var(--accent-gold)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] transition cursor-pointer"
+                    >
+                      {speech.speakingId === prov.id ? (
+                        <>
+                          <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{lang === 'hi' ? 'रोकें' : 'Stop'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{lang === 'hi' ? 'हिंदी में सुनें' : 'Listen'}</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() =>
@@ -655,7 +814,8 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
                     <span>WhatsApp</span>
                   </a>
 
-                  {STATUTE_VERIFICATION[prov.statuteId] && (
+                  {STATUTE_VERIFICATION[prov.statuteId] &&
+                    isAllowedExternalUrl(STATUTE_VERIFICATION[prov.statuteId].officialUrl) && (
                     <a
                       href={STATUTE_VERIFICATION[prov.statuteId].officialUrl}
                       target="_blank"

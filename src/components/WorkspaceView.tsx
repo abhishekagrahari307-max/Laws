@@ -9,6 +9,7 @@ import {
   FileText,
   Plus,
   Printer,
+  RefreshCw,
   ShieldCheck,
   Trash2,
   Upload,
@@ -20,6 +21,7 @@ import {
   STATUTE_BY_ID,
 } from '../data';
 import { LanguageMode, RevisionPlanItem, StatuteId } from '../types/legal';
+import { runClearOfflineCache } from '../utils/pdfAdoptedHelpers';
 import {
   downloadStandaloneHtmlFile,
   exportAsPrintablePdf,
@@ -317,6 +319,23 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Restore JSON</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await runClearOfflineCache();
+                setBackupStatus(
+                  lang === 'hi'
+                    ? 'ऑफ़लाइन PWA कैश रीफ़्रेश हो गया (आपके नोट्स व बुकमार्क सुरक्षित हैं)।'
+                    : 'Offline PWA cache refreshed cleanly — your bookmarks & notes remain intact!'
+                );
+                setTimeout(() => setBackupStatus(null), 3500);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--accent-teal)] cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{lang === 'hi' ? 'ऑफ़लाइन कैश रीफ़्रेश' : 'Refresh PWA Cache'}</span>
             </button>
             <input
               ref={fileInputRef}

@@ -1,21 +1,25 @@
 import React from 'react';
 import {
   Bookmark,
+  GraduationCap,
   Languages,
   Menu,
   Moon,
   Scale,
   Search,
   Sun,
+  UserCheck,
   X,
 } from 'lucide-react';
-import { AppView, LanguageMode } from '../types/legal';
+import { AppView, LanguageMode, UserMode } from '../types/legal';
 import { UI_LABELS } from '../utils/i18n';
 
 interface NavbarProps {
   scrollProgress: number;
   lang: LanguageMode;
   onChangeLang: (lang: LanguageMode) => void;
+  userMode: UserMode;
+  onUserModeChange: (mode: UserMode) => void;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   onOpenSearch: () => void;
@@ -35,6 +39,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   scrollProgress,
   lang,
   onChangeLang,
+  userMode,
+  onUserModeChange,
   theme,
   onToggleTheme,
   onOpenSearch,
@@ -79,14 +85,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     विधि संहिता
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--text-muted)] truncate hidden xl:block mt-0.5 max-w-[260px]">
+                <p className="text-[11px] text-[var(--text-muted)] truncate hidden 2xl:block mt-0.5 max-w-[230px]">
                   {UI_LABELS.brandSub[lang]}
                 </p>
               </div>
             </button>
           </div>
 
-          {/* Center: Desktop/Tablet Search Launcher */}
+          {/* Center: Universal Search Launcher (Ctrl+K across 2,396 Bare Acts + Quick Actions) */}
           <button
             type="button"
             onClick={onOpenSearch}
@@ -95,15 +101,55 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <span className="flex items-center gap-2 truncate min-w-0">
               <Search className="w-4 h-4 text-[var(--accent-teal)] shrink-0" aria-hidden="true" />
-              <span className="truncate">{UI_LABELS.searchPlaceholder[lang]}</span>
+              <span className="truncate">
+                {lang === 'hi'
+                  ? 'IPC 420, BNS, अनुच्छेद, RTI, नोटिस, 2,396 धाराएँ खोजें...'
+                  : 'Search IPC 420, BNS, RTI, Notice, 2,396 Bare Acts...'}
+              </span>
             </span>
             <kbd className="font-mono-code text-[10px] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] text-[var(--text-secondary)] shrink-0 hidden md:inline-block">
               Ctrl K
             </kbd>
           </button>
 
-          {/* Right: Desktop Lang + Bookmarks + Theme */}
+          {/* Right: Dual-Persona Mode Switcher + Lang + Bookmarks + Theme */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Dual-Persona Mode Switcher (Student Mode vs Citizen Help) */}
+            <div
+              role="group"
+              aria-label="Persona Mode Switcher"
+              className="hidden md:flex items-center p-0.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)]"
+            >
+              <button
+                type="button"
+                onClick={() => onUserModeChange('student')}
+                aria-pressed={userMode === 'student'}
+                title="Student & Judiciary Exam Mode"
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  userMode === 'student'
+                    ? 'bg-[var(--accent-gold)] text-slate-950 shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{lang === 'hi' ? 'विद्यार्थी' : 'Student'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onUserModeChange('citizen')}
+                aria-pressed={userMode === 'citizen'}
+                title="Citizen Rights, Emergency & Legal Draft Mode"
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  userMode === 'citizen'
+                    ? 'bg-emerald-500 text-slate-950 shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{lang === 'hi' ? 'नागरिक सेवा' : 'Citizen Help'}</span>
+              </button>
+            </div>
+
             {/* Desktop/Tablet 3-Mode Language Selector */}
             <div
               role="group"
@@ -124,7 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     aria-label={opt.title}
                     aria-pressed={active}
                     onClick={() => onChangeLang(opt.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    className={`px-2 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       active
                         ? 'bg-[var(--accent-teal-strong)] text-white shadow-sm'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -173,18 +219,31 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Row 2 (Mobile Only <640px): Dedicated Search Pill + 3-Way Language Switch */}
-        <div className="flex sm:hidden items-center gap-2 px-3 pb-2.5 pt-0.5">
+        {/* Row 2 (Mobile Only <640px): Search Pill + Student/Citizen Toggle + Language Switch */}
+        <div className="flex sm:hidden items-center gap-1.5 px-3 pb-2.5 pt-0.5">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Open global legal search"
-            className="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] flex items-center gap-2 text-left text-xs text-[var(--text-muted)] active:scale-[0.99] transition cursor-pointer"
+            className="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] flex items-center gap-1.5 text-left text-xs text-[var(--text-muted)] active:scale-[0.99] transition cursor-pointer"
           >
             <Search className="w-3.5 h-3.5 text-[var(--accent-teal)] shrink-0" aria-hidden="true" />
             <span className="truncate">
-              {lang === 'hi' ? 'धारा, कानून, केस खोजें...' : 'Search Section, Act, Case...'}
+              {lang === 'hi' ? '420, RTI, धारा खोजें...' : 'Search 420, RTI, Act...'}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onUserModeChange(userMode === 'student' ? 'citizen' : 'student')}
+            aria-label="Switch Student or Citizen Mode"
+            className={`h-9 px-2.5 rounded-xl border text-[11px] font-bold shrink-0 cursor-pointer transition ${
+              userMode === 'citizen'
+                ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                : 'bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] border-[var(--accent-gold)]/40'
+            }`}
+          >
+            {userMode === 'citizen' ? '👤 Citizen' : '🎓 Student'}
           </button>
 
           <div
@@ -201,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-label={opt.title}
                   aria-pressed={active}
                   onClick={() => onChangeLang(opt.id)}
-                  className={`px-2 h-7 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                  className={`px-1.5 h-7 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                     active
                       ? 'bg-[var(--accent-teal-strong)] text-white shadow-xs'
                       : 'text-[var(--text-secondary)]'

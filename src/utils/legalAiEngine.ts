@@ -9,7 +9,9 @@ import {
   MCQ_QUESTIONS,
   STATUTE_BY_ID,
 } from '../data';
-import { LanguageMode, McqQuestion, StatuteId } from '../types/legal';
+import { BareActUnit, LanguageMode, McqQuestion, StatuteId } from '../types/legal';
+import { searchBareActsSync } from './lawSearch';
+import { normalizeCueUserOptions, normalizeSearchQuery } from './pdfAdoptedHelpers';
 
 export type AiToolMode =
   | 'ask'
@@ -30,6 +32,7 @@ export interface AiStructuredResponse {
     body: string[];
   }[];
   generatedMcqs?: McqQuestion[];
+  followUpCues?: string[];
   disclaimer: string;
 }
 
@@ -41,7 +44,7 @@ const DISCLAIMER_BY_LANG: Record<LanguageMode, string> = {
 };
 
 function tokenize(query: string): string[] {
-  return query
+  return normalizeSearchQuery(query)
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .split(/\s+/)
@@ -64,8 +67,9 @@ export function runLegalAiAssistant(params: {
   prompt: string;
   statuteFilter: StatuteId | 'all';
   lang: LanguageMode;
+  bareActPool?: BareActUnit[];
 }): AiStructuredResponse {
-  const { mode, prompt, statuteFilter, lang } = params;
+  const { mode, prompt, statuteFilter, lang, bareActPool } = params;
   const cleanPrompt = prompt.trim();
   const tokens = tokenize(cleanPrompt);
   const disclaimer = DISCLAIMER_BY_LANG[lang];
@@ -412,10 +416,54 @@ export function runLegalAiAssistant(params: {
   })).sort((a, b) => b.s - a.s);
 
   const topProv = provRanked[0]?.p || ALL_PROVISIONS[0];
+  const topProvScore = provRanked[0]?.s || 0;
   const secondProv = provRanked[1]?.s > 3 ? provRanked[1].p : null;
   const topMap = mapRanked[0]?.s > 3 ? mapRanked[0].m : null;
   const topDict = dictRanked[0]?.s > 3 ? dictRanked[0].d : null;
   const topCitizen = citizenRanked[0]?.s > 3 ? citizenRanked[0].cr : null;
+  const groundedBareUnits =
+    bareActPool && bareActPool.length > 0 && cleanPrompt
+      ? searchBareActsSync(bareActPool, cleanPrompt, { limit: 2 })
+      : [];
+  const primaryBare = groundedBareUnits[0] || null;
+
+  // If query matches a specific Bare-Act JSON section/article outside the 97 curated cards, answer directly from Grounded Bare-Act JSON (zero hallucination!)
+  if (primaryBare && topProvScore < 10) {
+    return {
+      id,
+      mode,
+      title: `${primaryBare.label} — ${primaryBare.title}`,
+      badges: [
+        primaryBare.actCode,
+        'Grounded Bare-Act JSON (Offline RAG)',
+        primaryBare.status,
+      ],
+      sections: [
+        {
+          heading: `1. Verbatim Statutory Text (${primaryBare.actName})`,
+          body: [primaryBare.text],
+        },
+        ...(primaryBare.replacement
+          ? [
+              {
+                heading: '2. 2023 Criminal Sanhita Replacement / Gazette Cross-Reference',
+                body: [primaryBare.replacement],
+              },
+            ]
+          : []),
+        ...(groundedBareUnits[1]
+          ? [
+              {
+                heading: `3. Related Bare-Act Section: ${groundedBareUnits[1].label} — ${groundedBareUnits[1].title}`,
+                body: [groundedBareUnits[1].text.slice(0, 480)],
+              },
+            ]
+          : []),
+      ],
+      disclaimer,
+    };
+  }
+
   const st = STATUTE_BY_ID[topProv.statuteId];
 
   const sections: AiStructuredResponse['sections'] = [
@@ -497,6 +545,26 @@ export function runLegalAiAssistant(params: {
     });
   }
 
+  if (primaryBare) {
+    sections.push({
+      heading: `Grounded Bare-Act JSON Reference (${primaryBare.label} — ${primaryBare.title})`,
+      body: [
+        primaryBare.text.length > 520
+          ? `${primaryBare.text.slice(0, 520)}...`
+          : primaryBare.text,
+        ...(primaryBare.replacement ? [`2023 Gazette Cross-Link: ${primaryBare.replacement}`] : []),
+      ],
+    });
+  }
+
+  const followUpCues = normalizeCueUserOptions([
+    topProv.formerProvision ? `Compare ${topProv.sectionLabel} vs ${topProv.formerProvision}` : '',
+    topProv.landmarkCase ? `Landmark Case: ${topProv.landmarkCase.name}` : '',
+    secondProv ? `${secondProv.sectionLabel} — ${secondProv.title}` : '',
+    primaryBare?.replacement ? `2023 Reform: ${primaryBare.replacement}` : '',
+    `${st.shortName} Complete Revision Notes`,
+  ]);
+
   return {
     id,
     mode,
@@ -507,6 +575,7 @@ export function runLegalAiAssistant(params: {
       topProv.instrumentType || st.instrumentCategory || 'Central Act',
     ],
     sections,
+    followUpCues,
     disclaimer,
   };
 }

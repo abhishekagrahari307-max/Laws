@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
-import { BookOpen, Compass, ScrollText } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, ChevronDown, ChevronUp, Compass, ScrollText, Search } from 'lucide-react';
 import {
   CONSTITUTION_AMENDMENTS,
   CONSTITUTION_PARTS,
   CONSTITUTION_PREAMBLE,
   CONSTITUTION_SCHEDULES,
 } from '../data';
-import { AppView, LanguageMode, StatuteId } from '../types/legal';
+import { AppView, BareActUnit, LanguageMode, StatuteId } from '../types/legal';
+import { loadConstitutionBareAct, searchBareActsSync } from '../utils/lawSearch';
 
 interface ConstitutionExplorerViewProps {
   lang: LanguageMode;
@@ -17,7 +18,24 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
   lang,
   onNavigate,
 }) => {
-  const [tab, setTab] = useState<'preamble' | 'parts' | 'schedules' | 'amendments'>('preamble');
+  const [tab, setTab] = useState<
+    'preamble' | 'articles-json' | 'parts' | 'schedules' | 'amendments'
+  >('preamble');
+  const [allArticles, setAllArticles] = useState<BareActUnit[]>([]);
+  const [artQuery, setArtQuery] = useState('');
+  const [expandedArtId, setExpandedArtId] = useState<string | null>('coi-art-21');
+
+  useEffect(() => {
+    if (tab === 'articles-json' && allArticles.length === 0) {
+      loadConstitutionBareAct().then(setAllArticles).catch(() => {});
+    }
+  }, [tab, allArticles.length]);
+
+  const filteredArticles = useMemo(() => {
+    if (allArticles.length === 0) return [];
+    if (!artQuery.trim()) return allArticles.slice(0, 80);
+    return searchBareActsSync(allArticles, artQuery, { actFilter: 'COI', limit: 80 });
+  }, [allArticles, artQuery]);
 
   return (
     <div className="space-y-6 pb-16">
@@ -50,6 +68,7 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
         {(
           [
             { id: 'preamble', en: 'The Preamble', hi: 'उद्देशिका (प्रस्तावना)' },
+            { id: 'articles-json', en: 'All 465 Articles (Bare Text)', hi: 'सभी 465 अनुच्छेद (मूल पाठ)' },
             { id: 'parts', en: '25 Parts (I–XXII)', hi: 'सभी 25 भाग' },
             { id: 'schedules', en: '12 Schedules', hi: '12 अनुसूचियाँ' },
             { id: 'amendments', en: 'Key Amendments', hi: 'प्रमुख संविधान संशोधन' },
@@ -204,6 +223,96 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* TAB 5: ALL 465 ARTICLES BARE-ACT JSON DIRECTORY */}
+      {tab === 'articles-json' && (
+        <div className="space-y-4">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-legal-serif text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                  {lang === 'hi'
+                    ? 'पूर्ण भारतीय संविधान डेटाबेस — सभी 465 अनुच्छेद (Open JSON)'
+                    : 'Complete Constitution of India Bare-Act Directory — All 465 Articles'}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Search any Article number (e.g. 14, 19, 21A, 32, 44, 51A, 243, 279A, 300A, 356, 368) or keyword to inspect verbatim text.
+                </p>
+              </div>
+              <span className="font-mono-code text-xs px-2.5 py-1 rounded-lg bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+                {allArticles.length || 465} Articles Indexed
+              </span>
+            </div>
+
+            <div className="relative">
+              <Search className="w-4 h-4 text-[var(--accent-teal)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                aria-label="Search all 465 Constitutional Articles"
+                value={artQuery}
+                onChange={(e) => setArtQuery(e.target.value)}
+                placeholder="Type Article number (14, 21, 21A, 32, 243, 279A, 300A, 368) or keyword (Panchayat, GST, Writ, President)..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-teal)]"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {['14', '19', '21', '21A', '32', '44', '51A', '72', '124', '226', '243', '279A', '300A', '352', '368'].map(
+                (num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setArtQuery(artQuery === num ? '' : num)}
+                    className={`font-mono-code text-[11px] px-2.5 py-1 rounded-lg border cursor-pointer transition ${
+                      artQuery === num
+                        ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                        : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    Art. {num}
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {filteredArticles.map((art) => {
+              const expanded = expandedArtId === art.id;
+              return (
+                <div key={art.id} className="glass-card rounded-2xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedArtId(expanded ? null : art.id)}
+                    className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-card-hover)] transition cursor-pointer"
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                      <span className="font-mono-code text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] shrink-0">
+                        {art.label}
+                      </span>
+                      <span className="font-legal-serif text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                        {art.title}
+                      </span>
+                    </div>
+                    {expanded ? (
+                      <ChevronUp className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                    )}
+                  </button>
+                  {expanded && (
+                    <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-[var(--border-subtle)] bg-[var(--bg-primary)]/50">
+                      <p className="whitespace-pre-wrap text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+                        {art.text}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
