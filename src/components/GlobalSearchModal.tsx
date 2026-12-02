@@ -1,10 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowLeftRight,
   BookOpen,
+  Copy,
+  FileSignature,
   Gavel,
+  Mic,
+  MicOff,
   ScrollText,
   Search,
+  Sparkles,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import {
@@ -15,14 +23,28 @@ import {
   LEGAL_MAXIMS,
   STATUTE_BY_ID,
 } from '../data';
-import { AppView, LanguageMode, StatuteId } from '../types/legal';
+import {
+  AppView,
+  BareActUnit,
+  DraftTemplateId,
+  LanguageMode,
+  StatuteId,
+} from '../types/legal';
+import {
+  filterQuickActions,
+  loadAllBareActs,
+  QuickActionItem,
+  searchBareActsSync,
+} from '../utils/lawSearch';
+import { useSpeechAloud, useVoiceDictation } from '../utils/browserSpeech';
+import { normalizeSearchQuery } from '../utils/pdfAdoptedHelpers';
 
 interface GlobalSearchModalProps {
   open: boolean;
   lang: LanguageMode;
   onClose: () => void;
   onJumpToProvision: (statuteId: StatuteId, provisionId: string) => void;
-  onNavigate: (view: AppView) => void;
+  onNavigate: (view: AppView, statute?: StatuteId | 'all', draftTemplate?: DraftTemplateId) => void;
 }
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
@@ -33,29 +55,53 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   onNavigate,
 }) => {
   const [query, setQuery] = useState('');
+  const [bareActs, setBareActs] = useState<BareActUnit[]>([]);
+  const [selectedBareUnit, setSelectedBareUnit] = useState<BareActUnit | null>(null);
+  const [copiedBare, setCopiedBare] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const speech = useSpeechAloud();
+  const voiceMic = useVoiceDictation(lang === 'hi' ? 'hi' : 'en', (spokenText) => {
+    setQuery(normalizeSearchQuery(spokenText));
+    setSelectedBareUnit(null);
+  });
 
   useEffect(() => {
     if (open) {
       setTimeout(() => inputRef.current?.focus(), 40);
+      loadAllBareActs().then(setBareActs).catch(() => {});
     } else {
       setQuery('');
+      setSelectedBareUnit(null);
     }
   }, [open]);
 
+  const handleQuickAction = (item: QuickActionItem) => {
+    if (item.targetView === 'reader' && item.targetStatute && item.targetProvisionId) {
+      onJumpToProvision(item.targetStatute, item.targetProvisionId);
+    } else {
+      onNavigate(item.targetView, item.targetStatute, item.targetDraft);
+    }
+    onClose();
+  };
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const quickActions = filterQuickActions(q).slice(0, q ? 4 : 5);
+
     if (!q) {
       return {
-        provisions: ALL_PROVISIONS.slice(0, 6),
+        quickActions,
+        provisions: ALL_PROVISIONS.slice(0, 4),
+        bareUnits: [] as BareActUnit[],
         mappings: ALL_CRIMINAL_MAPPINGS.slice(0, 3),
-        cases: LANDMARK_CASES.slice(0, 3),
+        cases: LANDMARK_CASES.slice(0, 2),
         maxims: LEGAL_MAXIMS.slice(0, 2),
-        dictionary: LEGAL_DICTIONARY.slice(0, 3),
+        dictionary: LEGAL_DICTIONARY.slice(0, 2),
       };
     }
 
     return {
+      quickActions,
       provisions: ALL_PROVISIONS.filter((p) =>
         [
           p.sectionLabel,
@@ -70,7 +116,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           .join(' ')
           .toLowerCase()
           .includes(q)
-      ).slice(0, 8),
+      ).slice(0, 6),
+      bareUnits: bareActs.length > 0 ? searchBareActsSync(bareActs, q, { limit: 10 }) : [],
       mappings: ALL_CRIMINAL_MAPPINGS.filter((m) =>
         [m.oldSection, m.newSection, m.topic, m.hindiTopic || '', m.summaryOfChange]
           .join(' ')
@@ -79,46 +126,83 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       ).slice(0, 4),
       cases: LANDMARK_CASES.filter((c) =>
         [c.name, c.subjectTag, c.linkedProvision, c.held].join(' ').toLowerCase().includes(q)
-      ).slice(0, 4),
+      ).slice(0, 3),
       maxims: LEGAL_MAXIMS.filter((m) =>
         [m.latin, m.literalMeaning, m.hindiMeaning].join(' ').toLowerCase().includes(q)
-      ).slice(0, 4),
+      ).slice(0, 3),
       dictionary: LEGAL_DICTIONARY.filter((d) =>
         [d.term, d.hindiTerm, d.definition, d.linkedSection]
           .join(' ')
           .toLowerCase()
           .includes(q)
-      ).slice(0, 4),
+      ).slice(0, 3),
     };
-  }, [query]);
+  }, [bareActs, query]);
 
   if (!open) return null;
 
+  const totalMatches =
+    results.quickActions.length +
+    results.provisions.length +
+    results.bareUnits.length +
+    results.mappings.length +
+    results.cases.length +
+    results.maxims.length +
+    results.dictionary.length;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-14 sm:pt-20 px-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-16 px-3 sm:px-4">
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-2xl rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-strong)] shadow-2xl overflow-hidden">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Universal Legal Search across 2,396 Bare Act Sections & Citizen Tools"
+        className="relative z-10 w-full max-w-2xl rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-strong)] shadow-2xl overflow-hidden"
+      >
         {/* Search Input */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
           <Search className="w-5 h-5 text-[var(--accent-teal)] shrink-0" />
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search sections, articles, drafts, or legal problems"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedBareUnit(null);
+            }}
             placeholder={
               lang === 'hi'
-                ? 'अनुच्छेद, BNSS/BNS धारा, संविदा, माल विक्रय, केस लॉ या सूत्र टाइप करें...'
-                : 'Search Articles, BNSS/BNS Sections, Contract, Sale of Goods, Cases, Maxims...'
+                ? 'धारा नंबर (420, 302, 138, अनुच्छेद 21, MVA 185), RTI, साइबर 1930 खोजें...'
+                : 'Search 2,396 Bare Act Sections (420, 302, 138, Art 21, MVA 185), RTI, 1930...'
             }
             className="flex-1 bg-transparent text-sm sm:text-base text-[var(--text-primary)] focus:outline-none"
           />
+          {voiceMic.supported && (
+            <button
+              type="button"
+              onClick={voiceMic.toggleListening}
+              aria-label={voiceMic.listening ? 'Stop voice search' : 'Speak legal query'}
+              title={voiceMic.listening ? 'Listening...' : 'Voice Search (EN / हिंदी)'}
+              className={`p-1.5 rounded-lg border transition cursor-pointer ${
+                voiceMic.listening
+                  ? 'bg-rose-500/20 border-rose-500/50 text-rose-400 animate-pulse'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-teal)]'
+              }`}
+            >
+              {voiceMic.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
+          )}
+          <span className="hidden sm:inline-block font-mono-code text-[10px] px-2 py-0.5 rounded bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+            {bareActs.length > 0 ? '2,396 JSON Secs Ready' : 'Loading JSON...'}
+          </span>
           <button
             type="button"
+            aria-label="Close search modal"
             onClick={onClose}
             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           >
@@ -126,157 +210,305 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           </button>
         </div>
 
-        {/* Results Body */}
-        <div className="max-h-[68vh] overflow-y-auto p-3 space-y-4">
-          {results.provisions.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
-                Statutory Sections &amp; Articles
-              </div>
-              {results.provisions.map((p) => {
-                const st = STATUTE_BY_ID[p.statuteId];
-                return (
+        {/* Inline Bare-Act Verbatim Reader Drawer */}
+        {selectedBareUnit ? (
+          <div className="max-h-[70vh] overflow-y-auto p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedBareUnit(null)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-teal)] hover:underline cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Search Results</span>
+              </button>
+              <div className="flex items-center gap-2">
+                {speech.supported && (
                   <button
-                    key={p.id}
+                    type="button"
+                    onClick={() =>
+                      speech.speak(
+                        selectedBareUnit.id,
+                        `${selectedBareUnit.label}. ${selectedBareUnit.title}. ${selectedBareUnit.text}`,
+                        'en'
+                      )
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--accent-gold)] cursor-pointer"
+                  >
+                    {speech.speakingId === selectedBareUnit.id ? (
+                      <>
+                        <VolumeX className="w-3.5 h-3.5" />
+                        <span>Stop</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>Listen</span>
+                      </>
+                    )}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard
+                      .writeText(
+                        `${selectedBareUnit.label} — ${selectedBareUnit.title}\n\n${selectedBareUnit.text}`
+                      )
+                      .catch(() => {});
+                    setCopiedBare(true);
+                    setTimeout(() => setCopiedBare(false), 1800);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5 text-[var(--accent-teal)]" />
+                  <span>{copiedBare ? 'Copied!' : 'Copy Bare Text'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate('reader', selectedBareUnit.statuteId);
+                    onClose();
+                  }}
+                  className="px-3 py-1 rounded-lg bg-[var(--accent-teal-strong)] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Open {STATUTE_BY_ID[selectedBareUnit.statuteId]?.shortName || 'Act'} Reader →
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono-code text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] border border-[var(--border-strong)]">
+                  {selectedBareUnit.label}
+                </span>
+                <span className="text-xs text-[var(--text-muted)]">{selectedBareUnit.actName}</span>
+              </div>
+              <h3 className="font-legal-serif text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                {selectedBareUnit.title}
+              </h3>
+              {selectedBareUnit.replacement && (
+                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-[var(--accent-gold)] font-medium">
+                  ⚖️ <strong>2023 Criminal Sanhita Replacement:</strong> {selectedBareUnit.replacement}
+                </div>
+              )}
+              {selectedBareUnit.status.includes('Replaced') && (
+                <div className="text-[11px] text-[var(--text-muted)]">
+                  Historical Bare-Act Reference ({selectedBareUnit.status}; J&amp;K exception omitted post-31 Oct 2019).
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] whitespace-pre-wrap text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
+              {selectedBareUnit.text}
+            </div>
+          </div>
+        ) : (
+          /* Results Body */
+          <div className="max-h-[70vh] overflow-y-auto p-3 space-y-4">
+            {/* 1. Problem-First Quick Actions (IPC 420->BNS 318, Cheque 138, Cyber 1930, RTI) */}
+            {results.quickActions.length > 0 && (
+              <div className="space-y-1">
+                <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--accent-gold)] flex items-center gap-1.5">
+                  <Sparkles className="w-3 h-3" />
+                  <span>Instant Problem Actions, Calculators &amp; Drafts</span>
+                </div>
+                {results.quickActions.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleQuickAction(item)}
+                    className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-center justify-between gap-3 text-left transition cursor-pointer"
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <FileSignature className="w-4 h-4 text-[var(--accent-gold)] mt-0.5 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
+                          {lang === 'hi' ? item.hindiTitle : item.title}
+                        </div>
+                        <p className="text-[11px] text-[var(--text-muted)] truncate">
+                          {item.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] border border-[var(--accent-gold)]/30 shrink-0">
+                      {item.category}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* 2. Deep Bilingual Study Provisions */}
+            {results.provisions.length > 0 && (
+              <div className="space-y-1">
+                <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
+                  Curated Bilingual Provisions (EN + हिंदी Notes &amp; Case Laws)
+                </div>
+                {results.provisions.map((p) => {
+                  const st = STATUTE_BY_ID[p.statuteId];
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        onJumpToProvision(p.statuteId, p.id);
+                        onClose();
+                      }}
+                      className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4 text-[var(--accent-teal)] mt-0.5 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-code text-xs font-bold text-[var(--accent-teal)]">
+                            {p.sectionLabel}
+                          </span>
+                          <span className="text-[11px] text-[var(--text-muted)]">
+                            {st.shortName}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">
+                          {lang === 'hi' && p.hindiTitle ? p.hindiTitle : p.title}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* 3. Full Bare-Act JSON Database Matches (2,396 Sections & 465 Articles) */}
+            {results.bareUnits.length > 0 && (
+              <div className="space-y-1">
+                <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--accent-teal)]">
+                  Full Bare-Act JSON Archive (Click to Read Verbatim Statutory Text)
+                </div>
+                {results.bareUnits.map((unit) => (
+                  <button
+                    key={unit.id}
+                    type="button"
+                    onClick={() => setSelectedBareUnit(unit)}
+                    className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start justify-between gap-3 text-left transition cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono-code text-xs font-bold text-[var(--accent-teal)]">
+                          {unit.label}
+                        </span>
+                        {unit.replacement && (
+                          <span className="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-[var(--accent-gold)]">
+                            → {unit.replacement.split('(')[0].trim()}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">
+                        {unit.title}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-muted)] line-clamp-1">
+                        {unit.text}
+                      </p>
+                    </div>
+                    <span className="font-mono-code text-[10px] px-2 py-0.5 rounded border border-[var(--border-subtle)] text-[var(--text-muted)] shrink-0">
+                      {unit.actCode}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* 4. Criminal Mapper */}
+            {results.mappings.length > 0 && (
+              <div className="space-y-1">
+                <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
+                  Old ↔ New Criminal Law Mappings
+                </div>
+                {results.mappings.map((m) => (
+                  <button
+                    key={m.id}
                     type="button"
                     onClick={() => {
-                      onJumpToProvision(p.statuteId, p.id);
+                      onNavigate('mapper');
                       onClose();
                     }}
                     className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
                   >
-                    <BookOpen className="w-4 h-4 text-[var(--accent-teal)] mt-0.5 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono-code text-xs font-bold text-[var(--accent-teal)]">
-                          {p.sectionLabel}
-                        </span>
-                        <span className="text-[11px] text-[var(--text-muted)]">
-                          {st.shortName}
-                        </span>
+                    <ArrowLeftRight className="w-4 h-4 text-[var(--accent-gold)] mt-0.5 shrink-0" />
+                    <div>
+                      <div className="font-mono-code text-xs text-[var(--accent-gold)]">
+                        {m.oldAct} {m.oldSection} → {m.newAct} {m.newSection}
                       </div>
-                      <p className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">
-                        {lang === 'hi' && p.hindiTitle ? p.hindiTitle : p.title}
-                      </p>
+                      <p className="text-xs text-[var(--text-secondary)]">{m.topic}</p>
                     </div>
                   </button>
-                );
-              })}
-            </div>
-          )}
-
-          {results.mappings.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
-                Old ↔ New Criminal Law Mappings
+                ))}
               </div>
-              {results.mappings.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => {
-                    onNavigate('mapper');
-                    onClose();
-                  }}
-                  className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
-                >
-                  <ArrowLeftRight className="w-4 h-4 text-[var(--accent-gold)] mt-0.5 shrink-0" />
-                  <div>
-                    <div className="font-mono-code text-xs text-[var(--accent-gold)]">
-                      {m.oldAct} {m.oldSection} → {m.newAct} {m.newSection}
-                    </div>
-                    <p className="text-xs text-[var(--text-secondary)]">{m.topic}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+            )}
 
-          {results.cases.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
-                Landmark Case Laws
-              </div>
-              {results.cases.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => {
-                    onNavigate('cases');
-                    onClose();
-                  }}
-                  className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
-                >
-                  <Gavel className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
-                  <div>
-                    <div className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
-                      {c.name} ({c.year})
+            {/* 5. Landmark Case Laws */}
+            {results.cases.length > 0 && (
+              <div className="space-y-1">
+                <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
+                  Landmark Case Laws
+                </div>
+                {results.cases.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      onNavigate('cases');
+                      onClose();
+                    }}
+                    className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
+                  >
+                    <Gavel className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">
+                        {c.name} ({c.year})
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)] truncate">{c.held}</p>
                     </div>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      {c.subjectTag} · {c.linkedProvision}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+                  </button>
+                ))}
+              </div>
+            )}
 
-          {results.maxims.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
-                Latin Legal Maxims
-              </div>
-              {results.maxims.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => {
-                    onNavigate('maxims');
-                    onClose();
-                  }}
-                  className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
-                >
-                  <ScrollText className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
-                  <div>
-                    <div className="text-xs sm:text-sm font-semibold italic text-[var(--accent-gold)]">
-                      {m.latin}
+            {/* 6. Maxims & Dictionary */}
+            {(results.maxims.length > 0 || results.dictionary.length > 0) && (
+              <div className="space-y-1">
+                <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
+                  Legal Dictionary &amp; Maxims
+                </div>
+                {results.dictionary.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => {
+                      onNavigate('dictionary');
+                      onClose();
+                    }}
+                    className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
+                  >
+                    <ScrollText className="w-4 h-4 text-sky-400 mt-0.5 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-medium text-[var(--text-primary)]">
+                        {d.term} · <span className="text-[var(--accent-gold)]">{d.hindiTerm}</span>
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)] truncate">{d.definition}</p>
                     </div>
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      {m.literalMeaning} · {m.hindiMeaning}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+                  </button>
+                ))}
+              </div>
+            )}
 
-          {results.dictionary.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--text-muted)]">
-                Legal Dictionary Terms
+            {totalMatches === 0 && (
+              <div className="py-10 text-center text-sm text-[var(--text-muted)]">
+                {lang === 'hi'
+                  ? 'कोई परिणाम नहीं मिला — कृपया धारा नंबर (जैसे 420, 138, 21) या कीवर्ड बदलकर देखें।'
+                  : 'No matching provision found — try a section number (420, 138, 21) or broader keyword.'}
               </div>
-              {results.dictionary.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => {
-                    onNavigate('dictionary');
-                    onClose();
-                  }}
-                  className="w-full p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start gap-3 text-left transition cursor-pointer"
-                >
-                  <BookOpen className="w-4 h-4 text-[var(--accent-teal)] mt-0.5 shrink-0" />
-                  <div>
-                    <div className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
-                      {d.term} ({d.hindiTerm})
-                    </div>
-                    <p className="text-xs text-[var(--text-muted)]">{d.linkedSection}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

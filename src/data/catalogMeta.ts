@@ -146,6 +146,9 @@ export const CATALOG_COUNTS = {
   statutes: 21,
   provisions: 97,
   criminalMappings: 40,
+  gazetteIpcBnsMappings: 86,
+  bareActUnits: 2396,
+  constitutionArticles: 465,
   landmarkCases: 22,
   comparisons: 8,
   maxims: 12,
@@ -153,3 +156,97 @@ export const CATALOG_COUNTS = {
   mcqs: 34,
   smartStudyChapters: 15,
 } as const;
+
+export interface OpenLegalPortalItem {
+  id: string;
+  title: string;
+  hindiTitle: string;
+  authority: string;
+  category: 'Judgments & Case Status' | 'Bare Acts & Gazette' | 'Citizen Filing & Legal Aid' | 'Open Justice Data';
+  url: string;
+  description: string;
+  hindiDescription: string;
+}
+
+export const OPEN_LEGAL_DATA_PORTALS: OpenLegalPortalItem[] = [
+  {
+    id: 'escr',
+    title: 'Supreme Court e-SCR (Free Judgments)',
+    hindiTitle: 'सुप्रीम कोर्ट e-SCR (निःशुल्क निर्णय खोज)',
+    authority: 'Supreme Court of India',
+    category: 'Judgments & Case Status',
+    url: 'https://judgments.ecourts.gov.in/',
+    description: 'Search 36,000+ official Supreme Court & High Court judgments in English and regional Indian languages.',
+    hindiDescription: 'सुप्रीम कोर्ट एवं हाई कोर्ट के 36,000+ आधिकारिक निर्णय हिंदी व अंग्रेजी में निःशुल्क खोजें।',
+  },
+  {
+    id: 'ecourts',
+    title: 'eCourts Services (CNR / Case Status)',
+    hindiTitle: 'ई-कोर्ट्स केस स्टेटस एवं कॉज लिस्ट',
+    authority: 'eCommittee, Supreme Court of India',
+    category: 'Judgments & Case Status',
+    url: 'https://services.ecourts.gov.in/',
+    description: 'Track any District or Taluka Court case across India by CNR number, party name, FIR number, or advocate.',
+    hindiDescription: 'देश भर के जिला व तालुका न्यायालयों के केस की स्थिति CNR नंबर, पार्टी नाम या FIR से देखें।',
+  },
+  {
+    id: 'njdg',
+    title: 'National Judicial Data Grid (NJDG)',
+    hindiTitle: 'राष्ट्रीय न्यायिक डेटा ग्रिड (NJDG)',
+    authority: 'Department of Justice & eCommittee',
+    category: 'Open Justice Data',
+    url: 'https://njdg.ecourts.gov.in/',
+    description: 'Real-time open justice statistics covering 25+ Crore disposed & pending cases across Indian courts.',
+    hindiDescription: 'भारतीय न्यायालयों के लंबित और निस्तारित वादों के रियल-टाइम ओपन जस्टिस आँकड़े।',
+  },
+  {
+    id: 'indiacode',
+    title: 'India Code Digital Repository',
+    hindiTitle: 'इंडिया कोड डिजिटल अधिनियम कोष',
+    authority: 'Legislative Department, Ministry of Law & Justice',
+    category: 'Bare Acts & Gazette',
+    url: 'https://www.indiacode.nic.in/',
+    description: 'Official central & state bare acts, subordinate rules, notifications, and Gazette amendments.',
+    hindiDescription: 'सभी केंद्रीय व राज्य अधिनियमों, नियमों एवं राजपत्र संशोधनों का आधिकारिक सरकारी पोर्टल।',
+  },
+  {
+    id: 'egazette',
+    title: 'e-Gazette of India (Official Notifications)',
+    hindiTitle: 'भारत का ई-राजपत्र (e-Gazette)',
+    authority: 'Department of Publication, Govt. of India',
+    category: 'Bare Acts & Gazette',
+    url: 'https://egazette.gov.in/',
+    description: 'Authentic Gazette notifications including BNS, BNSS, BSA 2023 enforcement orders and statutory rules.',
+    hindiDescription: 'BNS, BNSS, BSA 2023 सहित सभी आधिकारिक राजपत्र अधिसूचनाएँ डाउनलोड करें।',
+  },
+  {
+    id: 'edaakhil',
+    title: 'e-Jagriti / e-Daakhil Consumer Filing',
+    hindiTitle: 'ई-जागृति / ई-दाखिल ऑनलाइन उपभोक्ता शिकायत',
+    authority: 'Department of Consumer Affairs',
+    category: 'Citizen Filing & Legal Aid',
+    url: 'https://edaakhil.nic.in/',
+    description: 'File online consumer complaints from home before District, State, or National Consumer Commissions (₹0 fee up to ₹5L).',
+    hindiDescription: 'घर बैठे जिला, राज्य या राष्ट्रीय उपभोक्ता आयोग में ऑनलाइन शिकायत दर्ज करें (₹5 लाख तक ₹0 शुल्क)।',
+  },
+  {
+    id: 'rtionline',
+    title: 'RTI Online Portal (Sec. 6(1) Filing)',
+    hindiTitle: 'आरटीआई ऑनलाइन पोर्टल (धारा 6 आवेदन)',
+    authority: 'DoPT, Government of India',
+    category: 'Citizen Filing & Legal Aid',
+    url: 'https://rtionline.gov.in/',
+    description: 'Submit RTI applications and First Appeals online to Central Ministries & Public Authorities for ₹10 UPI/NetBanking.',
+    hindiDescription: 'केंद्रीय मंत्रालयों व विभागों में ₹10 शुल्क के साथ ऑनलाइन RTI आवेदन व प्रथम अपील दाखिल करें।',
+  },
+  {
+    id: 'cybercrime1930',
+    title: 'National Cyber Crime Portal & 1930 Freeze',
+    hindiTitle: 'राष्ट्रीय साइबर अपराध पोर्टल व 1930 हेल्पलाइन',
+    authority: 'I4C, Ministry of Home Affairs',
+    category: 'Citizen Filing & Legal Aid',
+    url: 'https://cybercrime.gov.in/',
+    description: 'Golden-hour financial fraud reporting to freeze fraudulent bank/UPI transfers and lodge cyber FIRs.',
+    hindiDescription: 'UPI/बैंक साइबर ठगी के गोल्डन आवर में राशि फ्रीज कराने एवं ऑनलाइन शिकायत दर्ज करने का आधिकारिक पोर्टल।',
+  },
+];

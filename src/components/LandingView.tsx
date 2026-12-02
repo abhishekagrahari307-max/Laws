@@ -8,21 +8,28 @@ import {
   CheckCircle2,
   Columns,
   Compass,
+  FileSignature,
   Gavel,
   Layers,
   Scale,
   ScrollText,
   Search,
+  ShieldAlert,
   Sparkles,
   Train,
 } from 'lucide-react';
 import { ALL_STATUTES, CATALOG_COUNTS } from '../data/catalogMeta';
 import { handleCardTiltLeave, handleCardTiltMove } from '../hooks/useEffects';
-import { AppView, LanguageMode, StatuteId } from '../types/legal';
+import { AppView, DraftTemplateId, LanguageMode, StatuteId, UserMode } from '../types/legal';
 
 interface LandingViewProps {
   lang: LanguageMode;
-  onNavigate: (view: AppView, statute?: StatuteId | 'all') => void;
+  userMode?: UserMode;
+  onNavigate: (
+    view: AppView,
+    statute?: StatuteId | 'all',
+    draftTemplate?: DraftTemplateId
+  ) => void;
   onOpenSearch: () => void;
   studiedIds: string[];
   masteredFlashcards: string[];
@@ -30,6 +37,7 @@ interface LandingViewProps {
 
 export const LandingView: React.FC<LandingViewProps> = ({
   lang,
+  userMode = 'student',
   onNavigate,
   onOpenSearch,
   studiedIds,
@@ -180,12 +188,27 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
               <button
                 type="button"
+                onClick={() => onNavigate('drafts', 'all', 'rti')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs sm:text-sm font-semibold text-emerald-400 cursor-pointer transition"
+              >
+                <FileSignature className="w-4 h-4 shrink-0" />
+                <span className="truncate">
+                  {lang === 'hi'
+                    ? 'ऑटो ड्राफ्ट जनरेटर (RTI / धारा 138 / 1930)'
+                    : 'Legal Draft Generator (RTI / Sec. 138 / 1930)'}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => onNavigate('reader', 'all')}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl glass-card text-xs sm:text-sm font-semibold text-[var(--text-primary)] cursor-pointer"
               >
                 <BookOpen className="w-4 h-4 text-[var(--accent-teal)] shrink-0" />
                 <span className="truncate">
-                  {lang === 'hi' ? 'सभी 21 कानून व धाराएँ' : 'All 21 Laws & Sections'}
+                  {lang === 'hi'
+                    ? '21 कानून + 2,396 मूल धाराएँ'
+                    : '21 Laws + 2,396 Bare Act JSON Secs'}
                 </span>
               </button>
             </div>
@@ -225,12 +248,12 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     hi: 'प्रमुख अधिनियम व संहिताएँ',
                   },
                   {
-                    value: `${CATALOG_COUNTS.provisions}+`,
-                    en: 'Deep Statutory Blocks',
-                    hi: 'विस्तृत धारा व अनुच्छेद खंड',
+                    value: `${CATALOG_COUNTS.bareActUnits.toLocaleString()}`,
+                    en: 'Verbatim Bare-Act JSON Secs',
+                    hi: 'पूर्ण मूल बेयर-एक्ट धाराएँ',
                   },
                   {
-                    value: `${CATALOG_COUNTS.criminalMappings}`,
+                    value: `${CATALOG_COUNTS.criminalMappings + CATALOG_COUNTS.gazetteIpcBnsMappings}`,
                     en: 'Old ↔ New Law Maps',
                     hi: 'पुरानी ↔ नई धारा मैपिंग',
                   },
@@ -295,6 +318,149 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* ================= PERSONA-AWARE QUICK ACTION BAR (STUDENT vs CITIZEN HELP) ================= */}
+      {userMode === 'citizen' ? (
+        <section className="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-500/35 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-400">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>
+                {lang === 'hi'
+                  ? '👤 नागरिक त्वरित सहायता व ऑटो-ड्राफ्ट केंद्र (Citizen Quick-Action & Emergency Workflows)'
+                  : '👤 Citizen Help Active — Emergency Workflows, Auto-Drafts & Statutory Calculators'}
+              </span>
+            </div>
+            <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+              NALSA Free Legal Aid: 15100 · Cyber Fraud: 1930
+            </span>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('drafts', 'all', 'cyber1930')}
+              className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 hover:border-rose-400 text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-rose-400">
+                🚨 1930 CYBER FRAUD
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                First 2-Hour Freeze &amp; RBI Zero-Liability Notice
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('drafts', 'all', 'rti')}
+              className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-[var(--accent-gold)]">
+                📄 RTI SEC. 6(1)
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                Auto-Fill RTI Application (हिंदी &amp; English PDF/.DOC)
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('drafts', 'all', 'cheque138')}
+              className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-teal)] text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-[var(--accent-teal)]">
+                ⚖️ NI ACT SEC. 138
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                Cheque Bounce Demand Notice + 30-Day Calculator
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('drafts', 'all', 'fir')}
+              className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-emerald-400 text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-emerald-400">
+                🚓 BNSS SEC. 173
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                Zero FIR Police Complaint &amp; Consumer Notice
+              </div>
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section className="glass-card rounded-2xl p-4 sm:p-5 border border-[var(--accent-gold)]/30 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[var(--accent-gold)]">
+              <Sparkles className="w-4 h-4 shrink-0" />
+              <span>
+                {lang === 'hi'
+                  ? '🎓 विद्यार्थी एवं ज्यूडिशियरी मोड — 2,396 मूल बेयर एक्ट धाराएँ, 465 अनुच्छेद व 86 गजट IPC→BNS टेबल'
+                  : '🎓 Student & Judiciary Exam Mode — 2,396 Verbatim Bare-Act JSON Secs, 465 Articles & PYQ Suite'}
+              </span>
+            </div>
+            <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+              Switch to &quot;Citizen Help&quot; in top bar for Emergency &amp; Draft tools
+            </span>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('constitution-explorer')}
+              className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-[var(--accent-gold)]">
+                465 ARTICLES JSON
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                Complete Constitution Bare-Act Directory
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('mapper')}
+              className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-teal)] text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-[var(--accent-teal)]">
+                126+ REFORM MAPS
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                CrPC/IPC/IEA → BNSS/BNS/BSA + Gazette Table
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('ai-assistant')}
+              className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-teal)] text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-[var(--accent-teal)]">
+                OFFLINE RAG ENGINE
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                Grounded Bare-Act Section &amp; Case Explainer
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('drafts', 'all', 'rti')}
+              className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-emerald-400 text-left space-y-1 cursor-pointer transition"
+            >
+              <div className="font-mono-code text-[11px] font-bold text-emerald-400">
+                6 LEGAL DRAFTS
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                RTI, Sec. 138 Notice, Cyber 1930 &amp; Zero FIR
+              </div>
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* ================= ALL 10 STATUTES / SUBJECTS MATRIX ================= */}
       <section className="reveal space-y-5">

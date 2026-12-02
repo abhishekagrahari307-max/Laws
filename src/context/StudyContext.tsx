@@ -1,11 +1,13 @@
 import React, { createContext, useContext } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { LanguageMode, RevisionPlanItem } from '../types/legal';
+import { LanguageMode, RevisionPlanItem, UserMode } from '../types/legal';
 import { VidhiSanhitaBackupPayload } from '../utils/storageValidator';
 
 interface StudyContextValue {
   lang: LanguageMode;
   setLang: (lang: LanguageMode) => void;
+  userMode: UserMode;
+  setUserMode: (mode: UserMode) => void;
   theme: 'dark' | 'light';
   setTheme: (val: 'dark' | 'light' | ((prev: 'dark' | 'light') => 'dark' | 'light')) => void;
   toggleTheme: () => void;
@@ -31,6 +33,7 @@ const StudyContext = createContext<StudyContextValue | null>(null);
 
 export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLang] = useLocalStorage<LanguageMode>('laws_lang_mode', 'bilingual');
+  const [userMode, setUserMode] = useLocalStorage<UserMode>('laws_user_mode', 'student');
   const [theme, setTheme] = useLocalStorage<'dark' | 'light'>('laws_theme', 'dark');
   const [bookmarks, setBookmarks] = useLocalStorage<string[]>('laws_bookmarks', []);
   const [studiedIds, setStudiedIds] = useLocalStorage<string[]>('laws_studied_ids', []);
@@ -79,6 +82,8 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         lang,
         setLang,
+        userMode,
+        setUserMode,
         theme,
         setTheme,
         toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),

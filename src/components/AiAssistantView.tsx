@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Bot,
@@ -6,18 +6,24 @@ import {
   Copy,
   FileText,
   HelpCircle,
+  Mic,
+  MicOff,
   Printer,
   Send,
   Sparkles,
+  Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react';
 import { ALL_STATUTES } from '../data';
-import { LanguageMode, StatuteId } from '../types/legal';
+import { BareActUnit, LanguageMode, StatuteId } from '../types/legal';
+import { useSpeechAloud, useVoiceDictation } from '../utils/browserSpeech';
 import {
   AiStructuredResponse,
   AiToolMode,
   runLegalAiAssistant,
 } from '../utils/legalAiEngine';
+import { loadAllBareActs } from '../utils/lawSearch';
 import { exportAsPrintablePdf } from '../utils/printExport';
 
 interface AiAssistantViewProps {
@@ -150,6 +156,15 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
   ]);
   const [mcqPicks, setMcqPicks] = useState<Record<string, number>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [bareActPool, setBareActPool] = useState<BareActUnit[]>([]);
+  const speech = useSpeechAloud();
+  const voiceMic = useVoiceDictation(lang === 'hi' ? 'hi' : 'en', (spoken) => {
+    setInput(spoken);
+  });
+
+  useEffect(() => {
+    loadAllBareActs().then(setBareActPool).catch(() => {});
+  }, []);
 
   const activeModeMeta = AI_MODES.find((m) => m.id === mode) || AI_MODES[0];
 
@@ -160,6 +175,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
       prompt: q,
       statuteFilter,
       lang,
+      bareActPool,
     });
     setHistory((prev) => [res, ...prev.slice(0, 9)]);
     if (overridePrompt === undefined && mode !== 'summarize-doc') {
@@ -285,6 +301,21 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
                 }
                 className="flex-1 px-4 py-3.5 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-strong)] text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-teal)]"
               />
+              {voiceMic.supported && (
+                <button
+                  type="button"
+                  onClick={voiceMic.toggleListening}
+                  aria-label={voiceMic.listening ? 'Stop voice dictation' : 'Voice dictate legal question'}
+                  title={voiceMic.listening ? 'Listening...' : 'Speak Query (EN / हिंदी)'}
+                  className={`inline-flex items-center justify-center px-3.5 py-3.5 rounded-2xl border transition cursor-pointer shrink-0 ${
+                    voiceMic.listening
+                      ? 'bg-rose-500/20 border-rose-500/50 text-rose-400 animate-pulse'
+                      : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-teal)]'
+                  }`}
+                >
+                  {voiceMic.listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => handleRun()}
@@ -460,8 +491,56 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
               </div>
             )}
 
-            <div className="text-[11px] text-[var(--text-muted)] pt-2 border-t border-[var(--border-subtle)] font-hindi">
-              {res.disclaimer}
+            {res.followUpCues && res.followUpCues.length >= 2 && (
+              <div className="pt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-mono-code text-[var(--text-muted)]">
+                  {lang === 'hi' ? 'आगे पूछें:' : 'Explore Next:'}
+                </span>
+                {res.followUpCues.map((cue) => (
+                  <button
+                    key={cue}
+                    type="button"
+                    onClick={() => {
+                      setInput(cue);
+                      handleRun(cue);
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-[var(--accent-teal-soft)] border border-[var(--accent-teal)]/30 text-[11px] font-semibold text-[var(--accent-teal)] hover:border-[var(--accent-teal)] transition cursor-pointer"
+                  >
+                    {cue} →
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <span className="text-[11px] text-[var(--text-muted)] font-hindi">
+                {res.disclaimer}
+              </span>
+              {speech.supported && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    speech.speak(
+                      res.id,
+                      [res.title, ...res.sections.flatMap((s) => [s.heading, ...s.body])].join('. '),
+                      lang === 'hi' ? 'hi' : 'en'
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--accent-gold)] cursor-pointer shrink-0"
+                >
+                  {speech.speakingId === res.id ? (
+                    <>
+                      <VolumeX className="w-3.5 h-3.5" />
+                      <span>{lang === 'hi' ? 'रोकें' : 'Stop Audio'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>{lang === 'hi' ? 'हिंदी में सुनें' : 'Listen Audio'}</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </article>
         ))}

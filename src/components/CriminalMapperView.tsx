@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search, Sparkles } from 'lucide-react';
 import { ALL_CRIMINAL_MAPPINGS } from '../data';
-import { AppView, LanguageMode, StatuteId } from '../types/legal';
+import { AppView, GazetteIpcBnsEntry, LanguageMode, StatuteId } from '../types/legal';
+import { loadGazetteIpcBnsMap } from '../utils/lawSearch';
 
 interface CriminalMapperViewProps {
   lang: LanguageMode;
@@ -14,8 +15,24 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [codeFilter, setCodeFilter] = useState<
-    'ALL' | 'CrPC-BNSS' | 'IPC-BNS' | 'IEA-BSA' | 'SECTORAL-REFORM'
+    'ALL' | 'CrPC-BNSS' | 'IPC-BNS' | 'IEA-BSA' | 'SECTORAL-REFORM' | 'GAZETTE-IPC-BNS'
   >('ALL');
+  const [gazetteMap, setGazetteMap] = useState<GazetteIpcBnsEntry[]>([]);
+
+  useEffect(() => {
+    loadGazetteIpcBnsMap().then(setGazetteMap).catch(() => {});
+  }, []);
+
+  const filteredGazette = useMemo(() => {
+    if (codeFilter !== 'ALL' && codeFilter !== 'IPC-BNS' && codeFilter !== 'GAZETTE-IPC-BNS') {
+      return [];
+    }
+    const q = query.trim().toLowerCase();
+    if (!q) return codeFilter === 'GAZETTE-IPC-BNS' ? gazetteMap : gazetteMap.slice(0, 18);
+    return gazetteMap.filter((g) =>
+      [g.oldSection, g.newSection, g.category, g.notes].join(' ').toLowerCase().includes(q)
+    );
+  }, [codeFilter, gazetteMap, query]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -104,6 +121,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
               { id: 'ALL', label: 'All Reforms' },
               { id: 'CrPC-BNSS', label: 'CrPC → BNSS' },
               { id: 'IPC-BNS', label: 'IPC → BNS' },
+              { id: 'GAZETTE-IPC-BNS', label: '86 Gazette IPC→BNS Table' },
               { id: 'IEA-BSA', label: 'IEA → BSA' },
               { id: 'SECTORAL-REFORM', label: 'Sectoral Repeals & New Acts' },
             ] as const
@@ -228,6 +246,62 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
           );
         })}
       </div>
+
+      {/* Official Gazette IPC -> BNS Quick Reference Table (86 Core Penal Sections) */}
+      {filteredGazette.length > 0 && (
+        <div className="glass-card rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-legal-serif text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                Official Gazette IPC 1860 → BNS 2023 Rapid Lookup Table ({gazetteMap.length} Core Sections)
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Open-source Gazette reference table covering Abetment, Conspiracy, Homicide, Hurt, Women &amp; Child Offences, Theft, Robbery, Cheating, Forgery &amp; Defamation.
+              </p>
+            </div>
+            {codeFilter !== 'GAZETTE-IPC-BNS' && (
+              <button
+                type="button"
+                onClick={() => setCodeFilter('GAZETTE-IPC-BNS')}
+                className="text-xs font-semibold text-[var(--accent-teal)] hover:underline cursor-pointer"
+              >
+                Show All {gazetteMap.length} Gazette Rows →
+              </button>
+            )}
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)] font-mono-code text-[11px] uppercase">
+                  <th className="py-2 pr-3">Old IPC 1860</th>
+                  <th className="py-2 px-3">New BNS 2023</th>
+                  <th className="py-2 px-3">Category</th>
+                  <th className="py-2 pl-3">Gazette Change Note</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {filteredGazette.map((row) => (
+                  <tr key={`${row.oldSection}-${row.newSection}`} className="hover:bg-[var(--bg-card-hover)]">
+                    <td className="py-2.5 pr-3 font-mono-code font-bold text-rose-400 whitespace-nowrap">
+                      {row.oldSection}
+                    </td>
+                    <td className="py-2.5 px-3 font-mono-code font-bold text-[var(--accent-teal)] whitespace-nowrap">
+                      {row.newSection}
+                    </td>
+                    <td className="py-2.5 px-3 text-[var(--accent-gold)] whitespace-nowrap">
+                      {row.category}
+                    </td>
+                    <td className="py-2.5 pl-3 text-[var(--text-secondary)]">
+                      {row.notes}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

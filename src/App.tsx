@@ -6,7 +6,7 @@ import { Sidebar } from './components/Sidebar';
 import { useStudyContext } from './context/StudyContext';
 import { buildErrorReportUrl } from './data/catalogMeta';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
-import { AppView, StatuteId } from './types/legal';
+import { AppView, DraftTemplateId, StatuteId } from './types/legal';
 import { buildHashRoute, parseHashRoute, syncDocumentMeta } from './utils/router';
 
 // Lazy-loaded feature views & search modal (keeps initial landing bundle ultra-fast)
@@ -24,6 +24,11 @@ const RailwayParivahanView = lazy(() =>
 );
 const CitizenGovHubView = lazy(() =>
   import('./components/CitizenGovHubView').then((m) => ({ default: m.CitizenGovHubView }))
+);
+const LegalDraftGeneratorView = lazy(() =>
+  import('./components/LegalDraftGeneratorView').then((m) => ({
+    default: m.LegalDraftGeneratorView,
+  }))
 );
 const StatuteReaderView = lazy(() =>
   import('./components/StatuteReaderView').then((m) => ({ default: m.StatuteReaderView }))
@@ -65,12 +70,17 @@ export function App() {
   const [highlightedProvisionId, setHighlightedProvisionId] = useState<string | null>(
     initialRoute.provisionId
   );
+  const [activeDraftTemplate, setActiveDraftTemplate] = useState<DraftTemplateId | undefined>(
+    initialRoute.draftTemplate
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const {
     lang,
     setLang,
+    userMode,
+    setUserMode,
     theme,
     toggleTheme,
     bookmarks,
@@ -92,7 +102,7 @@ export function App() {
   } = useStudyContext();
 
   const scrollProgress = useScrollProgress();
-  useScrollReveal(`${currentView}-${selectedStatute}-${lang}`);
+  useScrollReveal(`${currentView}-${selectedStatute}-${lang}-${userMode}`);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -104,8 +114,9 @@ export function App() {
       view: currentView,
       statute: selectedStatute,
       provisionId: highlightedProvisionId,
+      draftTemplate: activeDraftTemplate,
     });
-  }, [currentView, selectedStatute, highlightedProvisionId]);
+  }, [currentView, selectedStatute, highlightedProvisionId, activeDraftTemplate]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -113,6 +124,7 @@ export function App() {
       setCurrentView(parsed.view);
       setSelectedStatute(parsed.statute);
       setHighlightedProvisionId(parsed.provisionId);
+      setActiveDraftTemplate(parsed.draftTemplate);
       if (parsed.provisionId) {
         setTimeout(() => {
           const el = document.getElementById(parsed.provisionId!);
@@ -144,8 +156,13 @@ export function App() {
   }, []);
 
   const pushRoute = useCallback(
-    (view: AppView, statute: StatuteId | 'all', provisionId?: string | null) => {
-      const targetHash = buildHashRoute(view, statute, provisionId);
+    (
+      view: AppView,
+      statute: StatuteId | 'all',
+      provisionId?: string | null,
+      draftTemplate?: DraftTemplateId
+    ) => {
+      const targetHash = buildHashRoute(view, statute, provisionId, draftTemplate);
       if (window.location.hash !== targetHash) {
         window.history.pushState(null, '', targetHash);
       }
@@ -154,14 +171,17 @@ export function App() {
   );
 
   const handleNavigate = useCallback(
-    (view: AppView, statute?: StatuteId | 'all') => {
+    (view: AppView, statute?: StatuteId | 'all', draftTemplate?: DraftTemplateId) => {
       const nextStatute = statute !== undefined ? statute : selectedStatute;
       setCurrentView(view);
       if (statute !== undefined) {
         setSelectedStatute(statute);
       }
+      if (draftTemplate !== undefined) {
+        setActiveDraftTemplate(draftTemplate);
+      }
       setHighlightedProvisionId(null);
-      pushRoute(view, view === 'reader' ? nextStatute : 'all', null);
+      pushRoute(view, view === 'reader' ? nextStatute : 'all', null, draftTemplate);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [pushRoute, selectedStatute]
@@ -206,6 +226,8 @@ export function App() {
         scrollProgress={scrollProgress}
         lang={lang}
         onChangeLang={setLang}
+        userMode={userMode}
+        onUserModeChange={setUserMode}
         theme={theme}
         onToggleTheme={toggleTheme}
         onOpenSearch={() => setSearchOpen(true)}
@@ -242,6 +264,7 @@ export function App() {
               {currentView === 'landing' && (
                 <LandingView
                   lang={lang}
+                  userMode={userMode}
                   onNavigate={handleNavigate}
                   onOpenSearch={() => setSearchOpen(true)}
                   studiedIds={studiedIds}
@@ -254,7 +277,12 @@ export function App() {
               {currentView === 'railway-parivahan' && (
                 <RailwayParivahanView lang={lang} onNavigate={handleNavigate} />
               )}
-              {currentView === 'citizen-gov-hub' && <CitizenGovHubView lang={lang} />}
+              {currentView === 'citizen-gov-hub' && (
+                <CitizenGovHubView lang={lang} onNavigate={handleNavigate} />
+              )}
+              {currentView === 'drafts' && (
+                <LegalDraftGeneratorView lang={lang} initialTemplate={activeDraftTemplate} />
+              )}
 
               {currentView === 'reader' && (
                 <StatuteReaderView
@@ -328,7 +356,7 @@ export function App() {
           <footer className="mt-8 py-6 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
             <div className="space-y-1">
               <div>
-                <strong className="text-[var(--text-secondary)]">VidhiSanhita</strong> — Indian Laws, Constitution, BNSS 2023, Railway/Parivahan &amp; Citizen Encyclopedia.
+                <strong className="text-[var(--text-secondary)]">VidhiSanhita</strong> — 21 Indian Laws, 2,396 Bare-Act JSON Secs, 465 COI Articles, BNSS 2023 &amp; Citizen Draft Hub.
               </div>
               <div>
                 Educational Reference Only (Not Legal Advice) · Free Legal Aid: <strong className="text-[var(--text-secondary)]">NALSA 15100</strong> · Last Updated: <span className="font-mono-code text-[var(--accent-teal)]">Dec 2026</span>
@@ -371,7 +399,7 @@ export function App() {
             lang={lang}
             onClose={() => setSearchOpen(false)}
             onJumpToProvision={handleJumpToProvision}
-            onNavigate={(v) => handleNavigate(v)}
+            onNavigate={handleNavigate}
           />
         </Suspense>
       )}
