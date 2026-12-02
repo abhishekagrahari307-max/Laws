@@ -138,3 +138,13 @@ export {
   GOV_RULES_NOTIFICATIONS,
   STATE_LAWS_EXPLORER,
 };
+
+export {
+  TOPIC_INFOGRAPHICS,
+  INFOGRAPHIC_BY_STATUTE,
+  TOTAL_INFOGRAPHIC_NODES,
+  CARD_NODE_LINKS,
+  getHighlightedNodeIdsForCard,
+  extractSectionTokens,
+} from './flashcardInfographicsData';
+export type { TopicInfographic, InfographicNode } from './flashcardInfographicsData';

@@ -255,6 +255,7 @@ textarea:focus-visible {
 
 .flashcard-inner {
   position: relative;
+  display: grid;
   width: 100%;
   min-height: 320px;
   transform-style: preserve-3d;
@@ -265,9 +266,11 @@ textarea:focus-visible {
   transform: rotateY(180deg);
 }
 
+/* Both faces share one grid cell so the card grows with the longer face (no clipping on mobile). */
 .flashcard-face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  position: relative;
+  min-height: 320px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }

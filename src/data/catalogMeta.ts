@@ -152,7 +152,7 @@ export const CATALOG_COUNTS = {
   landmarkCases: 22,
   comparisons: 8,
   maxims: 12,
-  flashcards: 28,
+  flashcards: 33,
   mcqs: 34,
   smartStudyChapters: 15,
 } as const;
