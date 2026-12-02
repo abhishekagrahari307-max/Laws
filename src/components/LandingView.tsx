@@ -55,7 +55,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   };
 
   return (
-    <div className="space-y-8 sm:space-y-12 pb-16 max-w-full overflow-x-hidden">
+    <div className="space-y-8 sm:space-y-12 pb-16 max-w-full">
       {/* ================= HERO SECTION WITH FLOATING ORBS & 3D TILT ================= */}
       <section className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 sm:p-8 lg:p-12">
         {/* Atmospheric Floating Orbs */}
@@ -170,8 +170,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <Train className="w-4 h-4 text-[var(--accent-teal)] shrink-0" />
                 <span className="truncate">
                   {lang === 'hi'
-                    ? '🚆 रेलवे व परिवहन (Parivahan)'
-                    : '🚆 Railway & Parivahan Explorer'}
+                    ? 'रेलवे व परिवहन (Parivahan)'
+                    : 'Railway & Parivahan Explorer'}
                 </span>
               </button>
 
