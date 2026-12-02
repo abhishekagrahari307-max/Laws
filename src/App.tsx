@@ -317,6 +317,7 @@ export function App() {
                   lang={lang}
                   masteredIds={masteredFlashcards}
                   onToggleMastered={toggleMasteredFlashcard}
+                  onJumpToProvision={handleJumpToProvision}
                 />
               )}
 
