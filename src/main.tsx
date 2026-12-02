@@ -6,10 +6,12 @@ import './index.css';
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Offline PWA service worker registration is progressive enhancement
+      // Progressive enhancement for offline caching & Vercel->GitHub failover
     });
   });
 }
+
+window.__VIDHISANHITA_MOUNTED__ = true;
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

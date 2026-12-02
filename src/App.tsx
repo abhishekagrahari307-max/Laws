@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { LandingView } from './components/LandingView';
@@ -7,51 +7,52 @@ import { Sidebar } from './components/Sidebar';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { AppView, LanguageMode, RevisionPlanItem, StatuteId } from './types/legal';
+import { lazyWithFailover } from './utils/failoverSystem';
 import { VidhiSanhitaBackupPayload } from './utils/storageValidator';
 
-// Code-split views via React.lazy for instant initial load
-const AiAssistantView = lazy(() =>
+// Code-split views via lazyWithFailover (auto-retries & redirects to GitHub on Vercel overload)
+const AiAssistantView = lazyWithFailover(() =>
   import('./components/AiAssistantView').then((m) => ({ default: m.AiAssistantView }))
 );
-const SmartStudyView = lazy(() =>
+const SmartStudyView = lazyWithFailover(() =>
   import('./components/SmartStudyView').then((m) => ({ default: m.SmartStudyView }))
 );
-const RailwayParivahanView = lazy(() =>
+const RailwayParivahanView = lazyWithFailover(() =>
   import('./components/RailwayParivahanView').then((m) => ({ default: m.RailwayParivahanView }))
 );
-const CitizenGovHubView = lazy(() =>
+const CitizenGovHubView = lazyWithFailover(() =>
   import('./components/CitizenGovHubView').then((m) => ({ default: m.CitizenGovHubView }))
 );
-const StatuteReaderView = lazy(() =>
+const StatuteReaderView = lazyWithFailover(() =>
   import('./components/StatuteReaderView').then((m) => ({ default: m.StatuteReaderView }))
 );
-const CriminalMapperView = lazy(() =>
+const CriminalMapperView = lazyWithFailover(() =>
   import('./components/CriminalMapperView').then((m) => ({ default: m.CriminalMapperView }))
 );
-const ConstitutionExplorerView = lazy(() =>
+const ConstitutionExplorerView = lazyWithFailover(() =>
   import('./components/ConstitutionExplorerView').then((m) => ({
     default: m.ConstitutionExplorerView,
   }))
 );
-const CaseLawsView = lazy(() =>
+const CaseLawsView = lazyWithFailover(() =>
   import('./components/CaseLawsView').then((m) => ({ default: m.CaseLawsView }))
 );
-const ComparisonsView = lazy(() =>
+const ComparisonsView = lazyWithFailover(() =>
   import('./components/ComparisonsView').then((m) => ({ default: m.ComparisonsView }))
 );
-const LegalDictionaryView = lazy(() =>
+const LegalDictionaryView = lazyWithFailover(() =>
   import('./components/LegalDictionaryView').then((m) => ({ default: m.LegalDictionaryView }))
 );
-const MaximsView = lazy(() =>
+const MaximsView = lazyWithFailover(() =>
   import('./components/MaximsView').then((m) => ({ default: m.MaximsView }))
 );
-const FlashcardsView = lazy(() =>
+const FlashcardsView = lazyWithFailover(() =>
   import('./components/FlashcardsView').then((m) => ({ default: m.FlashcardsView }))
 );
-const McqQuizView = lazy(() =>
+const McqQuizView = lazyWithFailover(() =>
   import('./components/McqQuizView').then((m) => ({ default: m.McqQuizView }))
 );
-const WorkspaceView = lazy(() =>
+const WorkspaceView = lazyWithFailover(() =>
   import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView }))
 );
 
