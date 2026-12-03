@@ -159,7 +159,7 @@ export const CATALOG_COUNTS = {
   statesAndUts: 36,
   highCourts: 25,
   courtForums: 21,
-  draftTemplates: 127,
+  draftTemplates: 137,
   departments: 25,
   rightsModules: 12,
   rightsCards: 13,

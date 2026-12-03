@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vidhisanhita-indian-laws.vercel.app/sitemap.xml

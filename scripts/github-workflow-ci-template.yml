@@ -1,9 +1,10 @@
-name: CI & Deploy GitHub Pages
+# Optional: copy to .github/workflows/deploy-pages.yml (GitHub web UI) and set
+# Settings → Pages → Source = "GitHub Actions" to auto-deploy on every push to main.
+# Until then the site is published from main:/docs (run `npm run build:pages`).
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
-  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -13,46 +14,49 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  verify-and-build:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Run statutory data & router unit tests
+      - name: Unit tests (legal data integrity, drafts, search)
         run: npm test
 
-      - name: Typecheck & build production bundle
+      - name: Typecheck & production build
         run: npm run build
 
-      - name: Upload GitHub Pages artifact (on main)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Adapt build for GitHub Pages (404 base, CSP meta, .nojekyll)
+        run: node scripts/pages-postbuild.mjs
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
-  deploy-pages:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: verify-and-build
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
-    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages (when enabled in Repo Settings -> Pages -> GitHub Actions)
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
