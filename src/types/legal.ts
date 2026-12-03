@@ -50,6 +50,7 @@ export type AppView =
   | 'constitution-explorer'
   | 'railway-parivahan'
   | 'citizen-gov-hub'
+  | 'judiciary'
   | 'drafts'
   | 'draft-studio'
   | 'cases'

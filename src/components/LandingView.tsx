@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -10,7 +10,11 @@ import {
   Compass,
   FileSignature,
   Gavel,
+  History,
+  Landmark,
   Layers,
+  MapPin,
+  PenTool,
   Scale,
   ScrollText,
   Search,
@@ -21,6 +25,11 @@ import {
 import { ALL_STATUTES, CATALOG_COUNTS } from '../data/catalogMeta';
 import { handleCardTiltLeave, handleCardTiltMove } from '../hooks/useEffects';
 import { AppView, DraftTemplateId, LanguageMode, StatuteId, UserMode } from '../types/legal';
+import {
+  loadRecentSearches,
+  POPULAR_SEARCHES,
+  RECENT_SEARCHES_EVENT,
+} from '../utils/recentSearches';
 
 interface LandingViewProps {
   lang: LanguageMode;
@@ -30,9 +39,10 @@ interface LandingViewProps {
     statute?: StatuteId | 'all',
     draftTemplate?: DraftTemplateId
   ) => void;
-  onOpenSearch: () => void;
+  onOpenSearch: (query?: string) => void;
   studiedIds: string[];
   masteredFlashcards: string[];
+  bookmarksCount?: number;
 }
 
 export const LandingView: React.FC<LandingViewProps> = ({
@@ -42,7 +52,39 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onOpenSearch,
   studiedIds,
   masteredFlashcards,
+  bookmarksCount = 0,
 }) => {
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
+  useEffect(() => {
+    const refresh = () => setRecentSearches(loadRecentSearches());
+    window.addEventListener(RECENT_SEARCHES_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(RECENT_SEARCHES_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
+
+  const dashboardStats: {
+    id: string;
+    value: string;
+    en: string;
+    hi: string;
+    view: AppView;
+    icon: React.ReactNode;
+  }[] = [
+    { id: 'acts', value: `${CATALOG_COUNTS.statutes}`, en: 'Central & Sectoral Acts', hi: 'केंद्रीय व विभागीय अधिनियम', view: 'reader', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'sections', value: CATALOG_COUNTS.bareActUnits.toLocaleString('en-IN'), en: 'Bare Act Sections', hi: 'अधिनियम धाराएँ', view: 'reader', icon: <ScrollText className="w-4 h-4" /> },
+    { id: 'articles', value: `${CATALOG_COUNTS.constitutionArticles}`, en: 'Constitution Articles', hi: 'संविधान अनुच्छेद', view: 'constitution-explorer', icon: <Compass className="w-4 h-4" /> },
+    { id: 'states', value: `${CATALOG_COUNTS.statesAndUts}`, en: 'States & UTs', hi: 'राज्य व संघ राज्य क्षेत्र', view: 'citizen-gov-hub', icon: <MapPin className="w-4 h-4" /> },
+    { id: 'hc', value: `SC + ${CATALOG_COUNTS.highCourts}`, en: 'Supreme & High Courts', hi: 'सर्वोच्च व उच्च न्यायालय', view: 'judiciary', icon: <Landmark className="w-4 h-4" /> },
+    { id: 'forums', value: `${CATALOG_COUNTS.courtForums}`, en: 'Courts, Commissions & Tribunals', hi: 'न्यायालय, आयोग व अधिकरण', view: 'judiciary', icon: <Gavel className="w-4 h-4" /> },
+    { id: 'templates', value: `${CATALOG_COUNTS.draftTemplates}`, en: 'Drafting Templates', hi: 'प्रारूप टेम्पलेट', view: 'draft-studio', icon: <PenTool className="w-4 h-4" /> },
+    { id: 'depts', value: `${CATALOG_COUNTS.departments}`, en: 'Ministries & Departments', hi: 'मंत्रालय व विभाग', view: 'citizen-gov-hub', icon: <Building2 className="w-4 h-4" /> },
+    { id: 'rights', value: `${CATALOG_COUNTS.rightsModules}`, en: 'Citizen Rights Modules', hi: 'नागरिक अधिकार मॉड्यूल', view: 'citizen-gov-hub', icon: <ShieldAlert className="w-4 h-4" /> },
+    { id: 'portals', value: `${CATALOG_COUNTS.openPortals}`, en: 'Official Portals', hi: 'आधिकारिक पोर्टल', view: 'citizen-gov-hub', icon: <CheckCircle2 className="w-4 h-4" /> },
+  ];
+
   const accentBadgeMap: Record<string, string> = {
     amber: 'bg-amber-500/12 text-amber-400 border-amber-500/30',
     teal: 'bg-teal-500/12 text-teal-400 border-teal-500/30',
@@ -115,7 +157,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             {/* Instant Search Bar Trigger */}
             <button
               type="button"
-              onClick={onOpenSearch}
+              onClick={() => onOpenSearch()}
               className="w-full max-w-xl flex items-center justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-strong)] shadow-lg active:scale-[0.99] sm:hover:scale-[1.01] transition cursor-pointer text-left min-w-0"
             >
               <span className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] truncate min-w-0 flex-1">
@@ -472,6 +514,94 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
         </section>
       )}
+
+      {/* ================= VIDHISANHITA 2.0 DASHBOARD: STATS, RECENT & POPULAR SEARCHES ================= */}
+      <section className="space-y-4" aria-labelledby="dashboard-heading">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span className="font-mono-code text-xs uppercase tracking-wider text-[var(--accent-teal)]">
+              VidhiSanhita 2.0 · {lang === 'hi' ? 'डैशबोर्ड' : 'Dashboard'}
+            </span>
+            <h2 id="dashboard-heading" className="font-legal-serif text-xl sm:text-3xl font-bold text-[var(--text-primary)]">
+              {lang === 'hi' ? 'एक नज़र में संपूर्ण विधि मंच' : lang === 'en' ? 'The whole legal platform at a glance' : 'Platform at a glance · एक नज़र में'}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('workspace')}
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+            {lang === 'hi' ? `बुकमार्क ${bookmarksCount} · पढ़े ${studiedIds.length}` : `${bookmarksCount} bookmarks · ${studiedIds.length} studied`}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+          {dashboardStats.map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => onNavigate(st.view)}
+              className="glass-card rounded-2xl p-3 sm:p-4 text-left border border-[var(--border-subtle)] hover:border-[var(--accent-teal)] transition cursor-pointer min-w-0"
+            >
+              <span className="flex items-center gap-1.5 text-[var(--accent-teal)]">{st.icon}</span>
+              <span className="block font-legal-serif text-xl sm:text-2xl font-bold text-[var(--text-primary)] mt-1">
+                {st.value}
+              </span>
+              <span className="block text-[11px] sm:text-xs text-[var(--text-secondary)] leading-snug font-hindi">
+                {lang === 'hi' ? st.hi : st.en}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-3">
+          <div className="glass-card rounded-2xl p-4 space-y-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase text-[var(--accent-teal)] font-bold">
+              <History className="w-3.5 h-3.5" />
+              {lang === 'hi' ? 'हाल की खोजें' : 'Recent searches'}
+            </div>
+            {recentSearches.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                {lang === 'hi'
+                  ? 'अभी कोई खोज नहीं। आपकी खोजें केवल इसी डिवाइस पर सहेजी जाती हैं।'
+                  : 'No searches yet. Your searches are saved only on this device.'}
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {recentSearches.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => onOpenSearch(q)}
+                    className="px-2.5 py-1 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] hover:border-[var(--accent-teal)] cursor-pointer"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="glass-card rounded-2xl p-4 space-y-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono-code uppercase text-[var(--accent-gold)] font-bold">
+              <Search className="w-3.5 h-3.5" />
+              {lang === 'hi' ? 'लोकप्रिय खोजें' : 'Popular searches'}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {POPULAR_SEARCHES.map((p) => (
+                <button
+                  key={p.q}
+                  type="button"
+                  onClick={() => onOpenSearch(p.q)}
+                  className="px-2.5 py-1 rounded-lg bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] text-xs font-semibold cursor-pointer"
+                >
+                  {lang === 'hi' ? p.hi : p.q}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ================= ALL 10 STATUTES / SUBJECTS MATRIX ================= */}
       <section className="reveal space-y-5">

@@ -96,6 +96,33 @@ export const QUICK_ACTION_INDEX: QuickActionItem[] = [
     targetView: 'citizen-gov-hub',
     keywords: ['calculator', 'gratuity', 'railway refund', 'deadline', 'कैलकुलेटर'],
   },
+  {
+    id: 'qa-draft-studio',
+    title: 'Legal Drafting Studio — 125+ templates (Plaint, Notice, Deed, RTI, GST reply)',
+    hindiTitle: 'विधिक प्रारूपण स्टूडियो — 125+ टेम्पलेट (वाद, नोटिस, विलेख, RTI, GST उत्तर)',
+    subtitle: 'Editor · Hindi/English/Bilingual · DOCX & PDF · Verification',
+    category: 'Draft',
+    targetView: 'draft-studio',
+    keywords: ['draft', 'drafting', 'template', 'plaint', 'affidavit', 'deed', 'agreement', 'nda', 'notice', 'petition', 'docx', 'प्रारूप', 'शपथ पत्र', 'अनुबंध'],
+  },
+  {
+    id: 'qa-judiciary',
+    title: 'Judiciary Explorer — Supreme Court, 25 High Courts & Tribunals',
+    hindiTitle: 'न्यायपालिका दर्पण — सर्वोच्च न्यायालय, 25 उच्च न्यायालय व अधिकरण',
+    subtitle: 'Benches, jurisdiction, NCLT, DRT, NGT, consumer commissions',
+    category: 'Emergency',
+    targetView: 'judiciary',
+    keywords: ['high court', 'supreme court', 'tribunal', 'bench', 'nclt', 'drt', 'ngt', 'cat', 'court', 'judiciary', 'न्यायालय', 'उच्च न्यायालय', 'हाई कोर्ट'],
+  },
+  {
+    id: 'qa-case-status',
+    title: 'Case Status & e-Courts (CNR, High Court, Supreme Court)',
+    hindiTitle: 'केस स्टेटस व ई-कोर्ट्स (CNR, हाई कोर्ट, सुप्रीम कोर्ट)',
+    subtitle: 'Official case-tracking & e-filing links',
+    category: 'Emergency',
+    targetView: 'judiciary',
+    keywords: ['case status', 'cnr', 'ecourts', 'e-courts', 'cause list', 'e-filing', 'केस स्टेटस'],
+  },
 ];
 
 let cachedConstitution: BareActUnit[] | null = null;

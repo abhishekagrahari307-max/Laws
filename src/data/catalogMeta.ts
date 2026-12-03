@@ -155,6 +155,15 @@ export const CATALOG_COUNTS = {
   flashcards: 33,
   mcqs: 34,
   smartStudyChapters: 15,
+  /** VidhiSanhita 2.0 dashboard counters (kept in sync by legalDataIntegrity tests). */
+  statesAndUts: 36,
+  highCourts: 25,
+  courtForums: 21,
+  draftTemplates: 127,
+  departments: 25,
+  rightsModules: 12,
+  rightsCards: 13,
+  openPortals: 15,
 } as const;
 
 export interface OpenLegalPortalItem {
