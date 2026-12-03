@@ -44,3 +44,18 @@ npm install
 npm run dev
 npm run build
 ```
+
+## ☁️ Optional Cloud Sync (Supabase)
+
+VidhiSanhita works fully offline without an account. Signing in (Workspace → **Cloud Sync**) backs up
+VidhiDraft documents and study data (bookmarks, notes, progress, planner, recent searches) to a private,
+per-user space.
+
+- Backend: Supabase project `ydweyyyfqzdphoempogu` (ap-south-1), all objects prefixed `vidhi_`.
+- Schema & policies: `supabase/migrations/` — reference tables are public **read-only**; user tables are
+  **owner-only** via Row Level Security; per-user and global storage quotas protect the free tier.
+- Reference data seed: `npx tsx scripts/supabase/build-seed.ts` → `supabase/seed/vidhi_seed.json`
+  (loaded with the service-role-only `vidhi_seed_from_json()` function). Full-text search RPC: `vidhi_search(q, kinds, max_results)`.
+- The browser only ever uses the public publishable key (`src/lib/supabaseConfig.ts`, overridable via
+  `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`). Never commit a secret / service_role key.
+- Sync: drafts use per-document last-write-wins with delete tombstones; study data uses a three-way merge.

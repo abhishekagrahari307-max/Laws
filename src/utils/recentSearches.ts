@@ -83,3 +83,13 @@ export function removeRecentSearch(raw: string): string[] {
 export function clearRecentSearches(): void {
   persist([]);
 }
+
+/** Replaces the whole list (used by Cloud Sync after merging devices). */
+export function replaceRecentSearches(list: string[]): void {
+  persist(
+    list
+      .map(sanitizeQuery)
+      .filter((x) => x.length >= 2)
+      .slice(0, MAX_RECENT_SEARCHES)
+  );
+}
