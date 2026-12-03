@@ -4,8 +4,11 @@ import {
   ArrowLeftRight,
   BookOpen,
   Copy,
+  ExternalLink,
   FileSignature,
   Gavel,
+  Globe2,
+  Loader2,
   History,
   Mic,
   MicOff,
@@ -46,6 +49,8 @@ import {
   recordRecentSearch,
   removeRecentSearch,
 } from '../utils/recentSearches';
+import { ONLINE_SEARCH_ENABLED } from '../lib/featureFlags';
+import { ONLINE_KIND_LABELS, OnlineSearchHit, searchOnline } from '../utils/onlineSearch';
 
 interface GlobalSearchModalProps {
   open: boolean;
@@ -88,6 +93,38 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       setSelectedBareUnit(null);
     }
   }, [open, initialQuery]);
+
+  // Online index (Supabase full-text): debounced, cancellable, silent on failure.
+  const [onlineHits, setOnlineHits] = useState<OnlineSearchHit[]>([]);
+  const [onlineLoading, setOnlineLoading] = useState(false);
+  useEffect(() => {
+    const q = query.trim();
+    if (!ONLINE_SEARCH_ENABLED || !open || q.length < 2) {
+      setOnlineHits([]);
+      setOnlineLoading(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    setOnlineLoading(true);
+    const timer = setTimeout(() => {
+      searchOnline(q, { signal: ctrl.signal, max: 12 })
+        .then((hits) => {
+          if (!ctrl.signal.aborted) setOnlineHits(hits);
+        })
+        .finally(() => {
+          if (!ctrl.signal.aborted) setOnlineLoading(false);
+        });
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [open, query]);
+
+  const openOnlineHit = (hit: OnlineSearchHit) => {
+    if (window.location.hash !== hit.route) window.location.hash = hit.route;
+    onClose();
+  };
 
   // Remember a query once the user pauses typing (local only, never uploaded).
   useEffect(() => {
@@ -170,7 +207,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     results.mappings.length +
     results.cases.length +
     results.maxims.length +
-    results.dictionary.length;
+    results.dictionary.length +
+    onlineHits.length;
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-16 px-3 sm:px-4">
@@ -424,6 +462,63 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     </span>
                   </button>
                 ))}
+              </div>
+            )}
+
+            {/* 1b. Online index: templates, courts, states, departments, rights, portals… */}
+            {ONLINE_SEARCH_ENABLED && query.trim().length >= 2 && (onlineLoading || onlineHits.length > 0) && (
+              <div className="space-y-1" data-testid="online-search-results">
+                <div className="px-2 text-[10px] font-mono-code uppercase text-[var(--accent-teal)] flex items-center gap-1.5">
+                  {onlineLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Globe2 className="w-3 h-3" />}
+                  <span>
+                    {lang === 'hi'
+                      ? 'ऑनलाइन इंडेक्स — टेम्पलेट, न्यायालय, राज्य, विभाग, अधिकार व पोर्टल'
+                      : 'Online index — templates, courts, states, departments, rights & portals'}
+                  </span>
+                </div>
+                {onlineHits.map((hit) => {
+                  const label = ONLINE_KIND_LABELS[hit.kind];
+                  const title = lang === 'hi' && hit.titleHi ? hit.titleHi : hit.titleEn;
+                  return (
+                    <div key={`${hit.kind}-${hit.refId}`} className="flex items-stretch gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openOnlineHit(hit)}
+                        className="flex-1 min-w-0 p-2.5 rounded-xl hover:bg-[var(--bg-card-hover)] flex items-start justify-between gap-3 text-left transition cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
+                            {title}
+                            {lang === 'bilingual' && hit.titleHi && hit.titleHi !== hit.titleEn && (
+                              <span className="text-[var(--accent-gold)] font-normal"> · {hit.titleHi}</span>
+                            )}
+                          </div>
+                          {hit.snippet && <p className="text-[11px] text-[var(--text-muted)] line-clamp-2">{hit.snippet}</p>}
+                        </div>
+                        <span className="font-mono-code text-[10px] px-2 py-0.5 rounded bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] shrink-0">
+                          {lang === 'hi' ? label.hi : label.en}
+                        </span>
+                      </button>
+                      {hit.url && (
+                        <a
+                          href={hit.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Official source: ${hit.titleEn}`}
+                          title={lang === 'hi' ? 'आधिकारिक स्रोत' : 'Official source'}
+                          className="px-2 rounded-xl flex items-center text-[var(--text-muted)] hover:text-[var(--accent-teal)] hover:bg-[var(--bg-card-hover)]"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+                <p className="px-2 text-[10px] text-[var(--text-muted)]">
+                  {lang === 'hi'
+                    ? 'ऑनलाइन परिणाम के लिए खोज-शब्द VidhiSanhita सर्च सर्वर को भेजा जाता है (कोई खाता/व्यक्तिगत जानकारी नहीं)। ऑफ़लाइन होने पर केवल स्थानीय परिणाम दिखते हैं।'
+                    : 'For online results the search text is sent to the VidhiSanhita search server (no account or personal data). Offline, only local results are shown.'}
+                </p>
               </div>
             )}
 

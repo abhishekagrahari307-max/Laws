@@ -4,6 +4,7 @@ import App from './App';
 import { StudyProvider } from './context/StudyContext';
 import './index.css';
 import { hasAuthCodeInUrl } from './lib/supabaseConfig';
+import { CLOUD_SYNC_ENABLED } from './lib/featureFlags';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
@@ -14,7 +15,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 // Optional Cloud Sync: finish a magic-link sign-in without loading the SDK otherwise.
-if (hasAuthCodeInUrl()) {
+if (CLOUD_SYNC_ENABLED && hasAuthCodeInUrl()) {
   import('./lib/cloudSync')
     .then((m) => m.completeAuthRedirect())
     .catch(() => {
