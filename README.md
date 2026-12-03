@@ -1,6 +1,7 @@
 # VidhiSanhita 2.0 (विधिसंहिता) — AI-Powered Indian Legal Learning Platform & Complete 4-Level Indian Laws + Government Services Encyclopedia
 
 **Live Production URL (Vercel):** [https://vidhisanhita-indian-laws.vercel.app](https://vidhisanhita-indian-laws.vercel.app)  
+**Live Mirror (GitHub Pages):** [https://abhishekagrahari307-max.github.io/Laws/](https://abhishekagrahari307-max.github.io/Laws/)  
 **Standalone Single-File Offline Edition:** [`/VidhiSanhita-Standalone.html`](https://vidhisanhita-indian-laws.vercel.app/VidhiSanhita-Standalone.html) · Local file: `standalone/VidhiSanhita-Standalone.html`
 
 ---
@@ -36,6 +37,7 @@
 - **📌 3-in-1 Visual Learning System (All 15 Boards):** 6-Sticky-Notes One-Frame Poster (with `2400×1560` Ultra-HD `.PNG` download), 12-Yr Hinglish Explanation + Real-Life Story + Golden Rules, and 10 Exam Points + 10 Memory Tricks.
 - **🧮 Citizen Hub & Legal Calculators:** Sec. 138 Cheque Bounce Deadline Calculator, Railway Refund Calculator, Consumer Commission Jurisdiction Finder, Employee Gratuity Calculator, 5 Legal Draft Templates, Dept. Directory, Rules/Repeals Tracker, and State Laws Explorer.
 - **🎯 Advanced Test & Revision Engine:** 3D Flip Flashcards, Chapter Practice, Timed Mock Test (with `-0.25` negative marking option), PYQ Mode, Separate Wrong-Answers Practice Bank, Spaced-Repetition Revision Planner, PDF Export, and Schema-Validated JSON Backup/Restore.
+- **✍️ VidhiDraft State Templates:** Uttar Pradesh first (9 templates), plus Bihar, Madhya Pradesh, Rajasthan, Maharashtra & Delhi — RERA complaint (Sec. 31) and state public-grievance applications (Bihar Lok Shikayat, MP CM Helpline 181, Rajasthan Sampark 181, Aaple Sarkar, Delhi PGMS). Each template links the official portal; always check the current form, fee and procedure there before filing.
 - **📲 PWA Offline Support:** Includes `manifest.webmanifest` + `sw.js` Service Worker + `React.lazy` code-splitting.
 
 ## 🚀 Local Development & Build
@@ -44,6 +46,11 @@ npm install
 npm run dev
 npm run build
 ```
+
+### 🚢 Deployments
+- **Vercel (primary):** builds `main` with `npm test && npm run build`; security headers (CSP etc.) come from `vercel.json`.
+- **GitHub Pages (mirror):** Pages is set to *Deploy from a branch → `main` / `docs`*. After changing the app, run `npm run build:pages` and commit `docs/`. That command runs the normal build, then `scripts/pages-postbuild.mjs` (fixes the 404 link for the `/Laws/` sub-path, adds the same CSP as a `<meta>` tag, writes `.nojekyll`) and copies the result to `docs/`. Asset paths are relative (`base: './'`), so the same build works on both hosts.
+- **Optional auto-deploy:** `scripts/github-workflow-ci-template.yml` is a ready GitHub Actions workflow (test → build → deploy Pages). To use it, copy it to `.github/workflows/deploy-pages.yml` from the GitHub web UI and switch Pages *Source* to **GitHub Actions** (bots without the `workflows` permission cannot add workflow files).
 
 ## 🌐 Online search (live) & Cloud Sync (parked)
 

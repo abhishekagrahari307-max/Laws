@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LAW_REFS, LAW_REF_BY_KEY } from '../data/draftStudio/lawRefs';
 import { CLAUSE_BY_ID, CLAUSE_LIBRARY } from '../data/draftStudio/clauses';
 import { DRAFT_COURTS, DRAFT_COURT_BY_ID } from '../data/draftStudio/courts';
-import { DRAFT_CATEGORIES, DRAFT_TEMPLATES, DRAFT_TEMPLATE_BY_ID } from '../data/draftStudio/templates';
+import { DRAFT_CATEGORIES, DRAFT_STATES, DRAFT_TEMPLATES, DRAFT_TEMPLATE_BY_ID } from '../data/draftStudio/templates';
 import { STATE_REGISTRATION_INFO } from '../data/draftStudio/registrationInfo';
 import { autoNumber, composeBilingual, composeDraft, defaultValues, fieldsForTemplate, parseDraftText, PLACEHOLDER } from '../utils/draftComposer';
 import { reviewDraft } from '../utils/draftVerifier';
@@ -47,6 +47,33 @@ describe('VidhiDraft data integrity', () => {
     expect(count('government')).toBeGreaterThanOrEqual(20);
     expect(count('tax')).toBeGreaterThanOrEqual(15);
     expect(DRAFT_TEMPLATES.filter((t) => t.state === 'UP').length).toBeGreaterThanOrEqual(9);
+  });
+
+  it('other-state templates exist, use valid state codes and official https portals', () => {
+    const codes = new Set(DRAFT_STATES.map((s) => s.code));
+    expect(DRAFT_STATES[0].code).toBe('UP');
+    const stateTemplates = DRAFT_TEMPLATES.filter((t) => t.state);
+    for (const t of stateTemplates) {
+      expect(codes.has(t.state!), `${t.id} state ${t.state}`).toBe(true);
+      if (t.portal || t.state !== 'UP') expect(t.portal?.url.startsWith('https://'), `${t.id} portal`).toBe(true);
+      expect(t.officer?.[0].length, t.id).toBeGreaterThan(5);
+      expect(t.officer?.[1].length, t.id).toBeGreaterThan(5);
+      for (const k of t.laws) expect(LAW_REF_BY_KEY[k], `${t.id} → ${k}`).toBeDefined();
+    }
+    for (const code of ['BR', 'MP', 'RJ', 'MH', 'DL'] as const) {
+      const list = stateTemplates.filter((t) => t.state === code);
+      expect(list.length, code).toBeGreaterThanOrEqual(2);
+      // Each state must have both a RERA complaint and a public-grievance template.
+      expect(list.some((t) => t.id === `${code.toLowerCase()}-rera-complaint`), code).toBe(true);
+      expect(list.some((t) => t.id === `${code.toLowerCase()}-public-grievance`), code).toBe(true);
+    }
+    // Other-state drafts compose without unresolved {{tokens}} in both languages.
+    for (const t of stateTemplates.filter((x) => x.state !== 'UP')) {
+      for (const lang of ['en', 'hi'] as const) {
+        const text = composeDraft(t, defaultValues(t, lang), { lang });
+        expect(text, `${t.id} ${lang}`).not.toMatch(/\{\{/);
+      }
+    }
   });
 
   it('courts, clauses and state registration info are well-formed', () => {

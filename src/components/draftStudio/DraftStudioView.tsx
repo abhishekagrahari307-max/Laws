@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, BookMarked, Bot, FileSignature, Files, FolderOpen, Landmark, Search, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
 import { AppView, DraftTemplateId, LanguageMode, StatuteId } from '../../types/legal';
-import { DRAFT_CATEGORIES, DRAFT_TEMPLATES, DraftCategory, DraftTemplate } from '../../data/draftStudio/templates';
+import { DRAFT_CATEGORIES, DRAFT_STATES, DRAFT_TEMPLATES, DraftCategory, DraftTemplate } from '../../data/draftStudio/templates';
 import { DEFAULT_PAGE_SETTINGS } from '../../utils/draftExport';
 import { DocStatus, DraftDoc, newId, useDraftLibrary } from '../../utils/draftStorage';
 import { draftDisclaimer } from '../../utils/draftComposer';
@@ -38,7 +38,7 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
   const txl = makeTxLong(lang);
   const { docs, upsert, remove, duplicate, storageOk } = useDraftLibrary();
   const [mode, setMode] = useState<Mode>('dashboard');
-  const [category, setCategory] = useState<DraftCategory | 'all' | 'up'>('all');
+  const [category, setCategory] = useState<DraftCategory | 'all' | 'up' | 'states'>('all');
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [verifyId, setVerifyId] = useState<string | undefined>();
@@ -50,8 +50,9 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
     return m;
   }, []);
   const upTemplates = useMemo(() => DRAFT_TEMPLATES.filter((t) => t.state === 'UP'), []);
+  const otherStateTemplates = useMemo(() => DRAFT_TEMPLATES.filter((t) => t.state && t.state !== 'UP'), []);
   const results = useMemo(
-    () => DRAFT_TEMPLATES.filter((t) => (category === 'all' ? true : category === 'up' ? t.state === 'UP' : t.category === category) && matches(t, query)),
+    () => DRAFT_TEMPLATES.filter((t) => (category === 'all' ? true : category === 'up' ? t.state === 'UP' : category === 'states' ? !!t.state && t.state !== 'UP' : t.category === category) && matches(t, query)),
     [category, query]
   );
   const activeDoc = docs.find((d) => d.id === activeId);
@@ -181,7 +182,7 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
             {lang !== 'hi' && <p className="text-[11px] text-[var(--text-muted)]">{t.hi}</p>}
             <div className="flex flex-wrap gap-1 pt-1">
               <Pill tone="teal">{lang === 'hi' ? KIND_LABEL[t.kind][1] : KIND_LABEL[t.kind][0]}</Pill>
-              {t.state === 'UP' && <Pill tone="gold">UP</Pill>}
+              {t.state && <Pill tone="gold">{t.state}</Pill>}
               {t.laws.length > 0 && (
                 <Pill>
                   {t.laws.length} {tx('provisions', 'प्रावधान')}
@@ -208,10 +209,10 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
         <BackBar />
         <div className="glass-card rounded-2xl p-4 space-y-3">
           <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
-            {category === 'up' ? tx('Uttar Pradesh — State templates', 'उत्तर प्रदेश — राज्य टेम्पलेट') : cat ? `${cat.icon} ${lang === 'hi' ? cat.hi : cat.en}` : tx('All templates', 'सभी टेम्पलेट')} ({results.length})
+            {category === 'up' ? tx('Uttar Pradesh — State templates', 'उत्तर प्रदेश — राज्य टेम्पलेट') : category === 'states' ? tx('Other states — Bihar, MP, Rajasthan, Maharashtra, Delhi', 'अन्य राज्य — बिहार, म.प्र., राजस्थान, महाराष्ट्र, दिल्ली') : cat ? `${cat.icon} ${lang === 'hi' ? cat.hi : cat.en}` : tx('All templates', 'सभी टेम्पलेट')} ({results.length})
           </h2>
           <div className="flex flex-wrap gap-1.5">
-            {[{ id: 'all' as const, label: tx('All', 'सभी') }, ...DRAFT_CATEGORIES.map((c) => ({ id: c.id, label: `${c.icon} ${lang === 'hi' ? c.hi : c.en}` })), { id: 'up' as const, label: 'UP' }].map((c) => (
+            {[{ id: 'all' as const, label: tx('All', 'सभी') }, ...DRAFT_CATEGORIES.map((c) => ({ id: c.id, label: `${c.icon} ${lang === 'hi' ? c.hi : c.en}` })), { id: 'up' as const, label: 'UP' }, { id: 'states' as const, label: tx('Other States', 'अन्य राज्य') }].map((c) => (
               <button key={c.id} type="button" onClick={() => setCategory(c.id)} className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${category === c.id ? 'bg-[var(--accent-teal-strong)] text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}>
                 {c.label}
               </button>
@@ -390,6 +391,40 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="glass-card rounded-2xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-[var(--text-primary)]">
+            {tx('Other states', 'अन्य राज्य')} ({otherStateTemplates.length})
+          </h2>
+          <button
+            type="button"
+            onClick={() => {
+              setCategory('states');
+              setQuery('');
+              go('templates');
+            }}
+            className="text-[11px] font-semibold text-[var(--accent-teal)] cursor-pointer"
+          >
+            {tx('View all →', 'सभी देखें →')}
+          </button>
+        </div>
+        {DRAFT_STATES.filter((st) => st.code !== 'UP').map((st) => (
+          <div key={st.code} className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold text-[var(--accent-gold)] w-28 shrink-0">{lang === 'hi' ? st.hi : st.en}</span>
+            {otherStateTemplates
+              .filter((t) => t.state === st.code)
+              .map((t) => (
+                <button key={t.id} type="button" onClick={() => startTemplate(t)} className="px-2.5 py-1 rounded-full text-[11px] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] cursor-pointer">
+                  {lang === 'hi' ? t.hi : t.en}
+                </button>
+              ))}
+          </div>
+        ))}
+        <p className="text-[10px] text-[var(--text-muted)]">
+          {txl('Official portal linked on each template. Forms, fees and procedure change — check the current rules on the portal before filing.', 'हर टेम्पलेट पर आधिकारिक पोर्टल दिया है। प्रपत्र, शुल्क व प्रक्रिया बदलती रहती है — दाखिल करने से पहले पोर्टल पर वर्तमान नियम देखें।')}
+        </p>
       </section>
 
       {docs.length > 0 && (
