@@ -4,6 +4,7 @@ import { CLAUSE_BY_ID, CLAUSE_LIBRARY } from '../data/draftStudio/clauses';
 import { DRAFT_COURTS, DRAFT_COURT_BY_ID } from '../data/draftStudio/courts';
 import { DRAFT_CATEGORIES, DRAFT_STATES, DRAFT_TEMPLATES, DRAFT_TEMPLATE_BY_ID } from '../data/draftStudio/templates';
 import { STATE_REGISTRATION_INFO } from '../data/draftStudio/registrationInfo';
+import { RELATED_APPS, VIDHI_DRAFT_LINKS } from '../data/relatedApps';
 import { autoNumber, composeBilingual, composeDraft, defaultValues, fieldsForTemplate, parseDraftText, PLACEHOLDER } from '../utils/draftComposer';
 import { reviewDraft } from '../utils/draftVerifier';
 import { buildValuesFromAssistant, extractFacts, suggestTemplates, summarizeDraft } from '../utils/draftAssistant';
@@ -74,6 +75,16 @@ describe('VidhiDraft data integrity', () => {
         expect(text, `${t.id} ${lang}`).not.toMatch(/\{\{/);
       }
     }
+  });
+
+  it('sister-app cross links use https and point at the right hosts', () => {
+    expect(RELATED_APPS.length).toBeGreaterThan(0);
+    for (const a of RELATED_APPS) {
+      expect(a.primaryUrl).toMatch(/^https:\/\/[a-z0-9-]+\.vercel\.app\/$/);
+      expect(a.mirrorUrl).toMatch(/^https:\/\/abhishekagrahari307-max\.github\.io\/[A-Za-z0-9-]+\/$/);
+    }
+    expect(VIDHI_DRAFT_LINKS.primaryUrl.endsWith('/#/draft-studio')).toBe(true);
+    expect(VIDHI_DRAFT_LINKS.mirrorUrl).toBe('https://abhishekagrahari307-max.github.io/Laws/#/draft-studio');
   });
 
   it('courts, clauses and state registration info are well-formed', () => {

@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { useStudyContext } from './context/StudyContext';
 import { buildErrorReportUrl } from './data/catalogMeta';
+import { BHARAT_GST_BILLING } from './data/relatedApps';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
 import { AppView, DraftTemplateId, StatuteId } from './types/legal';
 import { buildHashRoute, parseHashRoute, syncDocumentMeta } from './utils/router';
@@ -394,6 +395,23 @@ export function App() {
                 className="text-[var(--accent-gold)] hover:underline underline-offset-4"
               >
                 Report Error / Amendment ↗
+              </a>
+              <a
+                href={BHARAT_GST_BILLING.primaryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent-teal)] hover:underline underline-offset-4"
+              >
+                {BHARAT_GST_BILLING.en} ↗
+              </a>
+              <a
+                href={BHARAT_GST_BILLING.mirrorUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)] underline-offset-4 hover:underline"
+                aria-label={`${BHARAT_GST_BILLING.en} — GitHub Pages mirror`}
+              >
+                GST Billing (GitHub) ↗
               </a>
               <a
                 href="https://github.com/abhishekagrahari307-max/Laws"
