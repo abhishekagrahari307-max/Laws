@@ -2,6 +2,8 @@
 
 **Live Production URL (Vercel):** [https://vidhisanhita-indian-laws.vercel.app](https://vidhisanhita-indian-laws.vercel.app)  
 **Live Mirror (GitHub Pages):** [https://abhishekagrahari307-max.github.io/Laws/](https://abhishekagrahari307-max.github.io/Laws/)  
+**Legal Drafting Studio (direct link):** [Vercel](https://vidhisanhita-indian-laws.vercel.app/#/draft-studio) · [GitHub Pages](https://abhishekagrahari307-max.github.io/Laws/#/draft-studio)  
+**Sister app:** [Bharat GST Free Billing](https://bharat-gst-free-billing.vercel.app/) · [GitHub mirror](https://abhishekagrahari307-max.github.io/Bharat-GST-Free-Billing/) — linked from the Drafting Studio (home + Tax & GST) and the site footer.  
 **Standalone Single-File Offline Edition:** [`/VidhiSanhita-Standalone.html`](https://vidhisanhita-indian-laws.vercel.app/VidhiSanhita-Standalone.html) · Local file: `standalone/VidhiSanhita-Standalone.html`
 
 ---

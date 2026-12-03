@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, BookMarked, Bot, FileSignature, Files, FolderOpen, Landmark, Search, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
+import { ArrowLeft, BookMarked, Bot, ExternalLink, FileSignature, Files, FolderOpen, Landmark, ReceiptText, Search, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
 import { AppView, DraftTemplateId, LanguageMode, StatuteId } from '../../types/legal';
 import { DRAFT_CATEGORIES, DRAFT_STATES, DRAFT_TEMPLATES, DraftCategory, DraftTemplate } from '../../data/draftStudio/templates';
+import { BHARAT_GST_BILLING } from '../../data/relatedApps';
 import { DEFAULT_PAGE_SETTINGS } from '../../utils/draftExport';
 import { DocStatus, DraftDoc, newId, useDraftLibrary } from '../../utils/draftStorage';
 import { draftDisclaimer } from '../../utils/draftComposer';
@@ -223,6 +224,7 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx('Search templates (e.g. bail, RTI, GST, किरायानामा)', 'टेम्पलेट खोजें (जैसे जमानत, RTI, GST, किरायानामा)')} className={`${INPUT_CLS} pl-9`} aria-label={tx('Search templates', 'टेम्पलेट खोजें')} />
           </div>
         </div>
+        {category === 'tax' && <GstBillingLink lang={lang} compact />}
         {results.length ? templateGrid : <p className="text-sm text-[var(--text-muted)] text-center py-8">{tx('No template matches. Try AI Legal Drafting.', 'कोई टेम्पलेट नहीं मिला। AI लीगल ड्राफ्टिंग आज़माएँ।')}</p>}
       </div>
     );
@@ -393,6 +395,8 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
         </div>
       </section>
 
+      <GstBillingLink lang={lang} />
+
       <section className="glass-card rounded-2xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-[var(--text-primary)]">
@@ -463,3 +467,29 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
 };
 
 export default DraftStudioView;
+
+/** Cross-link to the sister GST billing app (primary Vercel + GitHub Pages mirror). */
+function GstBillingLink({ lang, compact = false }: { lang: LanguageMode; compact?: boolean }) {
+  const app = BHARAT_GST_BILLING;
+  const hi = lang === 'hi';
+  return (
+    <section aria-label={app.en} className={`glass-card rounded-2xl ${compact ? 'p-3' : 'p-4'} border border-[var(--accent-teal)]/30 flex flex-col sm:flex-row sm:items-center gap-3`}>
+      <ReceiptText className="w-6 h-6 text-[var(--accent-teal)] shrink-0" aria-hidden="true" />
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-bold text-[var(--text-primary)]">
+          {hi ? app.hi : app.en}
+          {lang === 'bilingual' && <span className="ml-1 text-[11px] font-semibold text-[var(--text-muted)]">· {app.hi}</span>}
+        </p>
+        <p className="text-[11px] text-[var(--text-secondary)]">{hi ? app.descHi : app.descEn}</p>
+      </div>
+      <div className="flex flex-wrap gap-1.5 shrink-0">
+        <a href={app.primaryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[var(--accent-teal-strong)] text-white hover:opacity-90">
+          {hi ? 'बिलिंग खोलें' : 'Open Billing'} <ExternalLink className="w-3 h-3" aria-hidden="true" />
+        </a>
+        <a href={app.mirrorUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)]">
+          {hi ? 'GitHub मिरर' : 'GitHub mirror'} <ExternalLink className="w-3 h-3" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  );
+}
