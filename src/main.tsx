@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { StudyProvider } from './context/StudyContext';
 import './index.css';
+import { hasAuthCodeInUrl } from './lib/supabaseConfig';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
@@ -10,6 +11,15 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       // Progressive enhancement for offline PWA caching
     });
   });
+}
+
+// Optional Cloud Sync: finish a magic-link sign-in without loading the SDK otherwise.
+if (hasAuthCodeInUrl()) {
+  import('./lib/cloudSync')
+    .then((m) => m.completeAuthRedirect())
+    .catch(() => {
+      /* offline or blocked — the app keeps working locally */
+    });
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -30,6 +30,9 @@ const LegalDraftGeneratorView = lazy(() =>
     default: m.LegalDraftGeneratorView,
   }))
 );
+const JudiciaryExplorerView = lazy(() =>
+  import('./components/JudiciaryExplorerView').then((m) => ({ default: m.JudiciaryExplorerView }))
+);
 const DraftStudioView = lazy(() =>
   import('./components/draftStudio/DraftStudioView').then((m) => ({ default: m.DraftStudioView }))
 );
@@ -78,6 +81,11 @@ export function App() {
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchSeed, setSearchSeed] = useState('');
+  const openSearch = useCallback((query?: string) => {
+    setSearchSeed(typeof query === 'string' ? query : '');
+    setSearchOpen(true);
+  }, []);
 
   const {
     lang,
@@ -149,6 +157,7 @@ export function App() {
     const handleKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setSearchSeed('');
         setSearchOpen((v) => !v);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
@@ -233,7 +242,7 @@ export function App() {
         onUserModeChange={setUserMode}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onOpenSearch={() => setSearchOpen(true)}
+        onOpenSearch={() => openSearch()}
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
         bookmarksCount={bookmarks.length}
@@ -269,9 +278,10 @@ export function App() {
                   lang={lang}
                   userMode={userMode}
                   onNavigate={handleNavigate}
-                  onOpenSearch={() => setSearchOpen(true)}
+                  onOpenSearch={openSearch}
                   studiedIds={studiedIds}
                   masteredFlashcards={masteredFlashcards}
+                  bookmarksCount={bookmarks.length}
                 />
               )}
 
@@ -283,6 +293,7 @@ export function App() {
               {currentView === 'citizen-gov-hub' && (
                 <CitizenGovHubView lang={lang} onNavigate={handleNavigate} />
               )}
+              {currentView === 'judiciary' && <JudiciaryExplorerView lang={lang} onNavigate={handleNavigate} />}
               {currentView === 'draft-studio' && <DraftStudioView lang={lang} onNavigate={handleNavigate} />}
               {currentView === 'drafts' && (
                 <LegalDraftGeneratorView lang={lang} initialTemplate={activeDraftTemplate} />
@@ -402,6 +413,7 @@ export function App() {
           <GlobalSearchModal
             open={searchOpen}
             lang={lang}
+            initialQuery={searchSeed}
             onClose={() => setSearchOpen(false)}
             onJumpToProvision={handleJumpToProvision}
             onNavigate={handleNavigate}

@@ -9,7 +9,9 @@ import {
   Globe,
   MapPin,
   Printer,
+  Scale,
   Scroll,
+  Search,
   ShieldAlert,
 } from 'lucide-react';
 import {
@@ -20,6 +22,8 @@ import {
   STATE_LAWS_EXPLORER,
 } from '../data';
 import { OPEN_LEGAL_DATA_PORTALS } from '../data/catalogMeta';
+import { CITIZEN_RIGHTS_MODULES, CitizenRightsModule } from '../data/govDirectoryExtended';
+import { HIGH_COURTS } from '../data/judiciaryData';
 import { AppView, DraftTemplateId, LanguageMode } from '../types/legal';
 import { exportAsPrintablePdf } from '../utils/printExport';
 
@@ -63,6 +67,58 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
   const [copiedFormId, setCopiedFormId] = useState<string | null>(null);
   const [ruleCat, setRuleCat] = useState<string>('ALL');
   const [selectedState, setSelectedState] = useState<string>('UP');
+  const [stateQuery, setStateQuery] = useState('');
+  const [stateKind, setStateKind] = useState<'all' | 'state' | 'ut'>('all');
+
+  // Rights & Department filters
+  const [rightsModule, setRightsModule] = useState<CitizenRightsModule | 'all'>('all');
+  const [rightsQuery, setRightsQuery] = useState('');
+  const [deptQuery, setDeptQuery] = useState('');
+
+  const filteredRights = useMemo(() => {
+    const q = rightsQuery.trim().toLowerCase();
+    return CITIZEN_RIGHTS_CHARTER.filter((c) => {
+      if (rightsModule !== 'all' && !(c.modules || []).includes(rightsModule)) return false;
+      if (!q) return true;
+      return [c.sector, c.titleEn, c.titleHi, c.lawRef, c.helpline, ...c.pointsEn, ...c.pointsHi]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [rightsModule, rightsQuery]);
+
+  const filteredDepartments = useMemo(() => {
+    const q = deptQuery.trim().toLowerCase();
+    if (!q) return DEPARTMENT_DIRECTORY;
+    return DEPARTMENT_DIRECTORY.filter((d) =>
+      [d.ministryOrBody, d.hindiName, d.governingLaw, d.portalOrHelpline, d.citizenServices, d.hindiServices]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [deptQuery]);
+
+  const filteredStates = useMemo(() => {
+    const q = stateQuery.trim().toLowerCase();
+    return STATE_LAWS_EXPLORER.filter((st) => {
+      if (stateKind !== 'all' && st.kind !== stateKind) return false;
+      if (!q) return true;
+      return [
+        st.stateCode,
+        st.stateNameEn,
+        st.stateNameHi,
+        st.capital,
+        st.highCourt,
+        st.landAndRevenueLaw,
+        st.rentAndUrbanLaw,
+        st.citizenServiceGuaranteeLaw,
+        ...st.specialStateActs,
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [stateQuery, stateKind]);
 
   const railCalcResult = useMemo(() => {
     const flatMap = { SL: 120, '3AC': 180, '2AC': 200, '1AC': 240 };
@@ -116,7 +172,27 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
   }, [lastBasicDa, serviceYears, isFixedTerm]);
 
   const activeStateProfile =
-    STATE_LAWS_EXPLORER.find((s) => s.stateCode === selectedState) || STATE_LAWS_EXPLORER[0];
+    filteredStates.find((s) => s.stateCode === selectedState) ||
+    filteredStates[0] ||
+    STATE_LAWS_EXPLORER.find((s) => s.stateCode === selectedState) ||
+    STATE_LAWS_EXPLORER[0];
+  const activeStateHighCourts = HIGH_COURTS.filter((hc) =>
+    hc.jurisdiction.includes(activeStateProfile.stateCode)
+  );
+
+  const searchBoxCls =
+    'w-full pl-9 pr-3 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-teal)]';
+  const filterChipCls = (active: boolean) =>
+    `px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${
+      active
+        ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+        : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
+    }`;
+  const emptyState = (en: string, hi: string) => (
+    <div className="glass-card rounded-2xl p-8 text-center text-sm text-[var(--text-muted)]">
+      {lang === 'hi' ? hi : en}
+    </div>
+  );
 
   const tabs: { id: HubTab; icon: React.ReactNode; en: string; hi: string }[] = [
     { id: 'rights', icon: <ShieldAlert className="w-4 h-4" />, en: 'Citizen Rights', hi: 'नागरिक अधिकार' },
@@ -181,8 +257,42 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
 
       {/* TAB 1: CITIZEN RIGHTS PORTAL */}
       {tab === 'rights' && (
+        <div className="space-y-4">
+          <div className="glass-card rounded-2xl p-4 space-y-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
+              <input
+                type="search"
+                value={rightsQuery}
+                onChange={(e) => setRightsQuery(e.target.value)}
+                aria-label={lang === 'hi' ? 'नागरिक अधिकार खोजें' : 'Search citizen rights'}
+                placeholder={lang === 'hi' ? 'जैसे FIR, 1930, RTI, ग्रेच्युटी, वरिष्ठ नागरिक…' : 'e.g. FIR, 1930, RTI, gratuity, senior citizen…'}
+                className={searchBoxCls}
+              />
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Citizen rights modules">
+              <button type="button" onClick={() => setRightsModule('all')} className={filterChipCls(rightsModule === 'all')}>
+                {lang === 'hi' ? 'सभी' : 'All'} <span className="opacity-70">{CITIZEN_RIGHTS_CHARTER.length}</span>
+              </button>
+              {CITIZEN_RIGHTS_MODULES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setRightsModule(m.id)}
+                  className={filterChipCls(rightsModule === m.id)}
+                >
+                  {lang === 'hi' ? m.hi : lang === 'bilingual' ? `${m.en} · ${m.hi}` : m.en}{' '}
+                  <span className="opacity-70">
+                    {CITIZEN_RIGHTS_CHARTER.filter((c) => (c.modules || []).includes(m.id)).length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          {filteredRights.length === 0 &&
+            emptyState('No rights card matches this filter.', 'इस फ़िल्टर से कोई अधिकार कार्ड नहीं मिला।')}
         <div className="grid md:grid-cols-2 gap-5">
-          {CITIZEN_RIGHTS_CHARTER.map((card) => (
+          {filteredRights.map((card) => (
             <div
               key={card.id}
               className="glass-card rounded-2xl p-6 space-y-3 border-l-4 border-[var(--accent-teal)]"
@@ -204,8 +314,28 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
                   <li key={i}>{pt}</li>
                 ))}
               </ul>
+              {card.officialSources && card.officialSources.length > 0 && (
+                <div className="flex flex-wrap gap-x-4 gap-y-1 pt-2 border-t border-[var(--border-subtle)]">
+                  <span className="text-[10px] font-mono-code uppercase text-[var(--text-muted)] font-bold w-full">
+                    {lang === 'hi' ? 'आधिकारिक स्रोत' : 'Official sources'}
+                  </span>
+                  {card.officialSources.map((src) => (
+                    <a
+                      key={src.url}
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-teal)] hover:underline"
+                    >
+                      {src.label}
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
+        </div>
         </div>
       )}
 
@@ -461,8 +591,27 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
 
       {/* TAB 4: DEPARTMENT DIRECTORY */}
       {tab === 'departments' && (
+        <div className="space-y-4">
+          <div className="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
+              <input
+                type="search"
+                value={deptQuery}
+                onChange={(e) => setDeptQuery(e.target.value)}
+                aria-label={lang === 'hi' ? 'मंत्रालय / विभाग खोजें' : 'Search ministries & departments'}
+                placeholder={lang === 'hi' ? 'जैसे आयकर, स्वास्थ्य, शिक्षा, बिजली…' : 'e.g. income tax, health, education, electricity…'}
+                className={searchBoxCls}
+              />
+            </div>
+            <span className="font-mono-code text-xs text-[var(--text-muted)]">
+              {filteredDepartments.length} / {DEPARTMENT_DIRECTORY.length}
+            </span>
+          </div>
+          {filteredDepartments.length === 0 &&
+            emptyState('No department matches your search.', 'कोई विभाग नहीं मिला।')}
         <div className="grid md:grid-cols-2 gap-4">
-          {DEPARTMENT_DIRECTORY.map((d) => (
+          {filteredDepartments.map((d) => (
             <div key={d.id} className="glass-card rounded-2xl p-5 space-y-2">
               <div className="font-mono-code text-[11px] text-[var(--accent-gold)] font-bold">
                 {d.portalOrHelpline}
@@ -476,8 +625,20 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
               <p className="font-hindi text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                 {lang === 'hi' ? d.hindiServices : d.citizenServices}
               </p>
+              {d.website && (
+                <a
+                  href={d.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-teal)] hover:underline"
+                >
+                  {d.website.replace(/^https:\/\//, '').replace(/\/$/, '')}
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
             </div>
           ))}
+        </div>
         </div>
       )}
 
@@ -543,14 +704,40 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
       {/* TAB 6: STATE LAWS EXPLORER */}
       {tab === 'states' && (
         <div className="space-y-5">
+          <div className="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
+              <input
+                type="search"
+                value={stateQuery}
+                onChange={(e) => setStateQuery(e.target.value)}
+                aria-label={lang === 'hi' ? 'राज्य / संघ राज्य क्षेत्र खोजें' : 'Search States & UTs'}
+                placeholder={lang === 'hi' ? 'राज्य, राजधानी या कानून खोजें (जैसे Lucknow, tenancy)…' : 'Search state, capital or law (e.g. Lucknow, tenancy, RERA)…'}
+                className={searchBoxCls}
+              />
+            </div>
+            {(
+              [
+                { id: 'all', en: `All (${STATE_LAWS_EXPLORER.length})`, hi: `सभी (${STATE_LAWS_EXPLORER.length})` },
+                { id: 'state', en: `States (${STATE_LAWS_EXPLORER.filter((x) => x.kind === 'state').length})`, hi: `राज्य (${STATE_LAWS_EXPLORER.filter((x) => x.kind === 'state').length})` },
+                { id: 'ut', en: `UTs (${STATE_LAWS_EXPLORER.filter((x) => x.kind === 'ut').length})`, hi: `संघ राज्य क्षेत्र (${STATE_LAWS_EXPLORER.filter((x) => x.kind === 'ut').length})` },
+              ] as const
+            ).map((k) => (
+              <button key={k.id} type="button" onClick={() => setStateKind(k.id)} className={filterChipCls(stateKind === k.id)}>
+                {lang === 'hi' ? k.hi : k.en}
+              </button>
+            ))}
+          </div>
+          {filteredStates.length === 0 &&
+            emptyState('No State / UT matches your search.', 'कोई राज्य / संघ राज्य क्षेत्र नहीं मिला।')}
           <div className="flex flex-wrap gap-2">
-            {STATE_LAWS_EXPLORER.map((st) => (
+            {filteredStates.map((st) => (
               <button
                 key={st.stateCode}
                 type="button"
                 onClick={() => setSelectedState(st.stateCode)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
-                  selectedState === st.stateCode
+                  activeStateProfile.stateCode === st.stateCode
                     ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                 }`}
@@ -567,6 +754,9 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
               </span>
               <h2 className="font-legal-serif text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1">
                 {activeStateProfile.stateNameEn} ({activeStateProfile.stateNameHi})
+                <span className="ml-2 align-middle font-mono-code text-[11px] px-2 py-0.5 rounded-full bg-[var(--accent-teal-soft)] text-[var(--accent-teal)]">
+                  {activeStateProfile.kind === 'ut' ? 'UT' : 'STATE'} · {activeStateProfile.capital}
+                </span>
               </h2>
               <p className="font-hindi text-sm text-[var(--accent-teal)] mt-1">
                 {activeStateProfile.hindiSummary}
@@ -601,6 +791,34 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
                 </p>
               </div>
             </div>
+
+            {activeStateHighCourts.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-subtle)]">
+                <Scale className="w-4 h-4 text-[var(--accent-gold)]" />
+                {activeStateHighCourts.map((hc) => (
+                  <a
+                    key={hc.id}
+                    href={hc.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-teal)] hover:underline"
+                  >
+                    {lang === 'hi' ? hc.nameHi : hc.nameEn} — {hc.principalSeat}
+                    {hc.benches.length > 0 ? ` (+ ${hc.benches.join(', ')})` : ''}
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ))}
+                {onNavigate && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('judiciary')}
+                    className="ml-auto text-xs font-bold text-[var(--accent-gold)] hover:underline cursor-pointer"
+                  >
+                    {lang === 'hi' ? 'न्यायपालिका दर्पण →' : 'Judiciary Explorer →'}
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="space-y-2">
               <h3 className="text-xs font-mono-code uppercase text-[var(--text-muted)] font-bold">

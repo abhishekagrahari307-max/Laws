@@ -22,6 +22,7 @@ import {
 } from '../data';
 import { LanguageMode, RevisionPlanItem, StatuteId } from '../types/legal';
 import { runClearOfflineCache } from '../utils/pdfAdoptedHelpers';
+import CloudSyncPanel from './CloudSyncPanel';
 import {
   downloadStandaloneHtmlFile,
   exportAsPrintablePdf,
@@ -351,6 +352,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           <div className="text-xs font-mono-code text-[var(--accent-gold)]">{backupStatus}</div>
         )}
       </div>
+
+      <CloudSyncPanel lang={lang} />
 
       {/* SPACED-REPETITION REVISION PLANNER */}
       <div className="glass-card rounded-2xl p-6 space-y-4">

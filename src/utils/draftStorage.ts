@@ -3,11 +3,15 @@ import { DraftValues } from './draftComposer';
 import { DEFAULT_PAGE_SETTINGS, DraftPageSettings } from './draftExport';
 
 /**
- * VidhiDraft document library — stored only in this browser (localStorage).
- * Nothing is uploaded to any server.
+ * VidhiDraft document library — stored in this browser (localStorage).
+ * Nothing leaves the device unless the user signs in to optional Cloud Sync.
  */
 
 export const DRAFT_STORAGE_KEY = 'laws_vidhidraft_docs';
+/** Deleted-document markers so Cloud Sync does not resurrect removed drafts. */
+export const DRAFT_TOMBSTONE_KEY = 'laws_vidhidraft_tombstones';
+/** Fired after Cloud Sync rewrites the library so open views reload it. */
+export const DRAFT_LIBRARY_EVENT = 'laws-vidhidraft-library-changed';
 export const MAX_VERSIONS = 25;
 export const MAX_DOCS = 200;
 
@@ -53,6 +57,22 @@ function isDoc(x: unknown): x is DraftDoc {
   return typeof d.id === 'string' && typeof d.title === 'string' && typeof d.text === 'string' && Array.isArray(d.versions);
 }
 
+/** Validates an untrusted document (localStorage or Cloud Sync) and fills defaults. */
+export function normalizeDoc(x: unknown): DraftDoc | null {
+  if (!isDoc(x)) return null;
+  const now = new Date().toISOString();
+  return {
+    ...x,
+    lang: x.lang ?? 'en',
+    status: x.status === 'final' ? 'final' : 'draft',
+    values: x.values && typeof x.values === 'object' ? x.values : {},
+    settings: { ...DEFAULT_PAGE_SETTINGS, ...(x.settings ?? {}) },
+    versions: x.versions.slice(0, MAX_VERSIONS),
+    createdAt: typeof x.createdAt === 'string' ? x.createdAt : now,
+    updatedAt: typeof x.updatedAt === 'string' ? x.updatedAt : now,
+  };
+}
+
 export function loadDocs(): DraftDoc[] {
   if (typeof localStorage === 'undefined') return [];
   try {
@@ -60,13 +80,7 @@ export function loadDocs(): DraftDoc[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isDoc).map((d) => ({
-      ...d,
-      lang: d.lang ?? 'en',
-      status: d.status ?? 'draft',
-      values: d.values ?? {},
-      settings: { ...DEFAULT_PAGE_SETTINGS, ...(d.settings ?? {}) },
-    }));
+    return parsed.map(normalizeDoc).filter((d): d is DraftDoc => d !== null);
   } catch {
     return [];
   }
@@ -80,6 +94,34 @@ export function persistDocs(docs: DraftDoc[]): boolean {
   } catch {
     return false;
   }
+}
+
+export function loadTombstones(): Record<string, string> {
+  if (typeof localStorage === 'undefined') return {};
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(DRAFT_TOMBSTONE_KEY) || '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>).slice(0, 1000)) {
+      if (typeof v === 'string' && !Number.isNaN(Date.parse(v))) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveTombstones(t: Record<string, string>): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(DRAFT_TOMBSTONE_KEY, JSON.stringify(t));
+  } catch {
+    /* ignore quota errors */
+  }
+}
+
+function recordTombstone(id: string): void {
+  saveTombstones({ ...loadTombstones(), [id]: new Date().toISOString() });
 }
 
 /** Adds a version snapshot only when the text actually changed since the last snapshot. */
@@ -102,8 +144,13 @@ export function useDraftLibrary() {
     const onStorage = (e: StorageEvent) => {
       if (e.key === DRAFT_STORAGE_KEY) setDocs(loadDocs());
     };
+    const onSync = () => setDocs(loadDocs());
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener(DRAFT_LIBRARY_EVENT, onSync);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(DRAFT_LIBRARY_EVENT, onSync);
+    };
   }, []);
 
   const upsert = useCallback((doc: DraftDoc) => {
@@ -113,7 +160,10 @@ export function useDraftLibrary() {
     });
   }, []);
 
-  const remove = useCallback((id: string) => setDocs((prev) => prev.filter((d) => d.id !== id)), []);
+  const remove = useCallback((id: string) => {
+    recordTombstone(id);
+    setDocs((prev) => prev.filter((d) => d.id !== id));
+  }, []);
 
   const duplicate = useCallback((id: string) => {
     setDocs((prev) => {

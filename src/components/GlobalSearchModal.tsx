@@ -6,6 +6,7 @@ import {
   Copy,
   FileSignature,
   Gavel,
+  History,
   Mic,
   MicOff,
   ScrollText,
@@ -38,6 +39,13 @@ import {
 } from '../utils/lawSearch';
 import { useSpeechAloud, useVoiceDictation } from '../utils/browserSpeech';
 import { normalizeSearchQuery } from '../utils/pdfAdoptedHelpers';
+import {
+  clearRecentSearches,
+  loadRecentSearches,
+  POPULAR_SEARCHES,
+  recordRecentSearch,
+  removeRecentSearch,
+} from '../utils/recentSearches';
 
 interface GlobalSearchModalProps {
   open: boolean;
@@ -45,6 +53,8 @@ interface GlobalSearchModalProps {
   onClose: () => void;
   onJumpToProvision: (statuteId: StatuteId, provisionId: string) => void;
   onNavigate: (view: AppView, statute?: StatuteId | 'all', draftTemplate?: DraftTemplateId) => void;
+  /** Optional query to pre-fill (e.g. from dashboard recent / popular chips). */
+  initialQuery?: string;
 }
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
@@ -53,8 +63,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   onClose,
   onJumpToProvision,
   onNavigate,
+  initialQuery = '',
 }) => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
+  const [recent, setRecent] = useState<string[]>(() => loadRecentSearches());
   const [bareActs, setBareActs] = useState<BareActUnit[]>([]);
   const [selectedBareUnit, setSelectedBareUnit] = useState<BareActUnit | null>(null);
   const [copiedBare, setCopiedBare] = useState(false);
@@ -67,13 +79,23 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   useEffect(() => {
     if (open) {
+      setQuery(initialQuery);
+      setRecent(loadRecentSearches());
       setTimeout(() => inputRef.current?.focus(), 40);
       loadAllBareActs().then(setBareActs).catch(() => {});
     } else {
       setQuery('');
       setSelectedBareUnit(null);
     }
-  }, [open]);
+  }, [open, initialQuery]);
+
+  // Remember a query once the user pauses typing (local only, never uploaded).
+  useEffect(() => {
+    const q = query.trim();
+    if (!open || q.length < 3) return;
+    const timer = setTimeout(() => setRecent(recordRecentSearch(q)), 1200);
+    return () => clearTimeout(timer);
+  }, [open, query]);
 
   const handleQuickAction = (item: QuickActionItem) => {
     if (item.targetView === 'reader' && item.targetStatute && item.targetProvisionId) {
@@ -306,6 +328,72 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         ) : (
           /* Results Body */
           <div className="max-h-[70vh] overflow-y-auto p-3 space-y-4">
+            {/* 0. Recent & popular searches (empty query only) */}
+            {!query.trim() && (
+              <div className="space-y-2 px-1">
+                {recent.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="px-1 text-[10px] font-mono-code uppercase text-[var(--accent-teal)] flex items-center justify-between gap-1.5">
+                      <span className="flex items-center gap-1.5">
+                        <History className="w-3 h-3" />
+                        {lang === 'hi' ? 'हाल की खोजें' : 'Recent searches'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearRecentSearches();
+                          setRecent([]);
+                        }}
+                        className="normal-case text-[var(--text-muted)] hover:text-rose-400 cursor-pointer"
+                      >
+                        {lang === 'hi' ? 'साफ़ करें' : 'Clear'}
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {recent.map((r) => (
+                        <span
+                          key={r}
+                          className="inline-flex items-center rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setQuery(r)}
+                            className="pl-2.5 pr-1 py-1 text-[var(--text-primary)] cursor-pointer"
+                          >
+                            {r}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${r} from recent searches`}
+                            onClick={() => setRecent(removeRecentSearch(r))}
+                            className="pr-2 pl-1 py-1 text-[var(--text-muted)] hover:text-rose-400 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="space-y-1.5">
+                  <div className="px-1 text-[10px] font-mono-code uppercase text-[var(--accent-gold)]">
+                    {lang === 'hi' ? 'लोकप्रिय खोजें' : 'Popular searches'}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {POPULAR_SEARCHES.map((p) => (
+                      <button
+                        key={p.q}
+                        type="button"
+                        onClick={() => setQuery(p.q)}
+                        className="px-2.5 py-1 rounded-lg bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] text-xs font-semibold cursor-pointer"
+                      >
+                        {lang === 'hi' ? p.hi : p.q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
             {/* 1. Problem-First Quick Actions (IPC 420->BNS 318, Cheque 138, Cyber 1930, RTI) */}
             {results.quickActions.length > 0 && (
               <div className="space-y-1">
