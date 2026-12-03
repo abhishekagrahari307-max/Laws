@@ -45,7 +45,16 @@ npm run dev
 npm run build
 ```
 
-## ☁️ Optional Cloud Sync (Supabase)
+## 🌐 Online search (live) & Cloud Sync (parked)
+
+**Online search is live:** the universal search (Ctrl+K) also queries the public, read-only
+`vidhi_search` full-text index (templates, courts, states, departments, rights, portals, law refs, clauses)
+with a single `fetch` — no account, no SDK, silently skipped when offline.
+
+**Cloud Sync / sign-in is parked** (`CLOUD_SYNC_ENABLED = false` in `src/lib/featureFlags.ts`; sign-ups are
+disabled in Supabase). The code, tables and RLS policies below remain ready for a later launch.
+
+### ☁️ Optional Cloud Sync (Supabase)
 
 VidhiSanhita works fully offline without an account. Signing in (Workspace → **Cloud Sync**) backs up
 VidhiDraft documents and study data (bookmarks, notes, progress, planner, recent searches) to a private,

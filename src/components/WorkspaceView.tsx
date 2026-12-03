@@ -23,6 +23,7 @@ import {
 import { LanguageMode, RevisionPlanItem, StatuteId } from '../types/legal';
 import { runClearOfflineCache } from '../utils/pdfAdoptedHelpers';
 import CloudSyncPanel from './CloudSyncPanel';
+import { CLOUD_SYNC_ENABLED } from '../lib/featureFlags';
 import {
   downloadStandaloneHtmlFile,
   exportAsPrintablePdf,
@@ -353,7 +354,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         )}
       </div>
 
-      <CloudSyncPanel lang={lang} />
+      {CLOUD_SYNC_ENABLED && <CloudSyncPanel lang={lang} />}
 
       {/* SPACED-REPETITION REVISION PLANNER */}
       <div className="glass-card rounded-2xl p-6 space-y-4">
