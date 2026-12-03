@@ -188,6 +188,17 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
               <button
                 type="button"
+                onClick={() => onNavigate('draft-studio')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs sm:text-sm font-semibold text-[var(--accent-gold)] cursor-pointer transition"
+              >
+                <FileSignature className="w-4 h-4 shrink-0" />
+                <span className="truncate">
+                  {lang === 'hi' ? 'विधिक प्रारूपण स्टूडियो (125+ टेम्पलेट)' : 'Legal Drafting Studio (125+ templates)'}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => onNavigate('drafts', 'all', 'rti')}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs sm:text-sm font-semibold text-emerald-400 cursor-pointer transition"
               >
