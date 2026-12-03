@@ -30,6 +30,9 @@ const LegalDraftGeneratorView = lazy(() =>
     default: m.LegalDraftGeneratorView,
   }))
 );
+const DraftStudioView = lazy(() =>
+  import('./components/draftStudio/DraftStudioView').then((m) => ({ default: m.DraftStudioView }))
+);
 const StatuteReaderView = lazy(() =>
   import('./components/StatuteReaderView').then((m) => ({ default: m.StatuteReaderView }))
 );
@@ -280,6 +283,7 @@ export function App() {
               {currentView === 'citizen-gov-hub' && (
                 <CitizenGovHubView lang={lang} onNavigate={handleNavigate} />
               )}
+              {currentView === 'draft-studio' && <DraftStudioView lang={lang} onNavigate={handleNavigate} />}
               {currentView === 'drafts' && (
                 <LegalDraftGeneratorView lang={lang} initialTemplate={activeDraftTemplate} />
               )}

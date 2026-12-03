@@ -13,6 +13,7 @@ import {
   Columns,
   Compass,
   FileSignature,
+  PenTool,
   Gavel,
   Home,
   Layers,
@@ -69,7 +70,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { view: 'smart-study', icon: <Sparkles className="w-4 h-4" />, badge: '15' },
     { view: 'railway-parivahan', icon: <Train className="w-4 h-4" />, badge: 'NEW' },
     { view: 'citizen-gov-hub', icon: <Building2 className="w-4 h-4" />, badge: '6-IN-1' },
-    { view: 'drafts', icon: <FileSignature className="w-4 h-4" />, badge: 'DRAFTS' },
+    { view: 'draft-studio', icon: <PenTool className="w-4 h-4" />, badge: 'STUDIO' },
+    { view: 'drafts', icon: <FileSignature className="w-4 h-4" />, badge: 'QUICK' },
     {
       view: 'reader',
       icon: <BookOpen className="w-4 h-4" />,

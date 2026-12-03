@@ -162,7 +162,12 @@ export interface OpenLegalPortalItem {
   title: string;
   hindiTitle: string;
   authority: string;
-  category: 'Judgments & Case Status' | 'Bare Acts & Gazette' | 'Citizen Filing & Legal Aid' | 'Open Justice Data';
+  category:
+    | 'Judgments & Case Status'
+    | 'Bare Acts & Gazette'
+    | 'Citizen Filing & Legal Aid'
+    | 'Open Justice Data'
+    | 'Official Govt Portals';
   url: string;
   description: string;
   hindiDescription: string;
@@ -248,5 +253,75 @@ export const OPEN_LEGAL_DATA_PORTALS: OpenLegalPortalItem[] = [
     url: 'https://cybercrime.gov.in/',
     description: 'Golden-hour financial fraud reporting to freeze fraudulent bank/UPI transfers and lodge cyber FIRs.',
     hindiDescription: 'UPI/बैंक साइबर ठगी के गोल्डन आवर में राशि फ्रीज कराने एवं ऑनलाइन शिकायत दर्ज करने का आधिकारिक पोर्टल।',
+  },
+  {
+    id: 'legislative',
+    title: 'Legislative Department (Ministry of Law & Justice)',
+    hindiTitle: 'विधायी विभाग (विधि एवं न्याय मंत्रालय)',
+    authority: 'Legislative Department, Govt. of India',
+    category: 'Bare Acts & Gazette',
+    url: 'https://legislative.gov.in/',
+    description: 'Official source for Central Acts, Ordinances, Constitution (updated text), Hindi authoritative texts & repealed-law lists.',
+    hindiDescription: 'केंद्रीय अधिनियम, अध्यादेश, संविधान का अद्यतन पाठ, प्राधिकृत हिंदी पाठ एवं निरसित कानूनों की आधिकारिक सूची।',
+  },
+  {
+    id: 'sci',
+    title: 'Supreme Court of India — Official Website',
+    hindiTitle: 'भारत का सर्वोच्च न्यायालय — आधिकारिक वेबसाइट',
+    authority: 'Supreme Court of India',
+    category: 'Judgments & Case Status',
+    url: 'https://www.sci.gov.in/',
+    description: 'Case status, cause lists, daily orders, judgments, e-filing and Constitution Bench updates of the Supreme Court.',
+    hindiDescription: 'सुप्रीम कोर्ट का केस स्टेटस, वाद सूची, दैनिक आदेश, निर्णय, ई-फाइलिंग एवं संविधान पीठ अपडेट।',
+  },
+  {
+    id: 'hcservices',
+    title: 'High Court Services (eCourts)',
+    hindiTitle: 'हाई कोर्ट सेवाएँ (ई-कोर्ट्स)',
+    authority: 'eCommittee, Supreme Court of India',
+    category: 'Judgments & Case Status',
+    url: 'https://hcservices.ecourts.gov.in/',
+    description: 'Unified case status, orders and cause lists for all 25 High Courts.',
+    hindiDescription: 'सभी 25 उच्च न्यायालयों का एकीकृत केस स्टेटस, आदेश एवं वाद सूची।',
+  },
+  {
+    id: 'indiagov',
+    title: 'National Portal of India (india.gov.in)',
+    hindiTitle: 'भारत का राष्ट्रीय पोर्टल (india.gov.in)',
+    authority: 'NIC, MeitY',
+    category: 'Official Govt Portals',
+    url: 'https://www.india.gov.in/',
+    description: 'Single-window directory of Ministries, Departments, State Governments, schemes and citizen services.',
+    hindiDescription: 'मंत्रालयों, विभागों, राज्य सरकारों, योजनाओं एवं नागरिक सेवाओं की एकल-खिड़की निर्देशिका।',
+  },
+  {
+    id: 'nalsa',
+    title: 'NALSA — Free Legal Aid',
+    hindiTitle: 'नालसा — निःशुल्क विधिक सहायता',
+    authority: 'National Legal Services Authority',
+    category: 'Citizen Filing & Legal Aid',
+    url: 'https://nalsa.gov.in/',
+    description: 'Apply for free legal aid, find DLSA offices and the National Lok Adalat calendar (Helpline 15100).',
+    hindiDescription: 'निःशुल्क विधिक सहायता हेतु आवेदन, DLSA कार्यालय एवं राष्ट्रीय लोक अदालत कैलेंडर (हेल्पलाइन 15100)।',
+  },
+  {
+    id: 'sansad',
+    title: 'Digital Sansad (Parliament Bills & Debates)',
+    hindiTitle: 'डिजिटल संसद (विधेयक एवं बहस)',
+    authority: 'Parliament of India',
+    category: 'Official Govt Portals',
+    url: 'https://sansad.in/',
+    description: 'Track Bills introduced and passed, committee reports and debates in Lok Sabha & Rajya Sabha.',
+    hindiDescription: 'लोकसभा व राज्यसभा में प्रस्तुत/पारित विधेयक, समिति रिपोर्ट एवं बहस।',
+  },
+  {
+    id: 'pgportal',
+    title: 'CPGRAMS — Public Grievance Portal',
+    hindiTitle: 'CPGRAMS — लोक शिकायत पोर्टल',
+    authority: 'DARPG, Govt. of India',
+    category: 'Official Govt Portals',
+    url: 'https://pgportal.gov.in/',
+    description: 'Lodge and track grievances against any Central Ministry / Department with appeal facility.',
+    hindiDescription: 'किसी भी केंद्रीय मंत्रालय/विभाग के विरुद्ध शिकायत दर्ज करें व ट्रैक करें (अपील सुविधा सहित)।',
   },
 ];

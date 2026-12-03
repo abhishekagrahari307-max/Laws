@@ -51,6 +51,7 @@ export type AppView =
   | 'railway-parivahan'
   | 'citizen-gov-hub'
   | 'drafts'
+  | 'draft-studio'
   | 'cases'
   | 'dictionary'
   | 'comparisons'

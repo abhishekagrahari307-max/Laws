@@ -1,3 +1,10 @@
+import { STATE_LAWS_EXTENDED } from './stateLawsExtended';
+import {
+  CITIZEN_RIGHTS_EXTENDED,
+  CORE_RIGHTS_ENRICHMENT,
+  DEPARTMENT_DIRECTORY_EXTENDED,
+  type CitizenRightsModule,
+} from './govDirectoryExtended';
 export interface TrafficChallanRow {
   section: string;
   offenceEn: string;
@@ -88,9 +95,13 @@ export interface CitizenRightCard {
   helpline: string;
   pointsEn: string[];
   pointsHi: string[];
+  /** Citizen-rights module tags (RTI, Consumer, Legal Aid …) used for filtering. */
+  modules?: CitizenRightsModule[];
+  /** Official Government sources backing this card. */
+  officialSources?: { label: string; url: string }[];
 }
 
-export const CITIZEN_RIGHTS_CHARTER: CitizenRightCard[] = [
+const CITIZEN_RIGHTS_CORE: CitizenRightCard[] = [
   {
     id: 'cr-police-fir',
     sector: '🚓 Police, Arrest & FIR',
@@ -173,9 +184,11 @@ export interface DepartmentDirectoryItem {
   portalOrHelpline: string;
   citizenServices: string;
   hindiServices: string;
+  /** Primary official website (https). */
+  website?: string;
 }
 
-export const DEPARTMENT_DIRECTORY: DepartmentDirectoryItem[] = [
+const DEPARTMENT_DIRECTORY_CORE: DepartmentDirectoryItem[] = [
   {
     id: 'dept-molj',
     ministryOrBody: 'Ministry of Law & Justice / NALSA',
@@ -472,6 +485,9 @@ export const GOV_RULES_NOTIFICATIONS: GovRuleNotificationItem[] = [
 
 export interface StateLawProfile {
   stateCode: string;
+  /** 'state' = one of the 28 States, 'ut' = one of the 8 Union Territories */
+  kind: 'state' | 'ut';
+  capital: string;
   stateNameEn: string;
   stateNameHi: string;
   highCourt: string;
@@ -482,9 +498,11 @@ export interface StateLawProfile {
   hindiSummary: string;
 }
 
-export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
+const STATE_LAWS_CORE: StateLawProfile[] = [
   {
     stateCode: 'UP',
+    kind: 'state',
+    capital: 'Lucknow',
     stateNameEn: 'Uttar Pradesh',
     stateNameHi: 'उत्तर प्रदेश',
     highCourt: 'Allahabad High Court (Prayagraj + Lucknow Bench)',
@@ -501,6 +519,8 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
   },
   {
     stateCode: 'MH',
+    kind: 'state',
+    capital: 'Mumbai',
     stateNameEn: 'Maharashtra',
     stateNameHi: 'महाराष्ट्र',
     highCourt: 'Bombay High Court (Mumbai + Nagpur, Aurangabad & Goa Benches)',
@@ -515,6 +535,8 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
   },
   {
     stateCode: 'DL',
+    kind: 'ut',
+    capital: 'New Delhi',
     stateNameEn: 'Delhi (NCT)',
     stateNameHi: 'राष्ट्रीय राजधानी क्षेत्र दिल्ली',
     highCourt: 'High Court of Delhi (New Delhi)',
@@ -529,6 +551,8 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
   },
   {
     stateCode: 'BR',
+    kind: 'state',
+    capital: 'Patna',
     stateNameEn: 'Bihar',
     stateNameHi: 'बिहार',
     highCourt: 'Patna High Court',
@@ -543,6 +567,8 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
   },
   {
     stateCode: 'RJ',
+    kind: 'state',
+    capital: 'Jaipur',
     stateNameEn: 'Rajasthan',
     stateNameHi: 'राजस्थान',
     highCourt: 'Rajasthan High Court (Jodhpur Principal Seat + Jaipur Bench)',
@@ -557,6 +583,8 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
   },
   {
     stateCode: 'MP',
+    kind: 'state',
+    capital: 'Bhopal',
     stateNameEn: 'Madhya Pradesh',
     stateNameHi: 'मध्य प्रदेश',
     highCourt: 'Madhya Pradesh High Court (Jabalpur + Indore & Gwalior Benches)',
@@ -571,6 +599,8 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
   },
   {
     stateCode: 'KA',
+    kind: 'state',
+    capital: 'Bengaluru',
     stateNameEn: 'Karnataka',
     stateNameHi: 'कर्नाटक',
     highCourt: 'High Court of Karnataka (Bengaluru + Dharwad & Kalaburagi Benches)',
@@ -585,6 +615,8 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
   },
   {
     stateCode: 'TN',
+    kind: 'state',
+    capital: 'Chennai',
     stateNameEn: 'Tamil Nadu',
     stateNameHi: 'तमिलनाडु',
     highCourt: 'Madras High Court (Chennai + Madurai Bench)',
@@ -597,4 +629,32 @@ export const STATE_LAWS_EXPLORER: StateLawProfile[] = [
     ],
     hindiSummary: 'तमिलनाडु पट्टा पासबुक अधिनियम 1983, नया मकान-मालिक एवं किरायेदार विनियमन अधिनियम 2017 तथा जमाकर्ता हित संरक्षण अधिनियम 1997।',
   },
+];
+
+/** All 28 States + 8 Union Territories, sorted (States first, then UTs, alphabetically). */
+export const STATE_LAWS_EXPLORER: StateLawProfile[] = [...STATE_LAWS_CORE, ...STATE_LAWS_EXTENDED].sort(
+  (a, b) => (a.kind === b.kind ? a.stateNameEn.localeCompare(b.stateNameEn) : a.kind === 'state' ? -1 : 1)
+);
+
+/** 13 Citizen Rights cards covering all 12 modules, each with official sources. */
+export const CITIZEN_RIGHTS_CHARTER: CitizenRightCard[] = [
+  ...CITIZEN_RIGHTS_CORE.map((c) => ({ ...c, ...CORE_RIGHTS_ENRICHMENT[c.id] })),
+  ...CITIZEN_RIGHTS_EXTENDED,
+];
+
+const CORE_DEPARTMENT_WEBSITES: Record<string, string> = {
+  'dept-molj': 'https://lawmin.gov.in/',
+  'dept-mha-cyber': 'https://cybercrime.gov.in/',
+  'dept-railways': 'https://indianrailways.gov.in/',
+  'dept-morth': 'https://parivahan.gov.in/',
+  'dept-moca-dgca': 'https://www.civilaviation.gov.in/',
+  'dept-rbi-sebi-irdai': 'https://www.rbi.org.in/',
+  'dept-dopt-cic': 'https://pgportal.gov.in/',
+  'dept-consumer-nhrc-ncw': 'https://consumeraffairs.nic.in/',
+};
+
+/** 25 Ministries, Regulators & Constitutional bodies. */
+export const DEPARTMENT_DIRECTORY: DepartmentDirectoryItem[] = [
+  ...DEPARTMENT_DIRECTORY_CORE.map((d) => ({ ...d, website: d.website ?? CORE_DEPARTMENT_WEBSITES[d.id] })),
+  ...DEPARTMENT_DIRECTORY_EXTENDED,
 ];

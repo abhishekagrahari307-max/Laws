@@ -32,6 +32,7 @@ export const UI_LABELS = {
     'constitution-explorer': { en: 'Constitution Explorer', hi: 'संविधान दर्पण (भाग/अनुसूची)', bilingual: 'Constitution · संविधान दर्पण' },
     'railway-parivahan': { en: 'Railway & Parivahan Hub', hi: 'रेलवे एवं परिवहन विधि केंद्र', bilingual: 'Railway & Parivahan · रेल/सड़क' },
     'citizen-gov-hub': { en: 'Citizen, Rules, Calc & States', hi: 'नागरिक सेवा, नियम, गणना व राज्य', bilingual: 'Citizen, Calc & States · नागरिक केंद्र' },
+    'draft-studio': { en: 'Legal Drafting Studio', hi: 'विधिक प्रारूपण स्टूडियो', bilingual: 'Drafting Studio · प्रारूपण स्टूडियो' },
     drafts: { en: 'Legal Draft & Notice Generator', hi: 'आरटीआई व कानूनी नोटिस जनरेटर', bilingual: 'Draft Generator · ड्राफ्ट जनरेटर' },
     cases: { en: 'Landmark Judgments', hi: 'ऐतिहासिक न्यायिक निर्णय', bilingual: 'Case Laws · प्रमुख निर्णय' },
     dictionary: { en: 'Legal Dictionary', hi: 'विधिक शब्दकोश (A–Z)', bilingual: 'Legal Dictionary · शब्दकोश' },
