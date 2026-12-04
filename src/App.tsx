@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState, useCallback } from 'react';
 import { Sidebar } from './ca/components/Sidebar';
 import { Topbar } from './ca/components/Topbar';
+import { AdSlot, loadAdScript } from './ca/components/AdSlot';
 import { MODULES } from './ca/data/catalog';
 import { BRAND } from './ca/lib/brand';
 import { NOTIFICATIONS } from './ca/data/seed';
@@ -47,6 +48,7 @@ export default function App() {
   useEffect(() => {
     const onHash = () => setRoute(parseHash());
     window.addEventListener('hashchange', onHash);
+    loadAdScript();
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
@@ -85,6 +87,10 @@ export default function App() {
       {/* Header + sidebar shell */}
       <div className="flex">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} active={route} onNavigate={navigate} />
+        {/* Desktop sidebar ad slot */}
+        <aside className="hidden lg:block w-60 shrink-0 px-3 py-5">
+          <AdSlot id="sidebar-ad" format="sidebar" />
+        </aside>
         <div className="flex-1 min-w-0 flex flex-col">
           <Topbar
             theme={theme}
@@ -104,6 +110,11 @@ export default function App() {
             </Suspense>
           </main>
         </div>
+      </div>
+
+      {/* Banner ad above footer */}
+      <div className="px-4 sm:px-6 lg:px-8">
+        <AdSlot id="footer-banner-ad" format="banner" />
       </div>
 
       <footer className="border-t border-[var(--border-subtle)] px-6 py-4 text-center text-[11px] text-[var(--text-muted)]">
