@@ -1,77 +1,39 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-spa-route="#/">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://ydweyyyfqzdphoempogu.supabase.co wss://ydweyyyfqzdphoempogu.supabase.co; worker-src 'self'; base-uri 'self';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https://ydweyyyfqzdphoempogu.supabase.co wss://ydweyyyfqzdphoempogu.supabase.co; worker-src 'self'; base-uri 'self';" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070b14" />
-    <title>VidhiSanhita — Indian Laws, Constitution, BNSS 2023 &amp; Citizen Rights Encyclopedia</title>
-    <meta
-      name="description"
-      content="Complete 4-Level Indian Laws &amp; Citizen Services Encyclopedia: Constitution Articles, BNSS/BNS/BSA 2023 Mapper, Contract, Railway &amp; Parivahan Rules, Legal Calculators, Flashcards &amp; PYQ MCQs in English, Hindi &amp; Bilingual."
-    />
+    <meta name="theme-color" content="#050b1a" />
+    <title>VidhiSanhita — Indian Laws, Constitution, BNS/BNSS/BSA 2023 &amp; Citizen Rights (English + हिंदी)</title>
+    <meta name="description" content="Free bilingual Indian law platform: 21 Acts incl. BNS, BNSS &amp; BSA 2023, 2,396 bare-act sections, Constitution explorer, IPC→BNS mapper, 137 legal draft templates and citizen-rights tools." />
     <link rel="canonical" href="https://vidhisanhita-indian-laws.vercel.app/" />
 
     <!-- Open Graph / WhatsApp / Telegram / LinkedIn -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VidhiSanhita" />
-    <meta
-      property="og:title"
-      content="VidhiSanhita — Complete Indian Laws, BNSS 2023 &amp; Citizen Rights Encyclopedia"
-    />
-    <meta
-      property="og:description"
-      content="21 Central &amp; Sectoral Acts, 97+ Statutory Provisions, Old-to-New Criminal Law Mapper, Railway &amp; Parivahan Rules, Sticky-Note Posters &amp; Offline Study Tools in English &amp; Hindi."
-    />
+    <meta property="og:title" content="VidhiSanhita — Indian Laws, Constitution, BNS/BNSS/BSA 2023 &amp; Citizen Rights (English + हिंदी)" />
+    <meta property="og:description" content="Free bilingual Indian law platform: 21 Acts incl. BNS, BNSS &amp; BSA 2023, 2,396 bare-act sections, Constitution explorer, IPC→BNS mapper, 137 legal draft templates and citizen-rights tools." />
     <meta property="og:url" content="https://vidhisanhita-indian-laws.vercel.app/" />
-    <meta
-      property="og:image"
-      content="https://vidhisanhita-indian-laws.vercel.app/og-image.png"
-    />
+    <meta property="og:image" content="https://vidhisanhita-indian-laws.vercel.app/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="VidhiSanhita — Indian Laws, Constitution, BNSS 2023 and Citizen Rights in English and Hindi" />
     <meta property="og:locale" content="en_IN" />
+    <meta property="og:locale:alternate" content="hi_IN" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="VidhiSanhita — Indian Laws, Constitution, BNSS 2023 &amp; Citizen Hub"
-    />
-    <meta
-      name="twitter:description"
-      content="Interactive bilingual encyclopedia of 21 Indian Laws, CrPC/IPC to BNSS/BNS mapper, Railway &amp; RTO rules, Sticky-Notes &amp; Judiciary MCQs."
-    />
-    <meta
-      name="twitter:image"
-      content="https://vidhisanhita-indian-laws.vercel.app/og-image.png"
-    />
+    <meta name="twitter:title" content="VidhiSanhita — Indian Laws, Constitution, BNS/BNSS/BSA 2023 &amp; Citizen Rights (English + हिंदी)" />
+    <meta name="twitter:description" content="Free bilingual Indian law platform: 21 Acts incl. BNS, BNSS &amp; BSA 2023, 2,396 bare-act sections, Constitution explorer, IPC→BNS mapper, 137 legal draft templates and citizen-rights tools." />
+    <meta name="twitter:image" content="https://vidhisanhita-indian-laws.vercel.app/og-image.jpg" />
 
     <!-- PWA & Icons -->
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 
-    <!-- Non-blocking 2-family Google Fonts (Plus Jakarta Sans + Noto Sans Devanagari) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <!-- Fonts (Inter, Playfair Display, Noto Sans/Serif Devanagari) are self-hosted via src/styles/fonts.css — no third-party font requests. -->
 
     <!-- Structured Data (JSON-LD WebSite + EducationalOrganization) -->
     <script type="application/ld+json">
@@ -83,13 +45,9 @@
             "name": "VidhiSanhita",
             "alternateName": "विधि संहिता — Indian Laws Encyclopedia",
             "url": "https://vidhisanhita-indian-laws.vercel.app/",
+            "@id": "https://vidhisanhita-indian-laws.vercel.app/#website",
             "inLanguage": ["en-IN", "hi-IN"],
-            "description": "Bilingual encyclopedia of 21 Indian Laws, Constitution of India, BNSS/BNS/BSA 2023 Criminal Law Reforms, Railway & Parivahan Rules, and Citizen Legal Tools.",
-            "potentialAction": {
-              "@type": "SearchAction",
-              "target": "https://vidhisanhita-indian-laws.vercel.app/#/reader?q={search_term_string}",
-              "query-input": "required name=search_term_string"
-            }
+            "description": "One Nation. One Legal Knowledge Platform. Bilingual reference for Indian law: Constitution of India, BNS/BNSS/BSA 2023, central & sectoral Acts, courts, citizen services and a legal drafting studio."
           },
           {
             "@type": "EducationalOrganization",
@@ -100,13 +58,31 @@
         ]
       }
     </script>
-    <script type="module" crossorigin src="./assets/index-iPQ-JgDn.js"></script>
+    <script type="module" crossorigin src="./assets/index-CHRTeVvX.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-react-DjJscguq.js">
     <link rel="modulepreload" crossorigin href="./assets/catalog-meta-mUh05L8J.js">
-    <link rel="modulepreload" crossorigin href="./assets/vendor-icons-B1A30PwO.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-D1FW-MJy.css">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-icons-Bv7xhJH6.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Bv-kGZ4A.css">
+      <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://vidhisanhita-indian-laws.vercel.app/#webpage","url":"https://vidhisanhita-indian-laws.vercel.app/","name":"VidhiSanhita — Indian Laws, Constitution, BNS/BNSS/BSA 2023 & Citizen Rights (English + हिंदी)","description":"Free bilingual Indian law platform: 21 Acts incl. BNS, BNSS & BSA 2023, 2,396 bare-act sections, Constitution explorer, IPC→BNS mapper, 137 legal draft templates and citizen-rights tools.","inLanguage":["en-IN","hi-IN"],"dateModified":"2026-12-02","isPartOf":{"@id":"https://vidhisanhita-indian-laws.vercel.app/#website"}}]}</script>
   </head>
   <body>
-    <div id="root"></div>
-  </body>
+    <div id="root"><div class="seo-prerender">
+      <header class="seo-prerender__brand"><a href="./">VidhiSanhita</a> <span>— One Nation. One Legal Knowledge Platform.</span></header>
+      <main>
+        
+        <h1>VidhiSanhita — Indian Laws &amp; Citizen Rights Platform</h1>
+        <p lang="hi" class="seo-prerender__hi">विधि संहिता — भारतीय कानून एवं नागरिक अधिकार मंच</p>
+        <p>One Nation. One Legal Knowledge Platform. VidhiSanhita is a free, bilingual (English + Hindi) reference for Indian law: the Constitution, the 2023 criminal-law codes (Bharatiya Nyaya Sanhita, Bharatiya Nagarik Suraksha Sanhita, Bharatiya Sakshya Adhiniyam), civil and sectoral Acts, courts, citizen services and a legal drafting studio. It is an educational reference, not legal advice.</p>
+        <p lang="hi">विधि संहिता भारतीय कानून का निःशुल्क द्विभाषी (अंग्रेज़ी + हिंदी) संदर्भ है — संविधान, 2023 की नई आपराधिक संहिताएँ, दीवानी व विभागीय अधिनियम, न्यायालय, नागरिक सेवाएँ और विधिक प्रारूपण स्टूडियो। यह शैक्षिक संदर्भ है, कानूनी सलाह नहीं।</p>
+        <ul><li>21 central &amp; sectoral Acts with 2,396 bare-act sections</li><li>465 Constitution article entries across Parts &amp; Schedules</li><li>86 IPC → BNS section mappings from the official gazette table</li><li>137 legal draft templates (court, notice, property, government, tax, family)</li><li>25 High Courts and 36 States &amp; UTs covered</li></ul>
+        <p class="seo-prerender__meta">Official source: <a href="https://www.indiacode.nic.in/" rel="noopener">India Code (Legislative Department, Govt. of India)</a> · Last reviewed: <time datetime="2026-12-02">2 December 2026</time> · Educational reference, not legal advice. Free legal aid: NALSA 15100.</p>
+        <p><a class="seo-prerender__cta" href="./#/">Open in the interactive app →</a></p>
+        <section><h2>Laws &amp; Constitution</h2><ul><li><a href="./reader/">All Indian Laws — Bilingual Bare-Act Reader</a></li><li><a href="./constitution-explorer/">Constitution of India Explorer</a></li><li><a href="./mapper/">Old ↔ New Criminal Law Section Mapper</a></li><li><a href="./reader/constitution/">Constitution of India, 1950</a></li><li><a href="./reader/bnss/">Bharatiya Nagarik Suraksha Sanhita, 2023</a></li><li><a href="./reader/bns/">Bharatiya Nyaya Sanhita, 2023</a></li><li><a href="./reader/bsa/">Bharatiya Sakshya Adhiniyam, 2023</a></li><li><a href="./reader/contract/">Indian Contract Act, 1872</a></li><li><a href="./reader/soga/">Sale of Goods Act, 1930</a></li><li><a href="./reader/partnership/">Indian Partnership Act, 1932</a></li><li><a href="./reader/companies/">Companies Act, 2013 &amp; LLP Overview</a></li><li><a href="./reader/nia/">Negotiable Instruments Act, 1881</a></li><li><a href="./reader/property/">Property, Land, Registration, Specific Relief &amp; RERA Laws</a></li><li><a href="./reader/family/">Family, Marriage, Succession, Juvenile &amp; Domestic Violence Laws</a></li><li><a href="./reader/railway/">Indian Railway Laws, Claims Tribunal, RPF &amp; Passenger Refund Rules</a></li><li><a href="./reader/parivahan/">Motor Vehicles Act 1988 (2019 Amendment), CMVR, Highways &amp; E-Challan Laws</a></li><li><a href="./reader/aviation/">Bharatiya Vayuyan Adhiniyam 2024, AAI Act &amp; DGCA Passenger Charter</a></li><li><a href="./reader/maritime/">Merchant Shipping 2025, Major Ports 2021, Inland Vessels &amp; Admiralty Act</a></li><li><a href="./reader/banking/">RBI, Banking Regulation, SARFAESI, IBC 2016, PMLA, UPI &amp; Insurance Laws</a></li><li><a href="./reader/cyber-ip/">IT Act 2000, DPDP Act 2023, Copyright, Trade Marks, Patents &amp; Digital Rules</a></li><li><a href="./reader/health-medical/">NMC 2019, Clinical Establishments, Drugs, Mental Health, MTP &amp; FSSAI Laws</a></li><li><a href="./reader/env-edu-labour/">Environment, Wildlife, Agriculture, Right to Education &amp; 4 New Labour Codes</a></li><li><a href="./reader/consumer-rti-cyber/">Consumer Protection 2019, RTI 2005 &amp; Digital Citizen Remedies</a></li><li><a href="./reader/admin-gov/">Lokpal, CVC, Anti-Corruption, CAT Tribunals, CCS Rules &amp; Public Grievance Laws</a></li></ul></section>
+        <section><h2>Study tools</h2><ul><li><a href="./comparisons/">Section &amp; Concept Comparisons</a></li><li><a href="./dictionary/">Legal Dictionary (English ↔ हिंदी)</a></li><li><a href="./maxims/">Legal Maxims</a></li><li><a href="./smart-study/">Visual Notes &amp; Memory Tricks</a></li><li><a href="./flashcards/">Law Flashcards</a></li><li><a href="./mcq/">Mock Tests &amp; PYQ Practice</a></li></ul></section>
+        <section><h2>Courts &amp; Citizen Services</h2><ul><li><a href="./cases/">Landmark Judgments</a></li><li><a href="./judiciary/">Judiciary Explorer</a></li><li><a href="./citizen-gov-hub/">Citizen &amp; Government Services Hub</a></li><li><a href="./citizen-gov-hub/states/">State Laws Explorer</a></li><li><a href="./railway-parivahan/">Railway &amp; Parivahan Explorer</a></li></ul></section>
+        <section><h2>Drafting</h2><ul><li><a href="./draft-studio/">VidhiDraft — Legal Drafting Studio</a></li><li><a href="./drafts/">Quick Legal Draft Generator</a></li></ul></section>
+        <section><h2>Start here</h2><ul><li><a href="./ai-assistant/">VidhiAI — Legal Study Assistant</a></li></ul></section>
+      </main>
+    </div></div>
+    </body>
 </html>

@@ -1,13 +1,15 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingView } from './components/LandingView';
+import { MobileBottomNav, VidhiAiFab } from './components/MobileNav';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { useStudyContext } from './context/StudyContext';
 import { buildErrorReportUrl } from './data/catalogMeta';
+import { NavTarget } from './data/navigation';
 import { BHARAT_GST_BILLING } from './data/relatedApps';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
-import { AppView, DraftTemplateId, StatuteId } from './types/legal';
+import { AppView, CitizenHubTab, DraftTemplateId, StatuteId } from './types/legal';
 import { buildHashRoute, parseHashRoute, syncDocumentMeta } from './utils/router';
 
 // Lazy-loaded feature views & search modal (keeps initial landing bundle ultra-fast)
@@ -80,6 +82,7 @@ export function App() {
   const [activeDraftTemplate, setActiveDraftTemplate] = useState<DraftTemplateId | undefined>(
     initialRoute.draftTemplate
   );
+  const [hubSection, setHubSection] = useState<CitizenHubTab | undefined>(initialRoute.section);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchSeed, setSearchSeed] = useState('');
@@ -127,8 +130,9 @@ export function App() {
       statute: selectedStatute,
       provisionId: highlightedProvisionId,
       draftTemplate: activeDraftTemplate,
+      section: hubSection,
     });
-  }, [currentView, selectedStatute, highlightedProvisionId, activeDraftTemplate]);
+  }, [currentView, selectedStatute, highlightedProvisionId, activeDraftTemplate, hubSection]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -137,6 +141,8 @@ export function App() {
       setSelectedStatute(parsed.statute);
       setHighlightedProvisionId(parsed.provisionId);
       setActiveDraftTemplate(parsed.draftTemplate);
+      setHubSection(parsed.section);
+      setMobileMenuOpen(false);
       if (parsed.provisionId) {
         setTimeout(() => {
           const el = document.getElementById(parsed.provisionId!);
@@ -173,9 +179,10 @@ export function App() {
       view: AppView,
       statute: StatuteId | 'all',
       provisionId?: string | null,
-      draftTemplate?: DraftTemplateId
+      draftTemplate?: DraftTemplateId,
+      section?: CitizenHubTab
     ) => {
-      const targetHash = buildHashRoute(view, statute, provisionId, draftTemplate);
+      const targetHash = buildHashRoute(view, statute, provisionId, draftTemplate, section);
       if (window.location.hash !== targetHash) {
         window.history.pushState(null, '', targetHash);
       }
@@ -184,9 +191,16 @@ export function App() {
   );
 
   const handleNavigate = useCallback(
-    (view: AppView, statute?: StatuteId | 'all', draftTemplate?: DraftTemplateId) => {
+    (
+      view: AppView,
+      statute?: StatuteId | 'all',
+      draftTemplate?: DraftTemplateId,
+      section?: CitizenHubTab
+    ) => {
       const nextStatute = statute !== undefined ? statute : selectedStatute;
       setCurrentView(view);
+      setHubSection(view === 'citizen-gov-hub' ? section : undefined);
+      setMobileMenuOpen(false);
       if (statute !== undefined) {
         setSelectedStatute(statute);
       }
@@ -194,11 +208,24 @@ export function App() {
         setActiveDraftTemplate(draftTemplate);
       }
       setHighlightedProvisionId(null);
-      pushRoute(view, view === 'reader' ? nextStatute : 'all', null, draftTemplate);
+      pushRoute(view, view === 'reader' ? nextStatute : 'all', null, draftTemplate, section);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [pushRoute, selectedStatute]
   );
+
+  /** 3.0 navigation entry point (mega menu, bottom bar, Get Started, FAB). */
+  const navigateTo = useCallback(
+    (target: NavTarget) =>
+      handleNavigate(target.view, target.statute, target.draftTemplate, target.section),
+    [handleNavigate]
+  );
+
+  const handleHubTabChange = useCallback((tab: CitizenHubTab) => {
+    setHubSection(tab);
+    const targetHash = buildHashRoute('citizen-gov-hub', 'all', null, undefined, tab);
+    if (window.location.hash !== targetHash) window.history.replaceState(null, '', targetHash);
+  }, []);
 
   const handleSelectStatute = useCallback(
     (statute: StatuteId | 'all') => {
@@ -230,7 +257,7 @@ export function App() {
       {/* Keyboard Accessibility Skip Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-teal-strong)] focus:text-white focus:font-bold focus:text-xs"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-teal-strong)] focus:text-[var(--text-on-accent)] focus:font-bold focus:text-xs"
       >
         Skip to main content
       </a>
@@ -244,10 +271,11 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         onOpenSearch={() => openSearch()}
-        mobileMenuOpen={mobileMenuOpen}
-        onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
         bookmarksCount={bookmarks.length}
-        onNavigate={(v) => handleNavigate(v)}
+        currentView={currentView}
+        currentSection={hubSection}
+        currentStatute={selectedStatute}
+        onNavigateTo={navigateTo}
       />
 
       <div className="flex flex-1 max-w-[1640px] w-full mx-auto">
@@ -264,7 +292,7 @@ export function App() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 focus:outline-none"
+          className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-bottom-nav focus:outline-none"
         >
           <ErrorBoundary>
             <Suspense
@@ -292,7 +320,12 @@ export function App() {
                 <RailwayParivahanView lang={lang} onNavigate={handleNavigate} />
               )}
               {currentView === 'citizen-gov-hub' && (
-                <CitizenGovHubView lang={lang} onNavigate={handleNavigate} />
+                <CitizenGovHubView
+                  lang={lang}
+                  onNavigate={handleNavigate}
+                  initialTab={hubSection}
+                  onTabChange={handleHubTabChange}
+                />
               )}
               {currentView === 'judiciary' && <JudiciaryExplorerView lang={lang} onNavigate={handleNavigate} />}
               {currentView === 'draft-studio' && <DraftStudioView lang={lang} onNavigate={handleNavigate} />}
@@ -425,6 +458,17 @@ export function App() {
           </footer>
         </main>
       </div>
+
+      <MobileBottomNav
+        lang={lang}
+        currentView={currentView}
+        moreOpen={mobileMenuOpen}
+        onNavigateTo={navigateTo}
+        onOpenMore={() => setMobileMenuOpen((v) => !v)}
+      />
+      {currentView !== 'ai-assistant' && !mobileMenuOpen && !searchOpen && (
+        <VidhiAiFab lang={lang} onOpen={() => navigateTo({ view: 'ai-assistant' })} />
+      )}
 
       {searchOpen && (
         <Suspense fallback={null}>

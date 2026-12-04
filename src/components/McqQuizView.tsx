@@ -187,7 +187,7 @@ export const McqQuizView: React.FC<McqQuizViewProps> = ({
                   onClick={() => setExamMode(m.id)}
                   className={`p-4 rounded-2xl border text-left space-y-1 transition cursor-pointer ${
                     active
-                      ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-lg'
+                      ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-lg'
                       : 'bg-[var(--bg-input)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                   }`}
                 >
@@ -195,7 +195,7 @@ export const McqQuizView: React.FC<McqQuizViewProps> = ({
                     {m.icon}
                     <span>{m.title}</span>
                   </div>
-                  <div className={`text-[11px] ${active ? 'text-teal-100' : 'text-[var(--text-muted)]'}`}>
+                  <div className={`text-[11px] ${active ? 'text-[var(--text-on-accent)] opacity-80' : 'text-[var(--text-muted)]'}`}>
                     {m.sub}
                   </div>
                 </button>
@@ -238,7 +238,7 @@ export const McqQuizView: React.FC<McqQuizViewProps> = ({
                       onClick={() => setQuestionCount(cnt)}
                       className={`flex-1 py-2.5 rounded-xl font-mono-code text-xs font-bold border cursor-pointer ${
                         questionCount === cnt
-                          ? 'bg-[var(--accent-gold)] text-slate-950 border-transparent'
+                          ? 'bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] border-transparent'
                           : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                       }`}
                     >
@@ -273,7 +273,7 @@ export const McqQuizView: React.FC<McqQuizViewProps> = ({
               type="button"
               disabled={pool.length === 0}
               onClick={() => startQuiz()}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-[var(--accent-teal-strong)] disabled:opacity-40 text-white font-bold text-sm shadow-lg cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-[var(--accent-teal-strong)] disabled:opacity-40 text-[var(--text-on-accent)] font-bold text-sm shadow-lg cursor-pointer"
             >
               <Play className="w-4 h-4" />
               <span>
@@ -328,7 +328,7 @@ export const McqQuizView: React.FC<McqQuizViewProps> = ({
               <button
                 type="button"
                 onClick={() => startQuiz(missedQuestions)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] text-xs font-bold cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>Re-Practice {missedQuestions.length} Missed Questions</span>
@@ -471,7 +471,7 @@ export const McqQuizView: React.FC<McqQuizViewProps> = ({
               type="button"
               disabled={selectedOption === null}
               onClick={handleCheckAnswer}
-              className="px-6 py-3 rounded-xl bg-[var(--accent-teal-strong)] disabled:opacity-40 text-white text-xs sm:text-sm font-bold cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-[var(--accent-teal-strong)] disabled:opacity-40 text-[var(--text-on-accent)] text-xs sm:text-sm font-bold cursor-pointer"
             >
               {lang === 'hi' ? 'उत्तर जाँचें (Check Answer)' : 'Check Statutory Answer'}
             </button>
@@ -479,7 +479,7 @@ export const McqQuizView: React.FC<McqQuizViewProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="px-6 py-3 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs sm:text-sm font-bold cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] text-xs sm:text-sm font-bold cursor-pointer"
             >
               {currentIdx + 1 < activeQuestions.length
                 ? lang === 'hi'

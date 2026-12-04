@@ -87,7 +87,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
   const accentBadgeMap: Record<string, string> = {
     amber: 'bg-amber-500/12 text-amber-400 border-amber-500/30',
-    teal: 'bg-teal-500/12 text-teal-400 border-teal-500/30',
+    teal: 'bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] border-[var(--border-strong)]',
     rose: 'bg-rose-500/12 text-rose-400 border-rose-500/30',
     sky: 'bg-sky-500/12 text-sky-400 border-sky-500/30',
     emerald: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/30',
@@ -178,7 +178,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('ai-assistant')}
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-[var(--text-on-accent)] font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer"
               >
                 <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">

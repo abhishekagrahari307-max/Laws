@@ -16,7 +16,7 @@
  * Usage: node scripts/pages-postbuild.mjs [--out=docs] [basePath]
  *        basePath default: /<repo-name>/ from GITHUB_REPOSITORY, else /Laws/
  */
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const dist = 'dist';
@@ -51,12 +51,27 @@ if (csp) {
     .map((d) => d.trim())
     .filter((d) => d && !/^(frame-ancestors|report-uri|report-to|sandbox)\b/i.test(d))
     .join('; ');
-  const indexPath = join(dist, 'index.html');
-  let index = readFileSync(indexPath, 'utf8');
-  if (!index.includes('http-equiv="Content-Security-Policy"')) {
-    index = index.replace(/<meta charset="UTF-8"\s*\/?>/i, (m) => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${metaCsp};" />`);
-    writeFileSync(indexPath, index);
+  // Apply to the app shell and every pre-rendered SEO page (dist/<route>/index.html).
+  const htmlFiles = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== 'assets' && entry.name !== 'icons') walk(p);
+      } else if (entry.name === 'index.html') {
+        htmlFiles.push(p);
+      }
+    }
+  };
+  walk(dist);
+  for (const indexPath of htmlFiles) {
+    let index = readFileSync(indexPath, 'utf8');
+    if (!index.includes('http-equiv="Content-Security-Policy"')) {
+      index = index.replace(/<meta charset="UTF-8"\s*\/?>/i, (m) => `${m}\n    <meta http-equiv="Content-Security-Policy" content="${metaCsp};" />`);
+      writeFileSync(indexPath, index);
+    }
   }
+  console.log(`CSP meta applied to ${htmlFiles.length} HTML page(s).`);
 }
 
 // 3. Disable Jekyll processing

@@ -214,7 +214,7 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {[{ id: 'all' as const, label: tx('All', 'सभी') }, ...DRAFT_CATEGORIES.map((c) => ({ id: c.id, label: `${c.icon} ${lang === 'hi' ? c.hi : c.en}` })), { id: 'up' as const, label: 'UP' }, { id: 'states' as const, label: tx('Other States', 'अन्य राज्य') }].map((c) => (
-              <button key={c.id} type="button" onClick={() => setCategory(c.id)} className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${category === c.id ? 'bg-[var(--accent-teal-strong)] text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}>
+              <button key={c.id} type="button" onClick={() => setCategory(c.id)} className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${category === c.id ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}>
                 {c.label}
               </button>
             ))}
@@ -483,7 +483,7 @@ function GstBillingLink({ lang, compact = false }: { lang: LanguageMode; compact
         <p className="text-[11px] text-[var(--text-secondary)]">{hi ? app.descHi : app.descEn}</p>
       </div>
       <div className="flex flex-wrap gap-1.5 shrink-0">
-        <a href={app.primaryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[var(--accent-teal-strong)] text-white hover:opacity-90">
+        <a href={app.primaryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] hover:opacity-90">
           {hi ? 'बिलिंग खोलें' : 'Open Billing'} <ExternalLink className="w-3 h-3" aria-hidden="true" />
         </a>
         <a href={app.mirrorUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-teal)]">

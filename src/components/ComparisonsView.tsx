@@ -43,7 +43,7 @@ export const ComparisonsView: React.FC<ComparisonsViewProps> = ({ lang }) => {
           onClick={() => setSelectedId('all')}
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
             selectedId === 'all'
-              ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+              ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
               : 'glass-card text-[var(--text-secondary)]'
           }`}
         >
@@ -56,7 +56,7 @@ export const ComparisonsView: React.FC<ComparisonsViewProps> = ({ lang }) => {
             onClick={() => setSelectedId(comp.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
               selectedId === comp.id
-                ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                 : 'glass-card text-[var(--text-secondary)]'
             }`}
           >

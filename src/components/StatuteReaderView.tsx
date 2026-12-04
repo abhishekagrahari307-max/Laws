@@ -161,7 +161,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition cursor-pointer ${
               levelFilter === lv.id
-                ? 'bg-[var(--accent-gold)] text-slate-950 border-transparent'
+                ? 'bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] border-transparent'
                 : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
             }`}
           >
@@ -177,7 +177,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
           onClick={() => onSelectStatute('all')}
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
             selectedStatute === 'all'
-              ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-sm'
+              ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-sm'
               : 'glass-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -195,7 +195,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
               onClick={() => onSelectStatute(st.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
                 active
-                  ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-sm'
+                  ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-sm'
                   : 'glass-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -306,7 +306,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
                     }))
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] text-xs font-bold cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Export Statute PDF</span>
@@ -360,7 +360,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
           onClick={() => setBareArchiveOpen((v) => !v)}
           className={`inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 ${
             bareArchiveOpen
-              ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+              ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
               : 'bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] border-[var(--border-strong)]'
           }`}
         >
@@ -419,7 +419,7 @@ export const StatuteReaderView: React.FC<StatuteReaderViewProps> = ({
                     onClick={() => setBareActCodeFilter(code)}
                     className={`font-mono-code text-[11px] px-2.5 py-1 rounded-lg border cursor-pointer transition ${
                       bareActCodeFilter === code
-                        ? 'bg-[var(--accent-gold)] text-slate-950 font-bold border-transparent'
+                        ? 'bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] font-bold border-transparent'
                         : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                     }`}
                   >

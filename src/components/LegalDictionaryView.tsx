@@ -71,7 +71,7 @@ export const LegalDictionaryView: React.FC<LegalDictionaryViewProps> = ({ lang }
               onClick={() => setCategory(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                 category === cat
-                  ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                  ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                   : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
               }`}
             >

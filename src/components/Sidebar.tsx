@@ -296,7 +296,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div className="w-full h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden mb-1.5">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-teal-500 to-amber-400 transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#c9a227] to-[#ff9f43] transition-all duration-300"
                 style={{ width: `${Math.max(studiedIds.length > 0 ? 2 : 0, completionPct)}%` }}
               />
             </div>
@@ -329,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       <aside
         aria-label="Sidebar navigation"
-        className={`hidden lg:block shrink-0 glass-sidebar sticky top-16 h-[calc(100vh-4rem)] transition-all duration-200 ${
+        className={`hidden lg:block shrink-0 glass-sidebar sticky top-[7rem] h-[calc(100vh-7rem)] transition-all duration-200 ${
           collapsed ? 'w-16' : 'w-72'
         }`}
       >

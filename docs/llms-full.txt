@@ -1,0 +1,733 @@
+# VidhiSanhita — full page summaries
+
+> One Nation. One Legal Knowledge Platform. Educational reference, not legal advice.
+
+## VidhiSanhita — Indian Laws & Citizen Rights Platform (विधि संहिता — भारतीय कानून एवं नागरिक अधिकार मंच)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+One Nation. One Legal Knowledge Platform. VidhiSanhita is a free, bilingual (English + Hindi) reference for Indian law: the Constitution, the 2023 criminal-law codes (Bharatiya Nyaya Sanhita, Bharatiya Nagarik Suraksha Sanhita, Bharatiya Sakshya Adhiniyam), civil and sectoral Acts, courts, citizen services and a legal drafting studio. It is an educational reference, not legal advice.
+
+विधि संहिता भारतीय कानून का निःशुल्क द्विभाषी (अंग्रेज़ी + हिंदी) संदर्भ है — संविधान, 2023 की नई आपराधिक संहिताएँ, दीवानी व विभागीय अधिनियम, न्यायालय, नागरिक सेवाएँ और विधिक प्रारूपण स्टूडियो। यह शैक्षिक संदर्भ है, कानूनी सलाह नहीं।
+
+- 21 central & sectoral Acts with 2,396 bare-act sections
+- 465 Constitution article entries across Parts & Schedules
+- 86 IPC → BNS section mappings from the official gazette table
+- 137 legal draft templates (court, notice, property, government, tax, family)
+- 25 High Courts and 36 States & UTs covered
+
+---
+
+## All Indian Laws — Bilingual Bare-Act Reader (सभी भारतीय कानून — द्विभाषी बेयर-एक्ट रीडर)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Browse 21 central and sectoral Acts section by section, with plain-language notes, bookmarks and study tracking. Every Act page links to its official text on India Code.
+
+- Constitution of India, 1950 — Supreme Fundamental Law of India
+- Bharatiya Nagarik Suraksha Sanhita, 2023 — Act No. 46 of 2023 (Replaces CrPC, 1973)
+- Bharatiya Nyaya Sanhita, 2023 — Act No. 45 of 2023 (Replaces IPC, 1860)
+- Bharatiya Sakshya Adhiniyam, 2023 — Act No. 47 of 2023 (Replaces Indian Evidence Act, 1872)
+- Indian Contract Act, 1872 — Act No. 9 of 1872
+- Sale of Goods Act, 1930 — Act No. 3 of 1930
+- Indian Partnership Act, 1932 — Act No. 9 of 1932
+- Companies Act, 2013 & LLP Overview — Act No. 18 of 2013
+- Negotiable Instruments Act, 1881 — Act No. 26 of 1881
+- Property, Land, Registration, Specific Relief & RERA Laws — TPA 1882 · Reg 1908 · SRA 1963 · RERA 2016 · LARR 2013
+- Family, Marriage, Succession, Juvenile & Domestic Violence Laws — HMA 1955 · HSA 1956 · SMA 1954 · JJ Act 2015 · PWDVA 2005
+- Indian Railway Laws, Claims Tribunal, RPF & Passenger Refund Rules — Railways Act 24 of 1989 · RCT Act 54 of 1987 · RPF Act 1957 · RP(UP) Act 1966
+
+---
+
+## Constitution of India Explorer (भारत का संविधान — दर्पण)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/constitution-explorer/
+Official source: Legislative Department, Ministry of Law & Justice — https://legislative.gov.in/
+Last reviewed: 2026-12-02
+
+The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950. It originally had 395 Articles in 22 Parts and 8 Schedules; after amendments it has 25 Parts and 12 Schedules. Explore Fundamental Rights (Part III), Directive Principles (Part IV), Fundamental Duties (Part IVA) and the amendment procedure (Article 368).
+
+- Part III — Fundamental Rights (Articles 12–35)
+- Part IV — Directive Principles of State Policy (Articles 36–51)
+- Part IVA — Fundamental Duties (Article 51A)
+- Writ jurisdiction — Article 32 (Supreme Court) and Article 226 (High Courts)
+- Article 368 — Amendment procedure and the basic-structure doctrine
+
+---
+
+## Old ↔ New Criminal Law Section Mapper (पुराने ↔ नए आपराधिक कानून — धारा रूपांतरण)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/mapper/
+Official source: Ministry of Home Affairs, Govt. of India — https://www.mha.gov.in/
+Last reviewed: 2026-12-02
+
+The Bharatiya Nyaya Sanhita, Bharatiya Nagarik Suraksha Sanhita and Bharatiya Sakshya Adhiniyam replaced the IPC (1860), CrPC (1973) and Indian Evidence Act (1872) with effect from 1 July 2024. Offences committed before that date continue under the old laws.
+
+- IPC 420 (cheating) → BNS 318(4)
+- IPC 302 (murder) → BNS 103
+- CrPC 154 (FIR) → BNSS 173
+- Evidence Act 65B (electronic records) → BSA 63
+
+---
+
+## Section & Concept Comparisons
+
+URL: https://vidhisanhita-indian-laws.vercel.app/comparisons/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Side-by-side tables that separate commonly confused provisions — useful for LLB, judiciary and civil-services preparation.
+
+- Sale vs. Agreement to Sell
+- Condition vs. Warranty
+- Contract of Indemnity vs. Contract of Guarantee
+- Bailment vs. Pledge (Pawn)
+- Coercion vs. Undue Influence
+- Fraud vs. Innocent Misrepresentation
+
+---
+
+## Landmark Judgments (ऐतिहासिक न्यायिक निर्णय)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/cases/
+Official source: Supreme Court of India — https://www.sci.gov.in/
+Last reviewed: 2026-12-02
+
+Key rulings that shaped Indian constitutional and criminal law, each with facts, the legal question, the ratio and its impact. Always read the full judgment on the official court portal before relying on it.
+
+- Kesavananda Bharati v. State of Kerala (1973) — (1973) 4 SCC 225 · AIR 1973 SC 1461
+- Maneka Gandhi v. Union of India (1978) — (1978) 1 SCC 248 · AIR 1978 SC 597
+- Justice K.S. Puttaswamy (Retd.) v. Union of India (2017) — (2017) 10 SCC 1
+- S.R. Bommai v. Union of India (1994) — (1994) 3 SCC 1
+- Lalita Kumari v. Government of Uttar Pradesh (2014) — (2014) 2 SCC 1
+- Arnesh Kumar v. State of Bihar (2014) — (2014) 8 SCC 273
+- Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal (2020) — (2020) 7 SCC 1
+- Carlill v. Carbolic Smoke Ball Company (1893) — [1893] 1 QB 256 (Court of Appeal)
+- Mohori Bibee v. Dharmodas Ghose (1903) — (1903) 30 IA 114
+- Hadley v. Baxendale (1854) — (1854) 9 Exch 341
+
+---
+
+## Judiciary Explorer (न्यायपालिका दर्पण)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/judiciary/
+Official source: eCourts Services — https://ecourts.gov.in/
+Last reviewed: 2026-12-02
+
+Court hierarchy and jurisdiction for India: the Supreme Court, 25 High Courts (principal seats and benches), district courts, tribunals and consumer commissions — each linked to its official website and case-status portal.
+
+- Supreme Court of India — Article 124 onwards
+- 25 High Courts with principal seats, benches and territorial jurisdiction
+- eCourts services, NJDG and cause lists (official portals)
+
+---
+
+## Citizen & Government Services Hub (नागरिक एवं सरकारी सेवा केंद्र)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/citizen-gov-hub/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Plain-language guides to citizen rights, calculators for statutory deadlines and fees, official application formats, department directories and State-wise laws.
+
+- Rights on arrest, consumer rights, cyber-fraud reporting (1930), women and senior citizens
+- Calculators: Section 138 NI Act timelines, railway refund, consumer-commission jurisdiction
+- Official portals: India Code, eGazette, RTI Online, National Cyber Crime Portal
+
+---
+
+## State Laws Explorer (राज्यवार कानून)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/citizen-gov-hub/states/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Pick any of the 36 States and Union Territories to see its notable State laws, official portals and the High Court that hears its cases.
+
+- Uttar Pradesh — Allahabad High Court (Prayagraj, Lucknow Bench)
+- Maharashtra — Bombay High Court
+- Delhi (NCT) — Delhi High Court
+
+---
+
+## Railway & Parivahan Explorer (रेलवे एवं परिवहन विधि)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/railway-parivahan/
+Official source: Parivahan Sewa (MoRTH) — https://parivahan.gov.in/
+Last reviewed: 2026-12-02
+
+Railway passenger rights and refund rules, and Motor Vehicles Act offences, penalties and licence services — summarised with their statutory basis.
+
+- Railways Act, 1989 — passenger rights and refunds
+- Motor Vehicles Act, 1988 (as amended in 2019) — offences and penalties
+
+---
+
+## VidhiDraft — Legal Drafting Studio (विधिड्राफ्ट — विधिक प्रारूपण स्टूडियो)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/draft-studio/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+137 templates, each citing the law it is based on. Fill the form, see a live preview, add clauses and signature blocks, then export to PDF or DOCX. Drafts are stored on your device. Have a lawyer review important documents before filing.
+
+- Court petitions & applications
+- Legal notices (incl. Section 138 NI Act cheque-bounce notice)
+- Property, rent & agreements
+- Government applications incl. RTI
+- GST & tax, family matters
+
+---
+
+## Quick Legal Draft Generator (त्वरित विधिक ड्राफ्ट जनरेटर)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/drafts/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Short guided forms that produce ready-to-print drafts for the most common citizen needs.
+
+- RTI application — Section 6, RTI Act 2005
+- Cheque-bounce notice — Section 138, Negotiable Instruments Act 1881
+- Cyber-fraud complaint — helpline 1930 / cybercrime.gov.in
+
+---
+
+## VidhiAI — Legal Study Assistant (विधि AI — विधिक अध्ययन सहायक)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/ai-assistant/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+A deterministic, offline assistant that answers from this site’s verified legal content and points you to the exact section. It does not replace a lawyer.
+
+- Answers cite the underlying section
+- Works offline after the first visit
+- English, Hindi and bilingual modes
+
+---
+
+## Legal Dictionary (English ↔ हिंदी) (विधिक शब्दकोश)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/dictionary/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Plain-language meanings of common Indian legal terms in English and Hindi.
+
+- Zero FIR & e-FIR — ज़ीरो एफआईआर एवं ई-एफआईआर
+- Cognizable vs. Non-Cognizable Offence — संज्ञेय बनाम असंज्ञेय अपराध
+- Anticipatory Bail (Pre-Arrest Bail) — अग्रिम ज़मानत
+- Default / Statutory Bail — डिफ़ॉल्ट / वैधानिक ज़मानत
+- Habeas Corpus — बंदी प्रत्यक्षीकरण रिट
+- Mandamus — परमादेश रिट
+- Basic Structure Doctrine — मूल ढाँचे का सिद्धांत
+- Consideration (Quid Pro Quo) — प्रतिफल (कुछ के बदले कुछ)
+
+---
+
+## Legal Maxims
+
+URL: https://vidhisanhita-indian-laws.vercel.app/maxims/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Latin maxims used in Indian courts, each with meaning and an Indian example.
+
+- Ubi jus ibi remedium — Where there is a right, there is a remedy.
+- Ignorantia facti excusat, ignorantia juris non excusat — Ignorance of fact excuses; ignorance of law excuses no one.
+- Consensus ad idem — Meeting of minds upon the same thing in the same sense.
+- Ex nudo pacto non oritur actio — Out of a bare/naked promise (without consideration), no right of action arises.
+- Caveat emptor — Let the buyer beware.
+- Nemo dat quod non habet — No one can give what they do not have (transfer no better title than one possesses).
+- Res perit domino — The thing perishes to its owner (risk follows ownership).
+- Audi alteram partem — Hear the other side (no one shall be condemned unheard).
+
+---
+
+## Visual Notes & Memory Tricks
+
+URL: https://vidhisanhita-indian-laws.vercel.app/smart-study/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Revision posters that condense key chapters into memorable visual notes.
+
+- Constitution of India — Fundamental Rights, Writs & Basic Structure
+- BNSS, 2023 (with BNS & BSA) — New Criminal Laws Masterguide
+- Indian Contract Act, 1872 — Formation, Consent, Breach & Special Contracts
+- Sale of Goods Act, 1930 — Caveat Emptor, Passing of Risk & Unpaid Seller
+- Partnership, Companies, Cheque Bounce (Sec. 138), Consumer & RTI
+
+---
+
+## Law Flashcards
+
+URL: https://vidhisanhita-indian-laws.vercel.app/flashcards/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Flip-card revision linked back to the exact section in the reader.
+
+- Linked to bare-act sections
+- Track mastered cards
+- Works offline
+
+---
+
+## Mock Tests & PYQ Practice
+
+URL: https://vidhisanhita-indian-laws.vercel.app/mcq/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Timed practice questions with explanations and a personal mistakes list.
+
+- Explanations cite the section
+- Mistakes notebook
+- Best-score tracking
+
+---
+
+## Constitution of India, 1950 (भारत का संविधान, 1950)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/constitution/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Adopted by the Constituent Assembly on 26 November 1949 and enforced on 26 January 1950, the Constitution of India is the supreme lex loci. Every parliamentary, state, or departmental rule derives its validity from constitutional competence and Part III Fundamental Rights. In force from 26 January 1950.
+
+मूल अधिकार, नीति निदेशक तत्व, संघ-राज्य शासन, न्यायपालिका एवं संवैधानिक उपचारों का सर्वोच्च विधान।
+
+- Supreme Fundamental Law of India
+- 395 Original Articles (448+ Active)
+- 25 Parts · 12 Schedules · 106 Amendments
+- Administering ministry: Ministry of Law & Justice (Legislative Department)
+- Part III Fundamental Rights (Articles 12–35) & Writ Jurisdiction (Articles 32 & 226)
+- Part IV Directive Principles (Articles 36–51) & Part IVA Fundamental Duties (Article 51A)
+- Union & State Executive, Parliament, Supreme Court & High Courts Architecture
+- Basic Structure Doctrine (Article 368), 106th Amendment (2023) & Emergency Provisions
+
+---
+
+## Bharatiya Nagarik Suraksha Sanhita, 2023 (भारतीय नागरिक सुरक्षा संहिता, 2023)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/bnss/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Replacing the Code of Criminal Procedure, 1973 (484 sections), BNSS 2023 overhauls investigation, arrest, bail, and trial processes in India with citizen-centric digital procedures, mandatory videography of searches, forensic crime-scene examination, and time-bound justice. In force from 1 July 2024.
+
+दंड प्रक्रिया संहिता (CrPC) के स्थान पर लागू आधुनिक संहिता: ज़ीरो एफआईआर, ई-एफआईआर, अनिवार्य फॉरेंसिक जांच एवं समयबद्ध न्याय।
+
+- Act No. 46 of 2023 (Replaces CrPC, 1973)
+- 531 Sections
+- 39 Chapters · 2 Schedules
+- Administering ministry: Ministry of Home Affairs (MHA)
+- Statutory Zero FIR & Electronic FIR with 3-day signature window (Section 173)
+- Mandatory Forensic Expert visit for offences punishable with 7+ years (Section 176(3))
+- Flexible Police Custody up to 15 days across first 40/60 days of detention (Section 187)
+- Undertrial bail relief (Sec. 479), Anticipatory Bail (Sec. 482) & Trial in Absentia (Sec. 356)
+
+---
+
+## Bharatiya Nyaya Sanhita, 2023 (भारतीय न्याय संहिता, 2023)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/bns/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Replacing the colonial-era Indian Penal Code, 1860 (511 sections), BNS 2023 consolidates and reorders substantive criminal offences, repeals archaic sedition wording in favour of endangering sovereignty/unity (Sec. 152), and codifies mob lynching, snatching, organised crime, and terrorist acts. In force from 1 July 2024.
+
+IPC 1860 के स्थान पर नई दंड संहिता: महिला व बाल अपराधों को प्राथमिकता, सामुदायिक सेवा, संगठित अपराध एवं आतंकवाद।
+
+- Act No. 45 of 2023 (Replaces IPC, 1860)
+- 358 Sections
+- 20 Chapters
+- Administering ministry: Ministry of Home Affairs (MHA)
+- Community Service introduced as a statutory punishment for petty offences (Section 4)
+- Prioritized Chapter V dedicated to Offences against Women and Children (Sections 63–99)
+- Mob Lynching codified with death or life imprisonment (Section 103(2))
+- Dedicated offences for Organised Crime (Sec. 111), Terrorist Act (Sec. 113) & Snatching (Sec. 304)
+
+---
+
+## Bharatiya Sakshya Adhiniyam, 2023 (भारतीय साक्ष्य अधिनियम, 2023)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/bsa/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Replacing the Indian Evidence Act, 1872 (167 sections), BSA 2023 updates evidentiary rules for digital India—classifying server logs, emails, smartphones, cloud data, and voicemails as documentary evidence and streamlining electronic admissibility certificates under Section 63. In force from 1 July 2024.
+
+इलेक्ट्रॉनिक एवं डिजिटल अभिलेखों को प्राथमिक दस्तावेजी साक्ष्य का दर्जा देने वाली आधुनिक साक्ष्य विधि।
+
+- Act No. 47 of 2023 (Replaces Indian Evidence Act, 1872)
+- 170 Sections
+- 12 Chapters · 4 Parts
+- Administering ministry: Ministry of Home Affairs (MHA)
+- Electronic & digital records expressly included within "Document" definition (Section 2(1)(d))
+- Electronic records treated as Primary Evidence when stored simultaneously across files (Section 57)
+- Admissibility of Electronic Records & Hash/Expert Certificate (Sections 61 & 63 — formerly 65B IEA)
+- Oral evidence permitted electronically via audio-video means
+
+---
+
+## Indian Contract Act, 1872 (भारतीय संविदा अधिनियम, 1872)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/contract/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+The bedrock of commercial and civil obligations in India. Sections 1–75 establish the General Principles of Contract, while Sections 124–238 govern Special Contracts (Indemnity, Guarantee, Bailment, Pledge, Agency). In force from 1 September 1872.
+
+वैध करार, स्वतंत्र सम्मति, प्रतिफल, संविदा-भंग नुकसानी, क्षतिपूर्ति, गारंटी, उपनिधान, गिरवी एवं अभिकरण का आधारभूत कानून।
+
+- Act No. 9 of 1872
+- 238 Sections (Active: 1–75 & 124–238)
+- General Principles + Indemnity, Guarantee, Bailment & Agency
+- Administering ministry: Ministry of Law & Justice
+- Formation, Offer, Acceptance, Revocation & Privity of Consideration (Sections 2–10, 25)
+- Capacity to Contract (Mohori Bibee) & Free Consent (Sections 11–22)
+- Doctrine of Frustration (Section 56), Quasi-Contracts (Sections 68–72) & Breach Damages (Sections 73–75)
+- Special Contracts: Indemnity & Guarantee (124–147), Bailment & Pledge (148–181), Agency (182–238)
+
+---
+
+## Sale of Goods Act, 1930 (माल विक्रय अधिनियम, 1930)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/soga/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Carved out of Chapter VII (Secs. 76–123) of the Contract Act, the Sale of Goods Act, 1930 governs movable goods—defining when ownership and risk pass, protecting buyers via implied conditions, and arming unpaid sellers with lien, stoppage in transit, and resale. In force from 1 July 1930.
+
+चल माल के विक्रय, शर्त व वारंटी, क्रेता सावधान रहे, स्वामित्व अंतरण एवं असंदत्त विक्रेता के अधिकारों का संपूर्ण कानून।
+
+- Act No. 3 of 1930
+- 66 Sections
+- 7 Chapters
+- Administering ministry: Ministry of Law & Justice
+- Sale vs. Agreement to Sell & Movable Goods Definition (Sections 2 & 4)
+- Implied Conditions, Warranties & Doctrine of Caveat Emptor with Exceptions (Sections 12–17)
+- Passing of Property, Risk Follows Ownership & Nemo Dat Quod Non Habet Exceptions (Sections 18–30)
+- Rights of Unpaid Seller — Lien, Stoppage in Transit, Resale & Breach Suits (Sections 45–64)
+
+---
+
+## Indian Partnership Act, 1932 (भारतीय भागीदारी अधिनियम, 1932)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/partnership/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Carved out of Chapter XI of the Indian Contract Act, 1872, the Indian Partnership Act, 1932 regulates relations among partners inter se and with third parties, grounded in the cardinal test of Mutual Agency. In force from 1 October 1932.
+
+भागीदारी फर्म, पारस्परिक अभिकरण, अवयस्क के लाभ-प्रवेश, अपंजीकरण के प्रभाव एवं विघटन का कानून।
+
+- Act No. 9 of 1932
+- 74 Sections
+- 8 Chapters
+- Administering ministry: Ministry of Corporate Affairs
+- True Test of Partnership: Mutual Agency over mere profit-sharing (Sections 4 & 6)
+- Implied Authority of Partner & Doctrine of Holding Out (Sections 19 & 28)
+- Position of Minor Admitted to Benefits of Partnership & 6-month election window (Section 30)
+- Effects of Non-Registration of Firm & Dissolution by Court (Sections 69 & 39–44)
+
+---
+
+## Companies Act, 2013 & LLP Overview (कंपनी अधिनियम, 2013 एवं एलएलपी अधिनियम)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/companies/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Modernizing corporate law in India, the Companies Act, 2013 introduces One Person Companies (OPC), statutory Corporate Social Responsibility (CSR), Independent Directors, Class Action Suits, and strict fraud accountability under Section 447. In force from 12 September 2013 / 1 April 2014.
+
+पृथक् निगमित व्यक्तित्व, ओपीसी, MOA/AOA सिद्धांत, निदेशक कर्तव्य एवं सीएसआर (CSR) का कॉर्पोरेट कानून।
+
+- Act No. 18 of 2013
+- 470 Sections
+- 29 Chapters · 7 Schedules
+- Administering ministry: Ministry of Corporate Affairs (MCA)
+- Corporate Personality, Lifting of Veil, OPC, Small & Section 8 Companies (Sections 2, 3, 8, 9)
+- MOA Doctrine of Ultra Vires & AOA Doctrine of Indoor Management (Sections 4 & 5)
+- Mandatory CSR (Section 135), Board Composition & Duties of Directors (Sections 149 & 166)
+- Oppression & Mismanagement before NCLT (Secs. 241–242) & Corporate Fraud (Sec. 447)
+
+---
+
+## Negotiable Instruments Act, 1881 (परक्राम्य लिखत अधिनियम, 1881)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/nia/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Codifies commercial paper in India, reinforced by Chapter XVII (Sections 138–148) penalizing cheque bounce due to insufficiency of funds with 20% interim compensation. In force from 1 March 1882.
+
+वचन-पत्र, विनिमय-पत्र, चेक, यथाविधि धारक एवं धारा 138 चेक अनादरण (बाउंस) का कानून।
+
+- Act No. 26 of 1881
+- 148 Sections
+- 17 Chapters
+- Administering ministry: Ministry of Finance (Dept. of Financial Services)
+- Promissory Note (Sec. 4), Bill of Exchange (Sec. 5) & Electronic/Truncated Cheque (Sec. 6)
+- Holder vs. Holder in Due Course acquiring defect-free title (Sections 8 & 9)
+- Statutory Presumptions of Consideration & Crossing of Cheques (Sections 118, 123–131, 139)
+- Cheque Dishonour Offence, 30-day Notice, 15-day Payment & 20% Interim Relief (Sections 138–148)
+
+---
+
+## Property, Land, Registration, Specific Relief & RERA Laws (संपत्ति अंतरण, पंजीकरण, विनिर्दिष्ट अनुतोष, RERA एवं भूमि अधिग्रहण विधियाँ)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/property/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Unifies India’s immovable property laws: Transfer of Property Act 1882, Registration Act 1908, Indian Easements Act 1882, Specific Relief Act 1963 (2018 Amendment), RERA 2016, Right to Fair Compensation in Land Acquisition Act 2013, Stamp Act 1899, and Rent/Revenue frameworks. In force from Active Civil & Real Estate Code.
+
+अचल संपत्ति विक्रय, बंधक, पट्टा, दान, अनिवार्य रजिस्ट्री, RERA घर-खरीदार संरक्षण एवं भूमि अधिग्रहण मुआवजा।
+
+- TPA 1882 · Reg 1908 · SRA 1963 · RERA 2016 · LARR 2013
+- 10 Core Property & Land Statutes
+- TPA · Registration · Easements · SRA · RERA · Land Acquisition · Stamp
+- Administering ministry: Ministry of Law & Justice · Ministry of Housing & Urban Affairs
+- TPA 1882: Ostensible Owner (Sec. 41), Lis Pendens (Sec. 52), Part Performance (Sec. 53A), Sale, Mortgage, Lease & Gift
+- Registration Act 1908: Mandatory registration of immovable property ≥ ₹100 within 4 months (Secs. 17 & 23)
+- Specific Relief (Amendment) Act 2018: Specific performance made a mandatory rule rather than discretionary (Sec. 10)
+- RERA 2016 (70% Escrow, Carpet Area, Sec. 18 Refund+Interest) & 2013 Land Acquisition Solatium (100%)
+
+---
+
+## Family, Marriage, Succession, Juvenile & Domestic Violence Laws (हिंदू विवाह, उत्तराधिकार, विशेष विवाह, किशोर न्याय एवं घरेलू हिंसा संरक्षण विधियाँ)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/family/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Comprehensive personal and family welfare compendium spanning Hindu Marriage Act 1955, Hindu Succession Act 1956 (2005 Amendment), Special Marriage Act 1954, HAMA 1956, Guardians and Wards Act 1890, Juvenile Justice Act 2015, Domestic Violence Act 2005, Dowry Prohibition Act 1961, and BNSS Sec. 144 Maintenance. In force from Active Personal & Matrimonial Statutes.
+
+विवाह, तलाक, बेटियों का समान सहदायिकी अधिकार (2005 संशोधन), गोद लेना, घरेलू हिंसा संरक्षण एवं भरण-पोषण।
+
+- HMA 1955 · HSA 1956 · SMA 1954 · JJ Act 2015 · PWDVA 2005
+- 9 Core Family & Welfare Acts
+- Marriage · Divorce · Coparcenary · Adoption · JJ · DV · Maintenance
+- Administering ministry: Ministry of Law & Justice · Ministry of Women & Child Development
+- Hindu Marriage Act 1955: Conditions (Sec. 5), Restitution (Sec. 9), Divorce (Sec. 13) & Mutual Consent (Sec. 13B)
+- Hindu Succession (Amendment) Act 2005 (Sec. 6): Daughters equal coparceners by birth (Vineeta Sharma, 2020)
+- Protection of Women from Domestic Violence Act 2005: Residence, Protection, Monetary & Custody Orders
+- Secular Maintenance under BNSS Sec. 144 (formerly CrPC Sec. 125) & Juvenile Justice Act 2015 (Sec. 15)
+
+---
+
+## Indian Railway Laws, Claims Tribunal, RPF & Passenger Refund Rules (भारतीय रेल अधिनियम 1989, रेल दावा अधिकरण, RPF एवं यात्री रिफंड/मुआवजा नियम)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/railway/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Governs India’s lifeline network through the Railways Act 1989, Railway Claims Tribunal Act 1987, RPF Act 1957, Railway Property (Unlawful Possession) Act 1966, Cancellation & Refund Rules 2015, Railway Servants (D&A) Rules, RRB Examination Integrity norms, and RailMadad 139 grievance redressal. In force from Active Ministry of Railways Code.
+
+रेल टिकट व रिफंड नियम, रेल दुर्घटना पर ₹8 लाख मुआवजा, RPF शक्तियाँ, रेलवे कर्मचारी नियम एवं यात्री अधिकार।
+
+- Railways Act 24 of 1989 · RCT Act 54 of 1987 · RPF Act 1957 · RP(UP) Act 1966
+- 4 Acts + Refund, Accident, Service & RRB Rules
+- Tickets · Refund · ₹8L Compensation · RPF · RP(UP) · RailMadad 139
+- Administering ministry: Ministry of Railways (Railway Board)
+- Railways Act 1989 Secs. 124 & 124A: Strict No-Fault Liability up to ₹8 Lakh for train accidents & untoward incidents
+- Ticket Cancellation & Refund Rules 2015: 48h/12h/4h slabs, WL/RAC auto-refund & 3+ hour train delay full TDR refund
+- RPF Act 1957 & RP(UP) Act 1966 vs. GRP Police jurisdiction & Offences (Secs. 137, 141 Alarm Chain, 145, 153)
+- Railway Claims Tribunal (RCT) exclusive jurisdiction, Railway Servant Service Rules & RRB Exam Unfair Means penalties
+
+---
+
+## Motor Vehicles Act 1988 (2019 Amendment), CMVR, Highways & E-Challan Laws (मोटर वाहन अधिनियम 1988 (2019 संशोधन), CMVR नियम, राष्ट्रीय राजमार्ग, ई-चालान एवं दुर्घटना मुआवजा)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/parivahan/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Consolidates road transport law across the Motor Vehicles Act 1988 (heavily modernized by the 2019 Amendment), Central Motor Vehicles Rules 1989, National Highways Act 1956, Road Transport Corporations Act 1950, and Carriage by Road Act 2007. In force from Active MoRTH & Parivahan Code.
+
+ड्राइविंग लाइसेंस, RC, डिजिलॉकर मान्यता, ई-चालान जुर्माना, गुड समैरिटन सुरक्षा, थर्ड-पार्टी बीमा एवं सड़क दुर्घटना मुआवजा।
+
+- MV Act 59 of 1988 · Amendment 32 of 2019 · NH Act 1956 · CMVR 1989
+- 5 Acts + DL, RC, PUC, Challan & MACT Rules
+- DL · RC · DigiLocker · E-Challan · Insurance · MACT · Permits
+- Administering ministry: Ministry of Road Transport & Highways (MoRTH)
+- CMVR Rule 139: Electronic DL & RC on DigiLocker / mParivahan legally equivalent to original physical documents
+- MV Amendment 2019 E-Challan Fines: Drunk Driving ₹10,000 (Sec. 185), No Helmet ₹1,000 (Sec. 194D), Juvenile ₹25,000 (Sec. 199A)
+- Sec. 134A Good Samaritan Law protecting bystanders helping road crash victims from police/hospital harassment
+- Sec. 146 Mandatory Third-Party Insurance, Sec. 161 Hit & Run (₹2L/₹50k), Sec. 164 No-Fault (₹5L/₹2.5L) & MACT Claims
+
+---
+
+## Bharatiya Vayuyan Adhiniyam 2024, AAI Act & DGCA Passenger Charter (भारतीय वायुयान अधिनियम 2024 (पूर्व विमान अधिनियम 1934), एयरपोर्ट प्राधिकरण एवं हवाई यात्री अधिकार)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/aviation/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Explains India’s civil aviation transition from the repealed Aircraft Act 1934 to the Bharatiya Vayuyan Adhiniyam 2024 (statutory status to DGCA, BCAS, and AAIB), alongside the Airports Authority of India Act 1994 and DGCA Passenger Charter. In force from Modernized Civil Aviation Framework.
+
+नया भारतीय वायुयान अधिनियम 2024, DGCA विमानन सुरक्षा, 24 घंटे फ्री टिकट कैंसिलेशन एवं फ्लाइट देरी/रद्द मुआवजा।
+
+- Act No. 16 of 2024 (Replaces Aircraft Act 1934) · AAI Act 55 of 1994
+- 3 Acts + Aircraft Rules & DGCA CAR Charter
+- DGCA · BCAS · AAIB · Ticket Refund · Denied Boarding · Safety
+- Administering ministry: Ministry of Civil Aviation (MoCA)
+- Bharatiya Vayuyan Adhiniyam 2024 (Act 16 of 2024): Statutory backing to DGCA, BCAS & AAIB; indigenous aviation design
+- DGCA Passenger Rights: Denied Boarding compensation up to ₹20,000; Flight cancellation/delay meals, rebooking or full refund
+- 24-Hour Look-In Option: Free ticket cancellation/amendment within 24 hours of booking (for flights ≥ 7 days ahead)
+- Unruly Passenger No-Fly List (Level 1/2/3 bans), Baggage loss liability & AirSewa Digital Grievance Redressal
+
+---
+
+## Merchant Shipping 2025, Major Ports 2021, Inland Vessels & Admiralty Act (वाणिज्यिक पोत परिवहन, महापत्तन प्राधिकरण 2021, अंतर्देशीय जलयान एवं एडमिरल्टी अधिनियम 2017)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/maritime/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Covers India’s reformed blue-economy laws: Merchant Shipping framework (2025 modernization), Major Port Authorities Act 2021, Inland Vessels Act 2021, and the Admiralty (Jurisdiction and Settlement of Maritime Claims) Act 2017. In force from Modernized Maritime & Port Code.
+
+समुद्री जहाज पंजीकरण, नाविक कल्याण, प्रमुख बंदरगाह प्राधिकरण, राष्ट्रीय जलमार्ग एवं हाईकोर्ट एडमिरल्टी क्षेत्राधिकार।
+
+- Merchant Shipping 2025/1958 · Major Ports 2021 · Inland Vessels 2021 · Admiralty 2017
+- 4 Maritime Acts + Safety & MARPOL Norms
+- Vessel Registration · Ports · Inland Waterways · Ship Arrest
+- Administering ministry: Ministry of Ports, Shipping & Waterways
+- Merchant Shipping Reforms (2025): Simplified vessel registration, electronic certificates, MARPOL marine pollution & seafarer protection
+- Admiralty Act 2017: Confers in rem Admiralty jurisdiction on 8 coastal High Courts to arrest ships for maritime claims/liens
+- Major Port Authorities Act 2021: Replaces 1963 Major Port Trusts with autonomous Boards & tariff flexibility
+- Inland Vessels Act 2021: Single pan-India electronic registration valid across all States for inland waterways
+
+---
+
+## RBI, Banking Regulation, SARFAESI, IBC 2016, PMLA, UPI & Insurance Laws (आरबीआई, बैंकिंग विनियमन, सरफेसी (SARFAESI), दिवाला संहिता (IBC), PMLA, UPI एवं उपभोक्ता बैंकिंग अधिकार)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/banking/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Unites RBI Act 1934, Banking Regulation Act 1949, SARFAESI Act 2002, RDB Act 1993 (DRT), Insolvency & Bankruptcy Code 2016, Payment & Settlement Systems Act 2007, Insurance Act 1938, PMLA 2002, and RBI Integrated Ombudsman rights. In force from Active Financial & Banking Sector Code.
+
+RBI मौद्रिक नीति, SARFAESI लोन वसूली, IBC दिवाला समाधान, PMLA मनी लॉन्ड्रिंग एवं साइबर फ्रॉड में ज़ीरो-लायबिलिटी बैंकिंग अधिकार।
+
+- RBI 1934 · BR 1949 · SARFAESI 2002 · IBC 2016 · PSS 2007 · PMLA 2002
+- 9 Core Financial Acts + RBI Citizen Charter
+- RBI · NPA/SARFAESI · IBC · DRT · UPI Zero-Liability · PMLA · Insurance
+- Administering ministry: Ministry of Finance · Reserve Bank of India (RBI) · IRDAI
+- SARFAESI Act 2002 (Sec. 13): 60-day demand notice & direct enforcement of secured asset on NPA; 45-day DRT appeal (Sec. 17)
+- IBC 2016: Time-bound Corporate Insolvency Resolution Process (180–330 days) before NCLT (≥ ₹1 Crore default threshold)
+- RBI Zero-Liability Customer Protection Circular: 100% refund if unauthorized UPI/card fraud is reported within 3 working days!
+- PMLA 2002 (Secs. 3, 5, 45): Money laundering offence, ED provisional attachment & twin bail conditions (Vijay Madanlal Choudhary)
+
+---
+
+## IT Act 2000, DPDP Act 2023, Copyright, Trade Marks, Patents & Digital Rules (सूचना प्रौद्योगिकी, डिजिटल डेटा संरक्षण (DPDP 2023), कॉपीराइट, ट्रेडमार्क एवं पेटेंट विधियाँ)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/cyber-ip/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Complete digital and intellectual property module spanning IT Act 2000, DPDP Act 2023, Copyright Act 1957, Trade Marks Act 1999, Patents Act 1970, Digital Signature Rules, BSA Sec. 63 Electronic Evidence, and Dark Patterns / E-Commerce Rules. In force from Active Technology & Intellectual Property Code.
+
+साइबर अपराध, 1930 हेल्पलाइन, DPDP डेटा सुरक्षा, डिजिटल हस्ताक्षर एवं कॉपीराइट, ट्रेडमार्क व पेटेंट कानून।
+
+- IT 2000 · DPDP 22 of 2023 · Copyright 1957 · TM 1999 · Patents 1970
+- 5 Core Tech/IP Statutes + Cyber & E-Commerce Rules
+- Cybercrime · DPDP · Copyright · Trademark · Patent · Digital Sign
+- Administering ministry: MeitY · DPIIT (Ministry of Commerce & Industry)
+- DPDP Act 2023: Free/informed Consent, Data Principal rights (erasure/nomination), child data ban & up to ₹250 Cr breach penalty
+- Patents Act 1970 (20-yr term, Sec. 3(d) Novartis anti-evergreening, Sec. 84 Compulsory Licence) & Trade Marks (10-yr renewable)
+- Copyright Act 1957: Literary/artistic term of Author’s Life + 60 Years & Section 52 Fair Dealing educational exceptions
+- Cybercrime Golden Hour: Reporting financial cyber fraud on 1930 / cybercrime.gov.in to freeze fraudulent money trail
+
+---
+
+## NMC 2019, Clinical Establishments, Drugs, Mental Health, MTP & FSSAI Laws (राष्ट्रीय चिकित्सा आयोग (NMC), क्लिनिकल स्थापना, औषधि, मानसिक स्वास्थ्य, MTP एवं खाद्य सुरक्षा कानून)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/health-medical/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Covers National Medical Commission Act 2019, Clinical Establishments Act 2010, Drugs and Cosmetics Act 1940, Pharmacy Act 1948, Mental Healthcare Act 2017, Medical Termination of Pregnancy (Amendment) Act 2021, FSSAI Act 2006, and Patient Consumer Rights. In force from Active Healthcare & Patient Rights Framework.
+
+आपातकालीन इलाज का संवैधानिक अधिकार, NMC, मानसिक स्वास्थ्य अधिनियम 2017, MTP 24-सप्ताह नियम एवं FSSAI खाद्य सुरक्षा।
+
+- NMC 2019 · Mental Health 2017 · MTP (Amend) 2021 · FSSAI 2006 · Drugs 1940
+- 7 Core Healthcare Acts + Patient Rights Charter
+- Emergency Duty · NMC · Mental Health · MTP 24-Wk · Drugs · FSSAI
+- Administering ministry: Ministry of Health & Family Welfare (MoHFW)
+- Constitutional Emergency Care Duty (Art. 21 — Parmanand Katara): No hospital can refuse life-saving treatment awaiting police FIR/payment
+- Mental Healthcare Act 2017 (Sec. 115): Person attempting suicide presumed under severe stress — treatment/rehabilitation, NOT prosecution
+- MTP (Amendment) Act 2021: Gestational limit up to 20 weeks (1 doctor) & 20–24 weeks (2 doctors) including unmarried women (X v. Principal Secy Health, 2022)
+- FSSAI Act 2006 (unsafe/substandard food penalties) & Medical Negligence Bolam/Jacob Mathew test vs. Consumer Liability (V.P. Shantha)
+
+---
+
+## Environment, Wildlife, Agriculture, Right to Education & 4 New Labour Codes (पर्यावरण संरक्षण, वन्यजीव, कृषि, शिक्षा का अधिकार (RTE) एवं 4 नई श्रम संहिताएँ)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/env-edu-labour/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Brings together Ecological & Agricultural laws (EPA 1986, Air 1981, Water 1974, Forest 1980, Wildlife 1972, Biodiversity 2002, ECA 1955, Seeds 1966, APMC), Education statutes (RTE 2009, UGC 1956, AICTE 1987, NCTE 1993), and the 4 Labour Codes (Wages 2019, IR 2020, Social Security 2020, OSHWC 2020 + Employees’ Compensation, EPF & ESI). In force from Green, Academic & Labour Welfare Statutes.
+
+पर्यावरण व वन्यजीव संरक्षण, आवश्यक वस्तु व कृषि कानून, नि:शुल्क शिक्षा (RTE 2009) तथा वेज, सोशल सिक्योरिटी व 4 श्रम संहिताएँ।
+
+- EPA 1986 · Wildlife 1972 · RTE 2009 · 4 Labour Codes (2019–2020)
+- 10 Green/Agri Acts + 4 Education Acts + 4 Labour Codes
+- EPA/NGT · Wildlife · APMC/ECA · RTE/UGC · Wages/IR/Social Security/OSH
+- Administering ministry: MoEFCC · Ministry of Agriculture · Ministry of Education · Ministry of Labour
+- Environmental Jurisprudence: Absolute Liability (M.C. Mehta Oleum Gas Leak), Polluter Pays, Precautionary Principle & NGT Act 2010
+- Right to Education (RTE) Act 2009: Free & compulsory education (6–14 yrs, Art. 21A), 25% EWS seat quota in private unaided schools (Sec. 12(1)(c))
+- 4 Labour Codes: Universal Floor Wage (Wages 2019), Gig & Platform Workers EPF/ESI/Gratuity coverage (Social Security 2020), OSHWC & IR 2020
+- Essential Commodities Act 1955, Seeds Act 1966, Fertiliser Control Order & State APMC Mandi frameworks
+
+---
+
+## Consumer Protection 2019, RTI 2005 & Digital Citizen Remedies (उपभोक्ता संरक्षण अधिनियम 2019, सूचना का अधिकार 2005 एवं डिजिटल नागरिक उपचार)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/consumer-rti-cyber/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Equips every citizen with direct, lawyer-optional statutory remedies for defective goods, deficient services, e-commerce dark patterns, and government accountability. In force from Active Citizen Empowerment Statutes.
+
+ई-कॉमर्स उपभोक्ता संरक्षण, 30 दिन में सूचना का अधिकार, साइबर अपराध एवं डिजिटल डेटा गोपनीयता।
+
+- Acts 35 of 2019 · 22 of 2005 · 21 of 2000 · 22 of 2023
+- 4 Daily-Life Citizen Statutes
+- e-Daakhil · National Consumer Helpline 1915 · RTI 30d/48h
+- Administering ministry: Ministry of Consumer Affairs · DoPT · MeitY
+- Consumer Protection Act 2019: District (≤ ₹50L), State (₹50L–₹2Cr) & National (> ₹2Cr) Commissions + e-Daakhil home filing
+- RTI Act 2005: No reason required (Sec. 6(2)), 30-day reply (48 hours for life/liberty) & ₹25,000 PIO penalty
+- CCPA Action against misleading advertisements, fake reviews & Dark Patterns Guidelines 2023
+- National Consumer Helpline 1915 & RTI Online Portal workflow
+
+---
+
+## Lokpal, CVC, Anti-Corruption, CAT Tribunals, CCS Rules & Public Grievance Laws (लोकपाल, केंद्रीय सतर्कता आयोग (CVC), भ्रष्टाचार निवारण, CAT अधिकरण एवं सरकारी सेवक आचरण नियम)
+
+URL: https://vidhisanhita-indian-laws.vercel.app/reader/admin-gov/
+Official source: India Code (Legislative Department, Govt. of India) — https://www.indiacode.nic.in/
+Last reviewed: 2026-12-02
+
+Complete administrative and civil service framework covering Lokpal and Lokayuktas Act 2013, Central Vigilance Commission Act 2003, Prevention of Corruption Act 1988 (2018 Amendment), Administrative Tribunals Act 1985, Public Records Act 1993, Official Languages Act 1963, CCS Conduct/CCA Rules, and CPGRAMS. In force from Active Governance & Civil Services Code.
+
+लोकपाल व लोकायुक्त, CVC सतर्कता, भ्रष्टाचार निवारण अधिनियम, CAT सेवा अधिकरण, CCS आचरण नियम एवं CPGRAMS शिकायत निवारण।
+
+- Lokpal 2013 · CVC 2003 · PCA 1988 (2018 Amend) · CAT 1985 · CCS Rules
+- 6 Governance Acts + CCS Conduct/CCA Rules & CPGRAMS
+- Lokpal · CVC · PCA Bribery · CAT · Official Languages · Art. 311 · CPGRAMS
+- Administering ministry: Ministry of Personnel, Public Grievances & Pensions (DoPT)
+- Prevention of Corruption (Amendment) Act 2018: Penalizes BOTH bribe-taking public servant (Sec. 7) AND bribe-giver (Sec. 8, 7-day coerced reporting exception)
+- Lokpal & Lokayuktas Act 2013 & CVC Act 2003: Independent anti-corruption inquiry architecture up to highest public offices
+- Administrative Tribunals Act 1985 (Art. 323A): CAT service dispute adjudication subject to High Court writ scrutiny (L. Chandra Kumar)
+- CCS (Conduct) Rules 1964, CCS (CCA) Rules 1965, Article 311 Civil Servant Safeguards & CPGRAMS 21-day grievance disposal norm

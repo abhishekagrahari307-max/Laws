@@ -245,7 +245,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
                 onClick={() => setMode(m.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
                   active
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-md'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-md'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -319,7 +319,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
               <button
                 type="button"
                 onClick={() => handleRun()}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-lg cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[var(--accent-teal-strong)] hover:opacity-95 text-[var(--text-on-accent)] text-xs sm:text-sm font-bold shadow-lg cursor-pointer shrink-0"
               >
                 <Send className="w-4 h-4" />
                 <span>{lang === 'hi' ? 'AI उत्तर पाएँ' : 'Run Legal AI'}</span>
@@ -331,7 +331,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
             <button
               type="button"
               onClick={() => handleRun()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-bold cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               <span>{lang === 'hi' ? 'दस्तावेज़ का विश्लेषण करें' : 'Analyze & Summarize Document'}</span>

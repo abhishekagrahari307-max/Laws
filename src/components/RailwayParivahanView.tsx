@@ -51,7 +51,7 @@ export const RailwayParivahanView: React.FC<RailwayParivahanViewProps> = ({
               onClick={() =>
                 onNavigate('reader', activeTab === 'railway' ? 'railway' : 'parivahan')
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-bold cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>{lang === 'hi' ? 'धाराएँ पढ़ें' : 'Read Full Sections'}</span>
@@ -71,7 +71,7 @@ export const RailwayParivahanView: React.FC<RailwayParivahanViewProps> = ({
             onClick={() => setActiveTab('railway')}
             className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
               activeTab === 'railway'
-                ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-lg'
+                ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-lg'
                 : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
             }`}
           >
@@ -84,7 +84,7 @@ export const RailwayParivahanView: React.FC<RailwayParivahanViewProps> = ({
             onClick={() => setActiveTab('parivahan')}
             className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
               activeTab === 'parivahan'
-                ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-lg'
+                ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-lg'
                 : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
             }`}
           >

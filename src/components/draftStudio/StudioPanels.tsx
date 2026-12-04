@@ -89,7 +89,7 @@ export const AssistantPanel: React.FC<{ lang: LanguageMode; onCreate: (doc: Draf
                     key={s.template.id}
                     type="button"
                     onClick={() => setTemplateId(s.template.id)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] border cursor-pointer ${templateId === s.template.id ? 'bg-[var(--accent-teal-strong)] text-white border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}
+                    className={`px-2.5 py-1 rounded-full text-[11px] border cursor-pointer ${templateId === s.template.id ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}
                   >
                     {lang === 'hi' ? s.template.hi : s.template.en}
                   </button>
@@ -247,10 +247,10 @@ export const VerifyPanel: React.FC<{ lang: LanguageMode; docs: DraftDoc[]; initi
         </h2>
         <div className="flex flex-wrap gap-2 items-center">
           <div role="group" className="flex p-0.5 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)]">
-            <button type="button" onClick={() => setMode('doc')} disabled={!docs.length} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${mode === 'doc' ? 'bg-[var(--accent-teal-strong)] text-white' : 'text-[var(--text-secondary)]'}`}>
+            <button type="button" onClick={() => setMode('doc')} disabled={!docs.length} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${mode === 'doc' ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)]' : 'text-[var(--text-secondary)]'}`}>
               {tx('Saved document', 'सहेजा दस्तावेज़')}
             </button>
-            <button type="button" onClick={() => setMode('paste')} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${mode === 'paste' ? 'bg-[var(--accent-teal-strong)] text-white' : 'text-[var(--text-secondary)]'}`}>
+            <button type="button" onClick={() => setMode('paste')} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${mode === 'paste' ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)]' : 'text-[var(--text-secondary)]'}`}>
               {tx('Paste any text', 'कोई भी पाठ चिपकाएँ')}
             </button>
           </div>
@@ -378,7 +378,7 @@ export const LibraryPanel: React.FC<{
               ['final', tx('Final', 'अंतिम')],
             ] as ['all' | DocStatus, string][]
           ).map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setFilter(id)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${filter === id ? 'bg-[var(--accent-teal-strong)] text-white' : 'text-[var(--text-secondary)]'}`}>
+            <button key={id} type="button" onClick={() => setFilter(id)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${filter === id ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)]' : 'text-[var(--text-secondary)]'}`}>
               {label}
             </button>
           ))}

@@ -622,7 +622,7 @@ export const InteractiveFlashcardInfographic: React.FC<InteractiveFlashcardInfog
             type="button"
             onClick={handlePng}
             disabled={exporting}
-            className={`${toolbarBtn} bg-[var(--accent-teal-strong)] text-white border-transparent disabled:opacity-60`}
+            className={`${toolbarBtn} bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent disabled:opacity-60`}
             title="Download high-resolution PNG (2240×1360)"
           >
             <Download className="w-3.5 h-3.5" />
@@ -705,7 +705,7 @@ export const InteractiveFlashcardInfographic: React.FC<InteractiveFlashcardInfog
             <button
               type="button"
               onClick={() => handleNodeClick(selectedNode.id)}
-              className="px-4 py-1.5 rounded-lg bg-[var(--accent-gold)] text-black text-xs font-bold cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] text-xs font-bold cursor-pointer"
             >
               {lang === 'hi' ? 'उत्तर दिखाएँ' : 'Reveal answer'}
             </button>
