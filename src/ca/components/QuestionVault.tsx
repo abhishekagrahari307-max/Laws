@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card, Badge, Button, Modal, Empty, Tabs } from './ui';
 import { Icon } from './icons';
-import { QUESTIONS } from '../data/questions';
+import { ALL_QUESTIONS } from '../data/questions';
 import { COURSES, LIVE_COURSES } from '../data/catalog';
 import { attachLocal, progress } from '../lib/storage';
 import { fetchQuestions } from '../lib/api';
@@ -12,7 +12,7 @@ const TYPE_LABELS: Record<QuestionType, string> = { mcq: 'MCQ', practical: 'Prac
 const SOURCE_LABELS: Record<QuestionSource, string> = { pyq: 'PYQ', rtp: 'RTP', mtp: 'MTP', practice: 'Practice', study: 'Study' };
 
 export function QuestionVault({ focusId }: { focusId?: string }) {
-  const [items, setItems] = useState<Question[]>(() => attachLocal(QUESTIONS));
+  const [items, setItems] = useState<Question[]>(() => attachLocal(ALL_QUESTIONS));
   const [live, setLive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [course, setCourse] = useState('all');
@@ -35,7 +35,7 @@ export function QuestionVault({ focusId }: { focusId?: string }) {
         setLive(isLive);
       })
       .catch(() => {
-        if (!cancelled) { setItems(attachLocal(QUESTIONS)); setLive(false); }
+        if (!cancelled) { setItems(attachLocal(ALL_QUESTIONS)); setLive(false); }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

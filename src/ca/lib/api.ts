@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 import type { Question } from '../types';
-import { QUESTIONS } from '../data/questions';
+import { ALL_QUESTIONS } from '../data/questions';
 
 const BASE = '/api';
 
@@ -95,7 +95,7 @@ export async function fetchQuestions(filters: QuestionFilters = {}): Promise<{ i
     }
   }
   // Fallback: local seed, filtered
-  let items = [...QUESTIONS];
+  let items = [...ALL_QUESTIONS];
   if (filters.course) items = items.filter((q) => q.course === filters.course);
   if (filters.type) items = items.filter((q) => q.type === filters.type);
   if (filters.attempt) items = items.filter((q) => q.attempt === filters.attempt);
@@ -119,7 +119,7 @@ export async function searchQuestions(query: string): Promise<{ items: Question[
   }
   // Fallback: local substring search
   const q = query.toLowerCase();
-  const items = QUESTIONS.filter(
+  const items = ALL_QUESTIONS.filter(
     (x) =>
       x.question.toLowerCase().includes(q) ||
       (x.tags ?? []).some((t) => t.toLowerCase().includes(q))

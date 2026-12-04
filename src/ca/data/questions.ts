@@ -273,6 +273,10 @@ export const QUESTIONS: Question[] = [
   },
 ];
 
+// Combined question bank: seed QUESTIONS + CA Foundation QA MCQs (539)
+import { FOUNDATION_QA_QUESTIONS } from './foundationQA';
+export const ALL_QUESTIONS: Question[] = [...QUESTIONS, ...FOUNDATION_QA_QUESTIONS];
+
 export function questionById(id: string) {
-  return QUESTIONS.find((q) => q.id === id);
+  return ALL_QUESTIONS.find((q) => q.id === id);
 }

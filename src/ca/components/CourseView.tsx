@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Card, Badge, Tabs, Button, Empty } from './ui';
 import { Icon } from './icons';
 import { COURSES } from '../data/catalog';
-import { QUESTIONS } from '../data/questions';
+import { ALL_QUESTIONS } from '../data/questions';
+import { FOUNDATION_LAW_NOTES, FOUNDATION_ECO_NOTES } from '../data/foundationNotes';
 import { BRAND } from '../lib/brand';
 import { clsx } from '../lib/format';
 import type { Chapter, Course, Subject } from '../types';
@@ -67,7 +68,7 @@ export function CourseView({ courseId, onNavigate }: { courseId: string; onNavig
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {activeSubject.chapters.map((c: Chapter) => {
-                  const qs = QUESTIONS.filter((q) => q.subjectId === activeSubject.id && q.chapterId === c.id);
+                  const qs = ALL_QUESTIONS.filter((q) => q.subjectId === activeSubject.id && q.chapterId === c.id);
                   return (
                     <button key={c.id} onClick={() => setChapterId(c.id)} className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-white/5 p-3 text-left hover:border-[var(--border-strong)]">
                       <div>
@@ -96,7 +97,7 @@ export function CourseView({ courseId, onNavigate }: { courseId: string; onNavig
 
 function ChapterDetail({ subject, chapter, courseId, onNavigate, onBack }: { subject: Subject; chapter: Chapter; courseId: string; onNavigate: (id: string, ctx?: any) => void; onBack: () => void }) {
   const [tab, setTab] = useState<string>('notes');
-  const qs = QUESTIONS.filter((q) => q.subjectId === subject.id && q.chapterId === chapter.id);
+  const qs = ALL_QUESTIONS.filter((q) => q.subjectId === subject.id && q.chapterId === chapter.id);
   const mcqs = qs.filter((q) => q.type === 'mcq');
 
   return (
@@ -124,15 +125,7 @@ function ChapterDetail({ subject, chapter, courseId, onNavigate, onBack }: { sub
       </div>
 
       {tab === 'notes' && (
-        <div className="space-y-2 text-sm text-[var(--text-secondary)]">
-          <p>Structured revision notes for <b>{chapter.title}</b>. The Auto Content Engine generates chapter summaries, formula sheets and key points directly from ICAI study material editions.</p>
-          <ul className="list-disc space-y-1 pl-5">
-            {chapter.topics.map((t) => <li key={t}>Key concept: <b className="text-[var(--text-primary)]">{t}</b> — definition, applicability & exam technique.</li>)}
-          </ul>
-          <div className="rounded-xl bg-[var(--accent-soft)] p-3 text-[var(--accent)]">
-            <Icon name="Sparkles" className="mr-1 inline" size={14} /> Ask the <button className="underline" onClick={() => onNavigate('ai-tutor')}>AI Notes Maker</button> to generate a personalised note set for this chapter.
-          </div>
-        </div>
+        <NotesView chapter={chapter} onNavigate={onNavigate} />
       )}
 
       {tab === 'questions' && (
@@ -192,5 +185,46 @@ function ChapterDetail({ subject, chapter, courseId, onNavigate, onBack }: { sub
         </div>
       )}
     </Card>
+  );
+}
+
+
+/**
+ * Chapter notes view. Shows real structured revision notes extracted from the
+ * CA Foundation study material for Foundation chapters; falls back to the
+ * generic topic framework for other chapters.
+ */
+function NotesView({ chapter, onNavigate }: { chapter: Chapter; onNavigate: (id: string, ctx?: any) => void }) {
+  const allNotes = [...FOUNDATION_LAW_NOTES, ...FOUNDATION_ECO_NOTES];
+  const note = allNotes.find((n) => n.id === chapter.id);
+
+  if (note && note.keypoints.length) {
+    return (
+      <div className="space-y-3 text-sm text-[var(--text-secondary)]">
+        <div>
+          <h3 className="mb-1 text-sm font-bold text-[var(--text-primary)]">{note.title}</h3>
+          <p className="text-[var(--text-muted)]">Structured revision notes — key points extracted from CA Foundation study material for quick recall.</p>
+        </div>
+        <ul className="list-disc space-y-1.5 pl-5">
+          {note.keypoints.map((kp, i) => <li key={i} className="leading-relaxed">{kp}</li>)}
+        </ul>
+        <div className="rounded-xl bg-[var(--accent-soft)] p-3 text-[var(--accent)]">
+          <Icon name="Sparkles" className="mr-1 inline" size={14} /> Want a personalised note set? Ask the <button className="underline" onClick={() => onNavigate('ai-tutor')}>AI Notes Maker</button> for this chapter.
+        </div>
+      </div>
+    );
+  }
+
+  // Fallback for non-Foundation chapters
+  return (
+    <div className="space-y-2 text-sm text-[var(--text-secondary)]">
+      <p>Structured revision notes for <b>{chapter.title}</b>. The Auto Content Engine generates chapter summaries, formula sheets and key points directly from ICAI study material editions.</p>
+      <ul className="list-disc space-y-1 pl-5">
+        {chapter.topics.map((t) => <li key={t}>Key concept: <b className="text-[var(--text-primary)]">{t}</b> — definition, applicability & exam technique.</li>)}
+      </ul>
+      <div className="rounded-xl bg-[var(--accent-soft)] p-3 text-[var(--accent)]">
+        <Icon name="Sparkles" className="mr-1 inline" size={14} /> Ask the <button className="underline" onClick={() => onNavigate('ai-tutor')}>AI Notes Maker</button> to generate a personalised note set for this chapter.
+      </div>
+    </div>
   );
 }
