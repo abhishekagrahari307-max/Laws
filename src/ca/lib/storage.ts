@@ -63,7 +63,7 @@ export const progress = {
     m[id] = pct;
     write('chapterDone', m);
   },
-  currentAttempt: () => read<string>('attempt', 'Nov 2026'),
+  currentAttempt: () => read<string>('attempt', 'May 2027'),
   setCurrentAttempt: (a: string) => write('attempt', a),
   revisionPlan: () => read<{ id: string; title: string; days: number; done: boolean }[]>('revision', []),
   setRevisionPlan: (p: { id: string; title: string; days: number; done: boolean }[]) =>

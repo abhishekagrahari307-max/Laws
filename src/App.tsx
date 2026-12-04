@@ -40,7 +40,7 @@ export default function App() {
   });
   const [attempt, setAttempt] = useState<'Nov 2026' | 'May 2027'>(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('ch-attempt') : null;
-    return saved === 'May 2027' ? 'May 2027' : 'Nov 2026';
+    return saved === 'Nov 2026' ? 'Nov 2026' : 'May 2027';
   });
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
