@@ -453,6 +453,9 @@ export const HomeTrust: React.FC<{ lang: LanguageMode }> = ({ lang }) => {
               {pick(lang, 'Report an error or amendment', 'त्रुटि या संशोधन बताएँ')}
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
+            <a href="disclaimer/" className="btn-glass px-3 py-2 text-xs">
+              {pick(lang, 'Disclaimer', 'अस्वीकरण')}
+            </a>
             <a href="privacy/" className="btn-glass px-3 py-2 text-xs">
               {pick(lang, 'Privacy & ads policy', 'गोपनीयता व विज्ञापन नीति')}
             </a>

@@ -17,15 +17,18 @@ import {
   NATIONAL_HELPLINES,
   SERVICE_TILES,
 } from '../data/homeData';
-import { STATIC_PAGES } from '../data/siteMeta';
+import { SITE_INFO_LINKS, STATIC_PAGES } from '../data/siteMeta';
 import { LandingView } from '../components/LandingView';
 import { AdSlot } from '../components/AdSlot';
-import { AD_FREE_VIEWS, parseAdsConfig, renderAdsTxt, viewAllowsAds } from '../lib/ads';
+import { AD_FREE_VIEWS, AD_PLACEMENT_NAMES, hasAdSlot, parseAdsConfig, renderAdsTxt, viewAllowsAds } from '../lib/ads';
 import { clearHandoff, peekHandoff, setHandoff, takeHandoff } from '../utils/intentHandoff';
 import { CITIZEN_HUB_TABS, buildHashRoute, parseHashRoute } from '../utils/router';
 import { renderSitemap } from '../../scripts/seo/render';
 import vercelJson from '../../vercel.json?raw';
 import privacyHtml from '../../public/privacy/index.html?raw';
+import aboutHtml from '../../public/about/index.html?raw';
+import contactHtml from '../../public/contact/index.html?raw';
+import disclaimerHtml from '../../public/disclaimer/index.html?raw';
 import constitutionViewSrc from '../components/ConstitutionExplorerView.tsx?raw';
 
 const landing = (lang: 'en' | 'hi' | 'bilingual', userMode: 'student' | 'citizen' = 'student') =>
@@ -226,5 +229,75 @@ describe('screen-to-screen hand-off', () => {
       if (had) g.window = prev;
       else delete g.window;
     }
+  });
+});
+
+describe('CommerceHelper_Sidebar / CommerceHelper_Footer ad units', () => {
+  const env = {
+    VITE_ADSENSE_CLIENT: 'ca-pub-1234567890123456',
+    VITE_ADSENSE_SLOT_SIDEBAR: '1111111111',
+    VITE_ADSENSE_SLOT_FOOTER: '2222222222',
+  };
+
+  it('reads the sidebar and footer slot IDs and names the units as in AdSense', () => {
+    const cfg = parseAdsConfig(env);
+    expect(cfg.slots).toEqual({ sidebar: '1111111111', footer: '2222222222' });
+    expect(hasAdSlot('sidebar', cfg)).toBe(true);
+    expect(hasAdSlot('home', cfg)).toBe(false);
+    expect(AD_PLACEMENT_NAMES.sidebar).toBe('CommerceHelper_Sidebar');
+    expect(AD_PLACEMENT_NAMES.footer).toBe('CommerceHelper_Footer');
+    for (const placement of ['sidebar', 'footer'] as const) {
+      const html = renderToStaticMarkup(createElement(AdSlot, { placement, lang: 'en', config: cfg }));
+      expect(html).toContain(`data-ad-placement="${AD_PLACEMENT_NAMES[placement]}"`);
+      expect(html).toContain(`ad-slot--${placement}`);
+      expect(html).toContain('>Advertisement<');
+    }
+  });
+
+  it('accepts VITE_ADS_CLIENT_ID as an alias and VITE_ADS_ENABLED=false as a kill switch', () => {
+    expect(parseAdsConfig({ VITE_ADS_CLIENT_ID: 'ca-pub-1234567890123456' }).enabled).toBe(true);
+    expect(parseAdsConfig({ ...env, VITE_ADS_ENABLED: 'false' }).enabled).toBe(false);
+    expect(parseAdsConfig({ ...env, VITE_ADS_ENABLED: 'true' }).enabled).toBe(true);
+    expect(hasAdSlot('sidebar', parseAdsConfig({}))).toBe(false);
+  });
+});
+
+describe('AdSense site pages: About, Contact, Privacy, Disclaimer', () => {
+  const pages = { about: aboutHtml, contact: contactHtml, privacy: privacyHtml, disclaimer: disclaimerHtml };
+
+  it('every page is listed in the sitemap, linked from the footer, and has a canonical URL', () => {
+    const xml = renderSitemap();
+    for (const [slug, html] of Object.entries(pages)) {
+      expect(STATIC_PAGES.map((p) => p.path)).toContain(slug);
+      expect(SITE_INFO_LINKS.map((l) => l.href)).toContain(`${slug}/`);
+      expect(xml).toContain(`/${slug}/</loc>`);
+      expect(html).toContain(`<link rel="canonical" href="https://vidhisanhita-indian-laws.vercel.app/${slug}/" />`);
+      expect(html).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">/);
+      expect(html).toMatch(/lang="hi"/);
+      // each page links to the other three
+      for (const other of Object.keys(pages)) expect(html).toContain(`href="../${other}/"`);
+      expect(html).not.toMatch(/href="#"|href=""/);
+    }
+  });
+
+  it('pages state only what is true about the site (no accounts, independent, not legal advice)', () => {
+    expect(privacyHtml).toContain('works without an account');
+    expect(privacyHtml).not.toMatch(/when you (voluntarily )?create an account/i);
+    expect(aboutHtml).toContain('not</strong> a Government of India website');
+    expect(disclaimerHtml).toContain('not legal advice');
+    expect(disclaimerHtml).toContain('1 July 2024');
+    expect(disclaimerHtml).toContain('Bar Council of India Rules');
+    expect(contactHtml).toContain('github.com/abhishekagrahari307-max/Laws/issues/new');
+    expect(contactHtml).toContain('Uttar Pradesh, India');
+    for (const html of Object.values(pages)) expect(html).not.toMatch(/CA Gurukul|ICAI/);
+  });
+
+  it('old-style URLs redirect to the real pages on Vercel', () => {
+    const redirects = JSON.parse(vercelJson).redirects as { source: string; destination: string; permanent: boolean }[];
+    const map = Object.fromEntries(redirects.map((r) => [r.source, r.destination]));
+    expect(map['/privacy-policy']).toBe('/privacy/');
+    expect(map['/about-us']).toBe('/about/');
+    expect(map['/contact-us']).toBe('/contact/');
+    expect(redirects.every((r) => r.permanent)).toBe(true);
   });
 });

@@ -5,4 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_ADSENSE_CLIENT?: string;
   readonly VITE_ADSENSE_SLOT_HOME?: string;
   readonly VITE_ADSENSE_SLOT_CONTENT?: string;
+  readonly VITE_ADSENSE_SLOT_SIDEBAR?: string;
+  readonly VITE_ADSENSE_SLOT_FOOTER?: string;
+  readonly VITE_ADS_CLIENT_ID?: string;
+  readonly VITE_ADS_ENABLED?: string;
 }
