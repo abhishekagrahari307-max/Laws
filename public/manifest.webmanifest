@@ -1,15 +1,15 @@
 {
-  "name": "VidhiSanhita — Indian Laws, Constitution & Citizen Rights Encyclopedia",
-  "short_name": "VidhiSanhita",
-  "description": "Complete 21-Law Indian Statutory Encyclopedia, BNSS/BNS/BSA 2023 Mapper, Railway & Parivahan Rules, Citizen Calculators & Offline Study Suite in English & Hindi.",
+  "name": "Commerce Helper — CA & Commerce Learning Platform",
+  "short_name": "Commerce Helper",
+  "description": "India's complete CA learning platform for CA Foundation, Intermediate and Final: study material, PYQ, RTP, MTP, MCQ practice, mock tests, AI tutor, law & tax library, CA calculators and performance analytics.",
   "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#070b14",
-  "theme_color": "#0d9488",
-  "categories": ["education", "reference", "books", "government"],
+  "background_color": "#0b1f3a",
+  "theme_color": "#0b1f3a",
+  "categories": ["education", "reference", "productivity"],
   "icons": [
     {
       "src": "./icons/icon-192.png",

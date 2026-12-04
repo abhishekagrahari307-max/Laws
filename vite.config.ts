@@ -63,6 +63,14 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     allowedHosts: true,
+    // Proxy /api/* to the Cloudflare Worker in local dev (npx wrangler dev :8787)
+    // so the front-end and back-end share one origin with no CORS.
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     host: '0.0.0.0',

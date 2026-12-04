@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# Disallow internal-only admin screens (hash routes are safe to crawl, but keep admin surface out of search)
+Disallow: /#/admin
+
 Sitemap: https://vidhisanhita-indian-laws.vercel.app/sitemap.xml

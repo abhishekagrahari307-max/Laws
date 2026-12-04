@@ -1,445 +1,147 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { LandingView } from './components/LandingView';
-import { Navbar } from './components/Navbar';
-import { Sidebar } from './components/Sidebar';
-import { useStudyContext } from './context/StudyContext';
-import { buildErrorReportUrl } from './data/catalogMeta';
-import { BHARAT_GST_BILLING } from './data/relatedApps';
-import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
-import { AppView, DraftTemplateId, StatuteId } from './types/legal';
-import { buildHashRoute, parseHashRoute, syncDocumentMeta } from './utils/router';
+import { Suspense, lazy, useEffect, useState, useCallback } from 'react';
+import { Sidebar } from './ca/components/Sidebar';
+import { Topbar } from './ca/components/Topbar';
+import { MODULES } from './ca/data/catalog';
+import { BRAND } from './ca/lib/brand';
+import { NOTIFICATIONS } from './ca/data/seed';
 
-// Lazy-loaded feature views & search modal (keeps initial landing bundle ultra-fast)
-const GlobalSearchModal = lazy(() =>
-  import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }))
-);
-const AiAssistantView = lazy(() =>
-  import('./components/AiAssistantView').then((m) => ({ default: m.AiAssistantView }))
-);
-const SmartStudyView = lazy(() =>
-  import('./components/SmartStudyView').then((m) => ({ default: m.SmartStudyView }))
-);
-const RailwayParivahanView = lazy(() =>
-  import('./components/RailwayParivahanView').then((m) => ({ default: m.RailwayParivahanView }))
-);
-const CitizenGovHubView = lazy(() =>
-  import('./components/CitizenGovHubView').then((m) => ({ default: m.CitizenGovHubView }))
-);
-const LegalDraftGeneratorView = lazy(() =>
-  import('./components/LegalDraftGeneratorView').then((m) => ({
-    default: m.LegalDraftGeneratorView,
-  }))
-);
-const JudiciaryExplorerView = lazy(() =>
-  import('./components/JudiciaryExplorerView').then((m) => ({ default: m.JudiciaryExplorerView }))
-);
-const DraftStudioView = lazy(() =>
-  import('./components/draftStudio/DraftStudioView').then((m) => ({ default: m.DraftStudioView }))
-);
-const StatuteReaderView = lazy(() =>
-  import('./components/StatuteReaderView').then((m) => ({ default: m.StatuteReaderView }))
-);
-const CriminalMapperView = lazy(() =>
-  import('./components/CriminalMapperView').then((m) => ({ default: m.CriminalMapperView }))
-);
-const ConstitutionExplorerView = lazy(() =>
-  import('./components/ConstitutionExplorerView').then((m) => ({
-    default: m.ConstitutionExplorerView,
-  }))
-);
-const CaseLawsView = lazy(() =>
-  import('./components/CaseLawsView').then((m) => ({ default: m.CaseLawsView }))
-);
-const ComparisonsView = lazy(() =>
-  import('./components/ComparisonsView').then((m) => ({ default: m.ComparisonsView }))
-);
-const LegalDictionaryView = lazy(() =>
-  import('./components/LegalDictionaryView').then((m) => ({ default: m.LegalDictionaryView }))
-);
-const MaximsView = lazy(() =>
-  import('./components/MaximsView').then((m) => ({ default: m.MaximsView }))
-);
-const FlashcardsView = lazy(() =>
-  import('./components/FlashcardsView').then((m) => ({ default: m.FlashcardsView }))
-);
-const McqQuizView = lazy(() =>
-  import('./components/McqQuizView').then((m) => ({ default: m.McqQuizView }))
-);
-const WorkspaceView = lazy(() =>
-  import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView }))
-);
+/**
+ * Commerce Helper — App shell + hash router.
+ * Mounts all 24 CA/Commerce module views. The VidhiSanhita legal-app shell has
+ * been superseded; its Law Library content is surfaced inside the Commerce Helper
+ * via the LawLibrary module (linked, not re-hosted).
+ */
 
-export function App() {
-  const initialRoute = parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '');
-  const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
-  const [selectedStatute, setSelectedStatute] = useState<StatuteId | 'all'>(initialRoute.statute);
-  const [highlightedProvisionId, setHighlightedProvisionId] = useState<string | null>(
-    initialRoute.provisionId
-  );
-  const [activeDraftTemplate, setActiveDraftTemplate] = useState<DraftTemplateId | undefined>(
-    initialRoute.draftTemplate
-  );
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchSeed, setSearchSeed] = useState('');
-  const openSearch = useCallback((query?: string) => {
-    setSearchSeed(typeof query === 'string' ? query : '');
-    setSearchOpen(true);
+// Lazy-loaded feature views (keeps the initial bundle small)
+const Dashboard = lazy(() => import('./ca/components/Dashboard').then((m) => ({ default: m.Dashboard })));
+const CourseView = lazy(() => import('./ca/components/CourseView').then((m) => ({ default: m.CourseView })));
+const QuestionVault = lazy(() => import('./ca/components/QuestionVault').then((m) => ({ default: m.QuestionVault })));
+const LawLibrary = lazy(() => import('./ca/components/LawLibrary').then((m) => ({ default: m.LawLibrary })));
+const Tools = lazy(() => import('./ca/components/Tools').then((m) => ({ default: m.Tools })));
+const AiTutor = lazy(() => import('./ca/components/AiTutor').then((m) => ({ default: m.AiTutor })));
+const MockTests = lazy(() => import('./ca/components/MockTests').then((m) => ({ default: m.MockTests })));
+const Performance = lazy(() => import('./ca/components/Performance').then((m) => ({ default: m.Performance })));
+const AdminPanel = lazy(() => import('./ca/components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
+const AutomationDashboard = lazy(() => import('./ca/components/AutomationDashboard').then((m) => ({ default: m.AutomationDashboard })));
+const ModuleRouter = lazy(() => import('./ca/components/Modules').then((m) => ({ default: m.default })));
+
+type Route = string; // module id
+
+function parseHash(): Route {
+  const raw = typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '') : '';
+  return raw || 'dashboard';
+}
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(parseHash());
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('ch-theme') : null;
+    return saved === 'dark' || (!saved && (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? 'dark' : 'light';
+  });
+  const [attempt, setAttempt] = useState<'Nov 2026' | 'May 2027'>(() => {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('ch-attempt') : null;
+    return saved === 'May 2027' ? 'May 2027' : 'Nov 2026';
+  });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const onHash = () => setRoute(parseHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
-
-  const {
-    lang,
-    setLang,
-    userMode,
-    setUserMode,
-    theme,
-    toggleTheme,
-    bookmarks,
-    toggleBookmark,
-    studiedIds,
-    toggleStudied,
-    notes,
-    saveNote,
-    masteredFlashcards,
-    toggleMasteredFlashcard,
-    bestQuizScore,
-    setBestQuizScore,
-    wrongMcqIds,
-    recordWrongMcq,
-    resolveWrongMcq,
-    revisionPlan,
-    setRevisionPlan,
-    restoreBackup,
-  } = useStudyContext();
-
-  const scrollProgress = useScrollProgress();
-  useScrollReveal(`${currentView}-${selectedStatute}-${lang}-${userMode}`);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem('ch-theme', theme);
   }, [theme]);
+  useEffect(() => { window.localStorage.setItem('ch-attempt', attempt); }, [attempt]);
 
-  // Sync route state with URL hash (supports Refresh, Back/Forward & Deep Links)
-  useEffect(() => {
-    syncDocumentMeta({
-      view: currentView,
-      statute: selectedStatute,
-      provisionId: highlightedProvisionId,
-      draftTemplate: activeDraftTemplate,
-    });
-  }, [currentView, selectedStatute, highlightedProvisionId, activeDraftTemplate]);
-
-  useEffect(() => {
-    const onHashChange = () => {
-      const parsed = parseHashRoute(window.location.hash);
-      setCurrentView(parsed.view);
-      setSelectedStatute(parsed.statute);
-      setHighlightedProvisionId(parsed.provisionId);
-      setActiveDraftTemplate(parsed.draftTemplate);
-      if (parsed.provisionId) {
-        setTimeout(() => {
-          const el = document.getElementById(parsed.provisionId!);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 220);
-      }
-    };
-    window.addEventListener('hashchange', onHashChange);
-    if (initialRoute.provisionId) {
-      setTimeout(() => {
-        const el = document.getElementById(initialRoute.provisionId!);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 300);
-    }
-    return () => window.removeEventListener('hashchange', onHashChange);
+  const navigate = useCallback((id: string) => {
+    setRoute(id);
+    setSidebarOpen(false);
+    window.location.hash = `/${id}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchSeed('');
-        setSearchOpen((v) => !v);
-      } else if (e.key === 'Escape') {
-        setSearchOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, []);
+  // Tools launcher: a module can hand a specific tool to the Tools module
+  const [toolLaunch, setToolLaunch] = useState<string | null>(null);
+  const openTool = useCallback((toolId: string) => {
+    setToolLaunch(toolId);
+    navigate('tools');
+  }, [navigate]);
 
-  const pushRoute = useCallback(
-    (
-      view: AppView,
-      statute: StatuteId | 'all',
-      provisionId?: string | null,
-      draftTemplate?: DraftTemplateId
-    ) => {
-      const targetHash = buildHashRoute(view, statute, provisionId, draftTemplate);
-      if (window.location.hash !== targetHash) {
-        window.history.pushState(null, '', targetHash);
-      }
-    },
-    []
-  );
+  const current = MODULES.find((m) => m.id === route) || MODULES[0];
+  const View = viewFor(current.id);
 
-  const handleNavigate = useCallback(
-    (view: AppView, statute?: StatuteId | 'all', draftTemplate?: DraftTemplateId) => {
-      const nextStatute = statute !== undefined ? statute : selectedStatute;
-      setCurrentView(view);
-      if (statute !== undefined) {
-        setSelectedStatute(statute);
-      }
-      if (draftTemplate !== undefined) {
-        setActiveDraftTemplate(draftTemplate);
-      }
-      setHighlightedProvisionId(null);
-      pushRoute(view, view === 'reader' ? nextStatute : 'all', null, draftTemplate);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    [pushRoute, selectedStatute]
-  );
-
-  const handleSelectStatute = useCallback(
-    (statute: StatuteId | 'all') => {
-      setSelectedStatute(statute);
-      setHighlightedProvisionId(null);
-      pushRoute('reader', statute, null);
-    },
-    [pushRoute]
-  );
-
-  const handleJumpToProvision = useCallback(
-    (statuteId: StatuteId, provisionId: string) => {
-      setCurrentView('reader');
-      setSelectedStatute(statuteId);
-      setHighlightedProvisionId(provisionId);
-      pushRoute('reader', statuteId, provisionId);
-      setTimeout(() => {
-        const el = document.getElementById(provisionId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }, 200);
-    },
-    [pushRoute]
-  );
+  // Tools-launch modules take a toolLaunch prop; secondary modules route through ModuleRouter
+  const toolProps = View === Tools
+    ? { toolLaunch }
+    : View === ModuleRouter
+      ? { route: current.id, onTools: openTool }
+      : { onNavigate: navigate };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      {/* Keyboard Accessibility Skip Link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-teal-strong)] focus:text-white focus:font-bold focus:text-xs"
-      >
-        Skip to main content
-      </a>
-
-      <Navbar
-        scrollProgress={scrollProgress}
-        lang={lang}
-        onChangeLang={setLang}
-        userMode={userMode}
-        onUserModeChange={setUserMode}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onOpenSearch={() => openSearch()}
-        mobileMenuOpen={mobileMenuOpen}
-        onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
-        bookmarksCount={bookmarks.length}
-        onNavigate={(v) => handleNavigate(v)}
-      />
-
-      <div className="flex flex-1 max-w-[1640px] w-full mx-auto">
-        <Sidebar
-          currentView={currentView}
-          selectedStatute={selectedStatute}
-          lang={lang}
-          mobileOpen={mobileMenuOpen}
-          onCloseMobile={() => setMobileMenuOpen(false)}
-          onNavigate={handleNavigate}
-          studiedIds={studiedIds}
-        />
-
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="flex-1 min-w-0 w-full max-w-full overflow-x-clip px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 focus:outline-none"
-        >
-          <ErrorBoundary>
-            <Suspense
-              fallback={
-                <div className="glass-card rounded-3xl p-10 text-center text-sm font-mono-code text-[var(--accent-teal)]">
-                  Loading Legal Module...
-                </div>
-              }
-            >
-              {currentView === 'landing' && (
-                <LandingView
-                  lang={lang}
-                  userMode={userMode}
-                  onNavigate={handleNavigate}
-                  onOpenSearch={openSearch}
-                  studiedIds={studiedIds}
-                  masteredFlashcards={masteredFlashcards}
-                  bookmarksCount={bookmarks.length}
-                />
-              )}
-
-              {currentView === 'ai-assistant' && <AiAssistantView lang={lang} />}
-              {currentView === 'smart-study' && <SmartStudyView lang={lang} />}
-              {currentView === 'railway-parivahan' && (
-                <RailwayParivahanView lang={lang} onNavigate={handleNavigate} />
-              )}
-              {currentView === 'citizen-gov-hub' && (
-                <CitizenGovHubView lang={lang} onNavigate={handleNavigate} />
-              )}
-              {currentView === 'judiciary' && <JudiciaryExplorerView lang={lang} onNavigate={handleNavigate} />}
-              {currentView === 'draft-studio' && <DraftStudioView lang={lang} onNavigate={handleNavigate} />}
-              {currentView === 'drafts' && (
-                <LegalDraftGeneratorView lang={lang} initialTemplate={activeDraftTemplate} />
-              )}
-
-              {currentView === 'reader' && (
-                <StatuteReaderView
-                  lang={lang}
-                  selectedStatute={selectedStatute}
-                  onSelectStatute={handleSelectStatute}
-                  bookmarks={bookmarks}
-                  onToggleBookmark={toggleBookmark}
-                  studiedIds={studiedIds}
-                  onToggleStudied={toggleStudied}
-                  notes={notes}
-                  onSaveNote={saveNote}
-                  highlightedProvisionId={highlightedProvisionId}
-                />
-              )}
-
-              {currentView === 'mapper' && (
-                <CriminalMapperView lang={lang} onNavigate={handleNavigate} />
-              )}
-              {currentView === 'constitution-explorer' && (
-                <ConstitutionExplorerView lang={lang} onNavigate={handleNavigate} />
-              )}
-              {currentView === 'cases' && (
-                <CaseLawsView lang={lang} onNavigate={handleNavigate} />
-              )}
-              {currentView === 'comparisons' && <ComparisonsView lang={lang} />}
-              {currentView === 'dictionary' && <LegalDictionaryView lang={lang} />}
-              {currentView === 'maxims' && <MaximsView lang={lang} />}
-
-              {currentView === 'flashcards' && (
-                <FlashcardsView
-                  lang={lang}
-                  masteredIds={masteredFlashcards}
-                  onToggleMastered={toggleMasteredFlashcard}
-                  onJumpToProvision={handleJumpToProvision}
-                />
-              )}
-
-              {currentView === 'mcq' && (
-                <McqQuizView
-                  lang={lang}
-                  bestScorePct={bestQuizScore}
-                  onUpdateBestScore={setBestQuizScore}
-                  wrongMcqIds={wrongMcqIds}
-                  onRecordWrongMcq={recordWrongMcq}
-                  onResolveWrongMcq={resolveWrongMcq}
-                />
-              )}
-
-              {currentView === 'workspace' && (
-                <WorkspaceView
-                  lang={lang}
-                  theme={theme}
-                  bookmarks={bookmarks}
-                  onToggleBookmark={toggleBookmark}
-                  studiedIds={studiedIds}
-                  masteredCardIds={masteredFlashcards}
-                  bestQuizScore={bestQuizScore}
-                  wrongMcqIds={wrongMcqIds}
-                  notes={notes}
-                  onSaveNote={saveNote}
-                  revisionPlan={revisionPlan}
-                  onUpdateRevisionPlan={setRevisionPlan}
-                  onRestoreBackup={restoreBackup}
-                  onJumpToProvision={handleJumpToProvision}
-                />
-              )}
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      {/* Header + sidebar shell */}
+      <div className="flex">
+        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} active={route} onNavigate={navigate} />
+        <div className="flex-1 min-w-0 flex flex-col">
+          <Topbar
+            theme={theme}
+            onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            attempt={attempt}
+            onAttempt={(a) => setAttempt(a as 'Nov 2026' | 'May 2027')}
+            onSearch={() => navigate('question-bank')}
+            onOpenNotifications={() => navigate('exam-updates')}
+            notifCount={NOTIFICATIONS.length}
+            onMenu={() => setSidebarOpen(true)}
+          />
+          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8">
+            <Suspense fallback={<div className="flex h-64 items-center justify-center text-sm text-[var(--text-muted)]">Loading module…</div>}>
+              <div key={current.id} className="animate-[fadeIn_.3s_ease]">
+                {View && <View {...(toolProps as any)} />}
+              </div>
             </Suspense>
-          </ErrorBoundary>
-
-          {/* Academic & Statutory Disclaimer + Verification Footer */}
-          <footer className="mt-8 py-6 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
-            <div className="space-y-1">
-              <div>
-                <strong className="text-[var(--text-secondary)]">VidhiSanhita</strong> — 21 Indian Laws, 2,396 Bare-Act JSON Secs, 465 COI Articles, BNSS 2023 &amp; Citizen Draft Hub.
-              </div>
-              <div>
-                Educational Reference Only (Not Legal Advice) · Free Legal Aid: <strong className="text-[var(--text-secondary)]">NALSA 15100</strong> · Last Updated: <span className="font-mono-code text-[var(--accent-teal)]">Dec 2026</span>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 font-medium">
-              <a
-                href="https://www.indiacode.nic.in/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)] underline-offset-4 hover:underline"
-              >
-                Verify on India Code ↗
-              </a>
-              <a
-                href={buildErrorReportUrl('General Statutory Feedback')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--accent-gold)] hover:underline underline-offset-4"
-              >
-                Report Error / Amendment ↗
-              </a>
-              <a
-                href={BHARAT_GST_BILLING.primaryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--accent-teal)] hover:underline underline-offset-4"
-              >
-                {BHARAT_GST_BILLING.en} ↗
-              </a>
-              <a
-                href={BHARAT_GST_BILLING.mirrorUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)] underline-offset-4 hover:underline"
-                aria-label={`${BHARAT_GST_BILLING.en} — GitHub Pages mirror`}
-              >
-                GST Billing (GitHub) ↗
-              </a>
-              <a
-                href="https://github.com/abhishekagrahari307-max/Laws"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline"
-              >
-                GitHub Source ↗
-              </a>
-            </div>
-          </footer>
-        </main>
+          </main>
+        </div>
       </div>
 
-      {searchOpen && (
-        <Suspense fallback={null}>
-          <GlobalSearchModal
-            open={searchOpen}
-            lang={lang}
-            initialQuery={searchSeed}
-            onClose={() => setSearchOpen(false)}
-            onJumpToProvision={handleJumpToProvision}
-            onNavigate={handleNavigate}
-          />
-        </Suspense>
-      )}
+      <footer className="border-t border-[var(--border-subtle)] px-6 py-4 text-center text-[11px] text-[var(--text-muted)]">
+        <strong className="text-[var(--accent)]">{BRAND.name}</strong> — {BRAND.subtitle} · {BRAND.tagline}<br />
+        Educational reference only — always confirm with the latest ICAI study material & applicable Finance Act. · © {new Date().getFullYear()}
+      </footer>
     </div>
   );
 }
 
-export default App;
+function viewFor(id: string) {
+  switch (id) {
+    case 'dashboard': return Dashboard;
+    case 'foundation':
+    case 'intermediate':
+    case 'final': return CourseView;
+    case 'question-bank': return QuestionVault;
+    case 'law-library': return LawLibrary;
+    case 'tools': return Tools;
+    case 'ai-tutor': return AiTutor;
+    case 'mock-tests': return MockTests;
+    case 'performance': return Performance;
+    case 'automation': return AutomationDashboard;
+    case 'admin': return AdminPanel;
+    // All secondary modules render via the single ModuleRouter
+    case 'study':
+    case 'notes':
+    case 'previous-papers':
+    case 'rtp':
+    case 'mtp':
+    case 'mcq':
+    case 'revision':
+    case 'exam-updates':
+    case 'community':
+    case 'tax-library':
+    case 'accounts':
+    case 'audit':
+      return ModuleRouter;
+    default: return Dashboard;
+  }
+}
