@@ -1,3 +1,4 @@
+import { useHandoff } from '../../hooks/useHandoff';
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, BookMarked, Bot, ExternalLink, FileSignature, Files, FolderOpen, Landmark, ReceiptText, Search, ShieldCheck, Sparkles, Stamp } from 'lucide-react';
 import { AppView, DraftTemplateId, LanguageMode, StatuteId } from '../../types/legal';
@@ -38,8 +39,12 @@ export const DraftStudioView: React.FC<Props> = ({ lang, onNavigate }) => {
   const tx = makeTx(lang);
   const txl = makeTxLong(lang);
   const { docs, upsert, remove, duplicate, storageOk } = useDraftLibrary();
-  const [mode, setMode] = useState<Mode>('dashboard');
-  const [category, setCategory] = useState<DraftCategory | 'all' | 'up' | 'states'>('all');
+  // Opened from a homepage category card → start on that category's template list.
+  const wantedCategory = useHandoff('draft-category');
+  const initialCategory: DraftCategory | null =
+    wantedCategory && DRAFT_CATEGORIES.some((c) => c.id === wantedCategory) ? (wantedCategory as DraftCategory) : null;
+  const [mode, setMode] = useState<Mode>(initialCategory ? 'templates' : 'dashboard');
+  const [category, setCategory] = useState<DraftCategory | 'all' | 'up' | 'states'>(initialCategory ?? 'all');
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [verifyId, setVerifyId] = useState<string | undefined>();

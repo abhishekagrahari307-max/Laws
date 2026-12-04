@@ -15,13 +15,8 @@ import { LEGAL_DICTIONARY } from './dictionaryData';
 import { SMART_STUDY_CHAPTERS } from './smartStudyData';
 import type { AppView, CitizenHubTab, StatuteId } from '../types/legal';
 
-/** Canonical production origin (GitHub Pages is a mirror and points its canonicals here). */
-export const SITE_ORIGIN = 'https://vidhisanhita-indian-laws.vercel.app';
-export const SITE_NAME = 'VidhiSanhita';
-export const SITE_TAGLINE = 'One Nation. One Legal Knowledge Platform.';
-/** Date the legal content on these pages was last reviewed (shown on pages, used as sitemap lastmod). */
-export const CONTENT_LAST_REVIEWED = '2026-12-02';
-export const OFFICIAL_SOURCE = { name: 'India Code (Legislative Department, Govt. of India)', url: 'https://www.indiacode.nic.in/' };
+export { SITE_ORIGIN, SITE_NAME, SITE_TAGLINE, CONTENT_LAST_REVIEWED, OFFICIAL_SOURCE } from './siteMeta';
+import { OFFICIAL_SOURCE, SITE_ORIGIN, SITE_TAGLINE } from './siteMeta';
 export const OG_IMAGE = { path: 'og-image.jpg', width: 1200, height: 630, alt: 'VidhiSanhita — Indian Laws, Constitution, BNSS 2023 and Citizen Rights in English and Hindi' };
 
 export interface SeoRoute {

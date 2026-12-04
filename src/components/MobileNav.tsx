@@ -76,9 +76,9 @@ export const VidhiAiFab: React.FC<VidhiAiFabProps> = ({ lang, onOpen }) => (
     type="button"
     onClick={onOpen}
     aria-label={lang === 'hi' ? 'विधि AI सहायक खोलें' : 'Open VidhiAI legal assistant'}
-    className="vidhi-fab lg:hidden inline-flex items-center gap-2 h-12 pl-3.5 pr-4 rounded-full font-bold text-[13px] cursor-pointer"
+    className="vidhi-fab lg:hidden inline-flex items-center justify-center gap-2 h-12 w-12 sm:w-auto sm:pl-3.5 sm:pr-4 rounded-full font-bold text-[13px] cursor-pointer"
   >
     <Bot className="w-5 h-5" aria-hidden="true" />
-    <span>VidhiAI</span>
+    <span className="hidden sm:inline">VidhiAI</span>
   </button>
 );

@@ -1,3 +1,5 @@
+import { useHandoff } from '../hooks/useHandoff';
+import { CONSTITUTION_TABS, type ConstitutionTab } from '../data/homeData';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, Compass, ScrollText, Search } from 'lucide-react';
 import {
@@ -18,9 +20,12 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
   lang,
   onNavigate,
 }) => {
+  const wantedTab = useHandoff('constitution-tab');
   const [tab, setTab] = useState<
     'preamble' | 'articles-json' | 'parts' | 'schedules' | 'amendments'
-  >('preamble');
+  >(() =>
+    wantedTab && (CONSTITUTION_TABS as readonly string[]).includes(wantedTab) ? (wantedTab as ConstitutionTab) : 'preamble'
+  );
   const [allArticles, setAllArticles] = useState<BareActUnit[]>([]);
   const [artQuery, setArtQuery] = useState('');
   const [expandedArtId, setExpandedArtId] = useState<string | null>('coi-art-21');

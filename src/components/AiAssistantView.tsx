@@ -1,3 +1,4 @@
+import { useHandoff } from '../hooks/useHandoff';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -146,10 +147,12 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
   const [mode, setMode] = useState<AiToolMode>('ask');
   const [statuteFilter, setStatuteFilter] = useState<StatuteId | 'all'>('all');
   const [input, setInput] = useState('');
+  // A question asked from the homepage arrives via a one-shot hand-off (never via the URL).
+  const handoffPrompt = useHandoff('ai-prompt');
   const [history, setHistory] = useState<AiStructuredResponse[]>(() => [
     runLegalAiAssistant({
       mode: 'ask',
-      prompt: 'Zero FIR & e-FIR under BNSS Section 173',
+      prompt: handoffPrompt || 'Zero FIR & e-FIR under BNSS Section 173',
       statuteFilter: 'all',
       lang,
     }),
