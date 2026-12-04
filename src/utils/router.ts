@@ -1,5 +1,5 @@
 import { AppView, DraftTemplateId, StatuteId } from '../types/legal';
-import { ALL_STATUTES, STATUTE_BY_ID } from '../data/catalogMeta';
+import { ALL_STATUTES, CATALOG_COUNTS, STATUTE_BY_ID } from '../data/catalogMeta';
 
 export interface RouteState {
   view: AppView;
@@ -130,7 +130,7 @@ const VIEW_TITLES: Record<AppView, string> = {
   'railway-parivahan': 'Railway Refund Rules & Parivahan Traffic Fines Explorer | VidhiSanhita',
   'citizen-gov-hub': 'Citizen Rights, Legal Calculators, Helplines & Open Portals | VidhiSanhita',
   judiciary: 'Judiciary Explorer — Supreme Court, 25 High Courts, Tribunals & Case Status | VidhiSanhita',
-  'draft-studio': 'VidhiDraft — Legal Drafting Studio: 125+ Court, Notice, Business, Property, Govt, Tax & Family Templates | VidhiSanhita',
+  'draft-studio': `VidhiDraft — Legal Drafting Studio: ${CATALOG_COUNTS.draftTemplates} Court, Notice, Business, Property, Govt, Tax & Family Templates | VidhiSanhita`,
   drafts: 'Legal Draft Generator — RTI, Sec. 138 Cheque Notice, Cyber 1930 & Consumer | VidhiSanhita',
   cases: 'Landmark Supreme Court & Privy Council Judgments | VidhiSanhita',
   dictionary: 'Bilingual Legal Dictionary (English + हिंदी) | VidhiSanhita',

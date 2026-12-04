@@ -235,7 +235,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               >
                 <FileSignature className="w-4 h-4 shrink-0" />
                 <span className="truncate">
-                  {lang === 'hi' ? 'विधिक प्रारूपण स्टूडियो (125+ टेम्पलेट)' : 'Legal Drafting Studio (125+ templates)'}
+                  {lang === 'hi' ? `विधिक प्रारूपण स्टूडियो (${CATALOG_COUNTS.draftTemplates} टेम्पलेट)` : `Legal Drafting Studio (${CATALOG_COUNTS.draftTemplates} templates)`}
                 </span>
               </button>
 
@@ -501,14 +501,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
             <button
               type="button"
-              onClick={() => onNavigate('drafts', 'all', 'rti')}
+              onClick={() => onNavigate('draft-studio')}
               className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-emerald-400 text-left space-y-1 cursor-pointer transition"
             >
               <div className="font-mono-code text-[11px] font-bold text-emerald-400">
-                6 LEGAL DRAFTS
+                {CATALOG_COUNTS.draftTemplates} LEGAL DRAFTS
               </div>
               <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">
-                RTI, Sec. 138 Notice, Cyber 1930 &amp; Zero FIR
+                Court, Notice, Property, Govt, Tax &amp; State (UP + 5) Templates
               </div>
             </button>
           </div>
