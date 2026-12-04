@@ -1,5 +1,5 @@
 import { useHandoff } from '../hooks/useHandoff';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bot,
@@ -149,14 +149,19 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
   const [input, setInput] = useState('');
   // A question asked from the homepage arrives via a one-shot hand-off (never via the URL).
   const handoffPrompt = useHandoff('ai-prompt');
-  const [history, setHistory] = useState<AiStructuredResponse[]>(() => [
-    runLegalAiAssistant({
-      mode: 'ask',
-      prompt: handoffPrompt || 'Zero FIR & e-FIR under BNSS Section 173',
-      statuteFilter: 'all',
-      lang,
-    }),
-  ]);
+  const initialPrompt = handoffPrompt || 'Zero FIR & e-FIR under BNSS Section 173';
+  const [history, setHistory] = useState<AiStructuredResponse[]>(() => {
+    const first = runLegalAiAssistant({ mode: 'ask', prompt: initialPrompt, statuteFilter: 'all', lang });
+    // The default card is a sample, not an answer to anything the user typed — say so.
+    return [
+      handoffPrompt
+        ? first
+        : { ...first, badges: [lang === 'hi' ? 'उदाहरण उत्तर' : 'Example answer', ...first.badges] },
+    ];
+  });
+  const initialIdRef = useRef<string>(history[0]?.id || '');
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [emptyHint, setEmptyHint] = useState(false);
   const [mcqPicks, setMcqPicks] = useState<Record<string, number>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [bareActPool, setBareActPool] = useState<BareActUnit[]>([]);
@@ -166,13 +171,44 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
   });
 
   useEffect(() => {
-    loadAllBareActs().then(setBareActPool).catch(() => {});
+    let cancelled = false;
+    loadAllBareActs()
+      .then((pool) => {
+        if (cancelled) return;
+        setBareActPool(pool);
+        // A question handed over from the homepage was answered before the bare-act library had
+        // loaded; answer it again with the full library (e.g. "IPC 379", "dhara 302").
+        if (handoffPrompt) {
+          const refreshed = runLegalAiAssistant({
+            mode: 'ask',
+            prompt: handoffPrompt,
+            statuteFilter: 'all',
+            lang,
+            bareActPool: pool,
+          });
+          const staleId = initialIdRef.current; // captured now: the updater below runs later
+          initialIdRef.current = refreshed.id;
+          setHistory((prev) => prev.map((r) => (r.id === staleId ? refreshed : r)));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const activeModeMeta = AI_MODES.find((m) => m.id === mode) || AI_MODES[0];
 
   const handleRun = (overridePrompt?: string) => {
     const q = overridePrompt !== undefined ? overridePrompt : input;
+    if (!q.trim() && (mode === 'ask' || mode === 'explain-section' || mode === 'explain-case')) {
+      // Nothing typed: point at the box instead of answering a question nobody asked.
+      setEmptyHint(true);
+      inputRef.current?.focus();
+      return;
+    }
+    setEmptyHint(false);
     const res = runLegalAiAssistant({
       mode,
       prompt: q,
@@ -267,7 +303,8 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
             <select
               value={statuteFilter}
               onChange={(e) => setStatuteFilter(e.target.value as StatuteId | 'all')}
-              className="px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none"
+              aria-label={lang === 'hi' ? 'विषय फ़िल्टर' : 'Law scope'}
+              className="w-full sm:w-auto min-w-0 max-w-full truncate px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none"
             >
               <option value="all">
                 {lang === 'hi' ? 'सभी 21 कानून एवं विभाग (All Laws)' : 'All 21 Indian Laws & Sectors'}
@@ -293,9 +330,16 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
           ) : (
             <div className="flex flex-col sm:flex-row gap-2.5">
               <input
+                ref={inputRef}
                 type="text"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                aria-label={lang === 'hi' ? 'अपना कानूनी प्रश्न लिखें' : 'Type your legal question'}
+                aria-invalid={emptyHint || undefined}
+                aria-describedby={emptyHint ? 'ai-empty-hint' : undefined}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  if (emptyHint) setEmptyHint(false);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleRun();
                 }}
@@ -328,6 +372,14 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({ lang }) => {
                 <span>{lang === 'hi' ? 'AI उत्तर पाएँ' : 'Run Legal AI'}</span>
               </button>
             </div>
+          )}
+
+          {emptyHint && (
+            <p id="ai-empty-hint" role="alert" className="text-xs text-[var(--accent-gold)]">
+              {lang === 'hi'
+                ? 'पहले अपना प्रश्न लिखें — जैसे "IPC 420", "धारा 302", "ज़मानत कैसे मिले" या "cheque bounce"।'
+                : 'Type a question first — e.g. "IPC 420", "dhara 302", "how to get bail" or "cheque bounce".'}
+            </p>
           )}
 
           {mode === 'summarize-doc' && (

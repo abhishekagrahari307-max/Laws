@@ -1,17 +1,14 @@
 import {
-  ALL_CRIMINAL_MAPPINGS,
   ALL_PROVISIONS,
   ALL_SMART_STUDY_CHAPTERS,
   ALL_STATUTES,
-  CITIZEN_RIGHTS_CHARTER,
   LANDMARK_CASES,
-  LEGAL_DICTIONARY,
   MCQ_QUESTIONS,
   STATUTE_BY_ID,
 } from '../data';
 import { BareActUnit, LanguageMode, McqQuestion, StatuteId } from '../types/legal';
-import { searchBareActsSync } from './lawSearch';
-import { normalizeCueUserOptions, normalizeSearchQuery } from './pdfAdoptedHelpers';
+import { answerLegalQuestion } from './legalAiAnswer';
+import { normalizeSearchQuery } from './pdfAdoptedHelpers';
 
 export type AiToolMode =
   | 'ask'
@@ -43,6 +40,13 @@ const DISCLAIMER_BY_LANG: Record<LanguageMode, string> = {
     'Academic Aid Only (शैक्षणिक सहायता मात्र): For legal learning & citizen awareness, NOT personal legal advice (व्यक्तिगत कानूनी सलाह नहीं — नालसा हेल्पलाइन 15100).',
 };
 
+let responseCounter = 0;
+/** Unique even when two answers are produced in the same millisecond (React list keys). */
+function nextResponseId(): string {
+  responseCounter += 1;
+  return `ai-${Date.now()}-${responseCounter}`;
+}
+
 function tokenize(query: string): string[] {
   return normalizeSearchQuery(query)
     .toLowerCase()
@@ -73,7 +77,7 @@ export function runLegalAiAssistant(params: {
   const cleanPrompt = prompt.trim();
   const tokens = tokenize(cleanPrompt);
   const disclaimer = DISCLAIMER_BY_LANG[lang];
-  const id = `ai-${Date.now()}`;
+  const id = nextResponseId();
 
   // 1. SUMMARIZE LEGAL DOCUMENT MODE
   if (mode === 'summarize-doc') {
@@ -384,198 +388,13 @@ export function runLegalAiAssistant(params: {
   }
 
   // 6 & 7. EXPLAIN ANY SECTION / ASK ANY LEGAL QUESTION MODE
-  const provRanked = ALL_PROVISIONS.map((p) => ({
-    p,
-    s:
-      (statuteFilter !== 'all' && p.statuteId === statuteFilter ? 5 : 0) +
-      scoreText(
-        `${p.sectionLabel} ${p.hindiSectionLabel || ''} ${p.numberKey} ${p.title} ${p.hindiTitle || ''} ${p.formerProvision || ''} ${p.statutoryText} ${p.hindiText || ''} ${p.tags.join(' ')}`,
-        tokens
-      ),
-  })).sort((a, b) => b.s - a.s);
-
-  const mapRanked = ALL_CRIMINAL_MAPPINGS.map((m) => ({
-    m,
-    s: scoreText(
-      `${m.oldAct} ${m.oldSection} ${m.newAct} ${m.newSection} ${m.topic} ${m.hindiTopic || ''} ${m.summaryOfChange}`,
-      tokens
-    ),
-  })).sort((a, b) => b.s - a.s);
-
-  const dictRanked = LEGAL_DICTIONARY.map((d) => ({
-    d,
-    s: scoreText(`${d.term} ${d.hindiTerm} ${d.definition} ${d.linkedSection}`, tokens),
-  })).sort((a, b) => b.s - a.s);
-
-  const citizenRanked = CITIZEN_RIGHTS_CHARTER.map((cr) => ({
-    cr,
-    s: scoreText(
-      `${cr.sector} ${cr.titleEn} ${cr.titleHi} ${cr.lawRef} ${cr.pointsEn.join(' ')}`,
-      tokens
-    ),
-  })).sort((a, b) => b.s - a.s);
-
-  const topProv = provRanked[0]?.p || ALL_PROVISIONS[0];
-  const topProvScore = provRanked[0]?.s || 0;
-  const secondProv = provRanked[1]?.s > 3 ? provRanked[1].p : null;
-  const topMap = mapRanked[0]?.s > 3 ? mapRanked[0].m : null;
-  const topDict = dictRanked[0]?.s > 3 ? dictRanked[0].d : null;
-  const topCitizen = citizenRanked[0]?.s > 3 ? citizenRanked[0].cr : null;
-  const groundedBareUnits =
-    bareActPool && bareActPool.length > 0 && cleanPrompt
-      ? searchBareActsSync(bareActPool, cleanPrompt, { limit: 2 })
-      : [];
-  const primaryBare = groundedBareUnits[0] || null;
-
-  // If query matches a specific Bare-Act JSON section/article outside the 97 curated cards, answer directly from Grounded Bare-Act JSON (zero hallucination!)
-  if (primaryBare && topProvScore < 10) {
-    return {
-      id,
-      mode,
-      title: `${primaryBare.label} — ${primaryBare.title}`,
-      badges: [
-        primaryBare.actCode,
-        'Grounded Bare-Act JSON (Offline RAG)',
-        primaryBare.status,
-      ],
-      sections: [
-        {
-          heading: `1. Verbatim Statutory Text (${primaryBare.actName})`,
-          body: [primaryBare.text],
-        },
-        ...(primaryBare.replacement
-          ? [
-              {
-                heading: '2. 2023 Criminal Sanhita Replacement / Gazette Cross-Reference',
-                body: [primaryBare.replacement],
-              },
-            ]
-          : []),
-        ...(groundedBareUnits[1]
-          ? [
-              {
-                heading: `3. Related Bare-Act Section: ${groundedBareUnits[1].label} — ${groundedBareUnits[1].title}`,
-                body: [groundedBareUnits[1].text.slice(0, 480)],
-              },
-            ]
-          : []),
-      ],
-      disclaimer,
-    };
-  }
-
-  const st = STATUTE_BY_ID[topProv.statuteId];
-
-  const sections: AiStructuredResponse['sections'] = [
-    {
-      heading:
-        lang === 'hi'
-          ? `1. मुख्य विधिक प्रावधान: ${topProv.hindiSectionLabel || topProv.sectionLabel} (${st.hindiTitle})`
-          : `1. Governing Provision: ${topProv.sectionLabel} — ${st.title}`,
-      body: [
-        lang === 'hi' && topProv.hindiText ? topProv.hindiText : topProv.statutoryText,
-        ...(lang === 'bilingual' && topProv.hindiText ? [topProv.hindiText] : []),
-      ],
-    },
-    {
-      heading:
-        lang === 'hi'
-          ? '2. आसान बिंदुवार समझ (Simplified Breakdown & Hinglish Essence)'
-          : '2. Simplified Key Rules & Hinglish Essence',
-      body: [
-        ...(lang === 'hi' && topProv.hindiPoints?.length
-          ? topProv.hindiPoints
-          : topProv.simplifiedPoints),
-        ...(topDict ? [`Quick Hinglish Concept (${topDict.term}): ${topDict.hinglishExplain}`] : []),
-      ],
-    },
-  ];
-
-  if (topMap || topProv.formerProvision) {
-    sections.push({
-      heading:
-        lang === 'hi'
-          ? '3. पुराने बनाम नए कानून की तुलना (Old ↔ New Law Comparison)'
-          : '3. Old vs. New Statutory Comparison',
-      body: [
-        ...(topProv.formerProvision ? [`Replaced/Linked Provision: ${topProv.formerProvision}`] : []),
-        ...(topMap
-          ? [
-              `${topMap.oldAct} (${topMap.oldSection}) → ${topMap.newAct} (${topMap.newSection}): ${
-                lang === 'hi' && topMap.hindiSummary ? topMap.hindiSummary : topMap.summaryOfChange
-              }`,
-            ]
-          : []),
-      ],
-    });
-  }
-
-  if (topProv.illustration || topProv.landmarkCase || secondProv) {
-    sections.push({
-      heading:
-        lang === 'hi'
-          ? '4. दृष्टांत, केस लॉ एवं संबद्ध धाराएँ'
-          : '4. Illustration, Landmark Precedent & Related Sections',
-      body: [
-        ...(topProv.illustration
-          ? [
-              `Illustration: ${
-                lang === 'hi' && topProv.hindiIllustration
-                  ? topProv.hindiIllustration
-                  : topProv.illustration
-              }`,
-            ]
-          : []),
-        ...(topProv.landmarkCase
-          ? [
-              `Landmark Case — ${topProv.landmarkCase.name} (${topProv.landmarkCase.citation}): ${
-                lang === 'hi' && topProv.landmarkCase.hindiPrinciple
-                  ? topProv.landmarkCase.hindiPrinciple
-                  : topProv.landmarkCase.principle
-              }`,
-            ]
-          : []),
-        ...(secondProv
-          ? [
-              `Also Read: ${secondProv.sectionLabel} (${STATUTE_BY_ID[secondProv.statuteId].shortName}) — ${secondProv.title}`,
-            ]
-          : []),
-        ...(topCitizen ? [`Citizen Helpline & Portal: ${topCitizen.helpline}`] : []),
-      ],
-    });
-  }
-
-  if (primaryBare) {
-    sections.push({
-      heading: `Grounded Bare-Act JSON Reference (${primaryBare.label} — ${primaryBare.title})`,
-      body: [
-        primaryBare.text.length > 520
-          ? `${primaryBare.text.slice(0, 520)}...`
-          : primaryBare.text,
-        ...(primaryBare.replacement ? [`2023 Gazette Cross-Link: ${primaryBare.replacement}`] : []),
-      ],
-    });
-  }
-
-  const followUpCues = normalizeCueUserOptions([
-    topProv.formerProvision ? `Compare ${topProv.sectionLabel} vs ${topProv.formerProvision}` : '',
-    topProv.landmarkCase ? `Landmark Case: ${topProv.landmarkCase.name}` : '',
-    secondProv ? `${secondProv.sectionLabel} — ${secondProv.title}` : '',
-    primaryBare?.replacement ? `2023 Reform: ${primaryBare.replacement}` : '',
-    `${st.shortName} Complete Revision Notes`,
-  ]);
-
-  return {
-    id,
+  return answerLegalQuestion({
     mode,
-    title: `${topProv.sectionLabel}: ${lang === 'hi' && topProv.hindiTitle ? topProv.hindiTitle : topProv.title}`,
-    badges: [
-      st.shortName,
-      `Level ${st.level || 2}`,
-      topProv.instrumentType || st.instrumentCategory || 'Central Act',
-    ],
-    sections,
-    followUpCues,
+    prompt: cleanPrompt,
+    statuteFilter,
+    lang,
+    pool: bareActPool || [],
+    id,
     disclaimer,
-  };
+  });
 }
