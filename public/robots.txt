@@ -1,18 +1,7 @@
-# VidhiSanhita — free bilingual Indian law reference.
-# All search engines and AI crawlers are welcome to index the public pages.
 User-agent: *
 Allow: /
 
-# Explicitly welcome AI search / assistant crawlers (same rules as above).
-User-agent: GPTBot
-User-agent: OAI-SearchBot
-User-agent: ChatGPT-User
-User-agent: ClaudeBot
-User-agent: Claude-SearchBot
-User-agent: PerplexityBot
-User-agent: Google-Extended
-User-agent: Bingbot
-Allow: /
+# Disallow internal-only admin screens (hash routes are safe to crawl, but keep admin surface out of search)
+Disallow: /#/admin
 
 Sitemap: https://vidhisanhita-indian-laws.vercel.app/sitemap.xml
-# AI-readable site summary: https://vidhisanhita-indian-laws.vercel.app/llms.txt

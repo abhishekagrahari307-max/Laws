@@ -3,77 +3,105 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#050b1a" />
-    <title>VidhiSanhita — Indian Laws, Constitution, BNSS 2023 &amp; Citizen Rights Encyclopedia</title>
+    <meta name="theme-color" content="#0b1f3a" />
+    <title>Commerce Helper — India's Complete CA &amp; Commerce Learning Platform</title>
     <meta
       name="description"
-      content="Complete 4-Level Indian Laws &amp; Citizen Services Encyclopedia: Constitution Articles, BNSS/BNS/BSA 2023 Mapper, Contract, Railway &amp; Parivahan Rules, Legal Calculators, Flashcards &amp; PYQ MCQs in English, Hindi &amp; Bilingual."
+      content="Commerce Helper is a complete CA learning platform for CA Foundation, Intermediate &amp; Final: study material, PYQ, RTP, MTP, MCQ practice, mock tests, AI tutor, law &amp; tax library, CA calculators and performance analytics."
     />
+    <meta name="keywords" content="CA, Chartered Accountant, CA Foundation, CA Intermediate, CA Final, CA study material, PYQ, RTP, MTP, MCQ, mock test, ICAI, Commerce Helper, tax, law, accounting" />
+    <meta name="author" content="Commerce Helper" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://vidhisanhita-indian-laws.vercel.app/" />
+
+    <!-- Google Search Console verification (replace CONTENT with your verification token) -->
+    <meta name="google-site-verification" content="REPLACE_WITH_GSC_TOKEN" />
 
     <!-- Open Graph / WhatsApp / Telegram / LinkedIn -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="VidhiSanhita" />
-    <meta
-      property="og:title"
-      content="VidhiSanhita — Complete Indian Laws, BNSS 2023 &amp; Citizen Rights Encyclopedia"
-    />
+    <meta property="og:site_name" content="Commerce Helper" />
+    <meta property="og:title" content="Commerce Helper — India's Complete CA &amp; Commerce Learning Platform" />
     <meta
       property="og:description"
-      content="21 Central &amp; Sectoral Acts, 97+ Statutory Provisions, Old-to-New Criminal Law Mapper, Railway &amp; Parivahan Rules, Sticky-Note Posters &amp; Offline Study Tools in English &amp; Hindi."
+      content="CA Foundation, Intermediate &amp; Final: study material, PYQ, RTP, MTP, MCQ practice, mock tests, AI tutor, law &amp; tax library, CA calculators and performance analytics."
     />
     <meta property="og:url" content="https://vidhisanhita-indian-laws.vercel.app/" />
-    <meta
-      property="og:image"
-      content="https://vidhisanhita-indian-laws.vercel.app/og-image.jpg"
-    />
+    <meta property="og:image" content="https://vidhisanhita-indian-laws.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="VidhiSanhita — Indian Laws, Constitution, BNSS 2023 and Citizen Rights in English and Hindi" />
+    <meta property="og:image:alt" content="Commerce Helper — India's Complete CA & Commerce Learning Platform" />
     <meta property="og:locale" content="en_IN" />
-    <meta property="og:locale:alternate" content="hi_IN" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="VidhiSanhita — Indian Laws, Constitution, BNSS 2023 &amp; Citizen Hub"
-    />
+    <meta name="twitter:title" content="Commerce Helper — Complete CA & Commerce Learning Platform" />
     <meta
       name="twitter:description"
-      content="Interactive bilingual encyclopedia of 21 Indian Laws, CrPC/IPC to BNSS/BNS mapper, Railway &amp; RTO rules, Sticky-Notes &amp; Judiciary MCQs."
+      content="CA Foundation, Intermediate & Final: study material, PYQ, RTP, MTP, MCQ, mock tests, AI tutor, law & tax library, calculators & analytics."
     />
-    <meta
-      name="twitter:image"
-      content="https://vidhisanhita-indian-laws.vercel.app/og-image.jpg"
-    />
+    <meta name="twitter:image" content="https://vidhisanhita-indian-laws.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Commerce Helper — India's Complete CA & Commerce Learning Platform" />
 
     <!-- PWA & Icons -->
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 
-    <!-- Fonts (Inter, Playfair Display, Noto Sans/Serif Devanagari) are self-hosted via src/styles/fonts.css — no third-party font requests. -->
+    <!-- Non-blocking 2-family Google Fonts (Plus Jakarta Sans + Noto Sans Devanagari) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
-    <!-- Structured Data (JSON-LD WebSite + EducationalOrganization) -->
+    <!-- Structured Data (JSON-LD WebSite + EducationalOrganization + FAQ) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "WebSite",
-            "name": "VidhiSanhita",
-            "alternateName": "विधि संहिता — Indian Laws Encyclopedia",
+            "name": "Commerce Helper",
+            "alternateName": "Commerce Helper",
             "url": "https://vidhisanhita-indian-laws.vercel.app/",
-            "@id": "https://vidhisanhita-indian-laws.vercel.app/#website",
-            "inLanguage": ["en-IN", "hi-IN"],
-            "description": "One Nation. One Legal Knowledge Platform. Bilingual reference for Indian law: Constitution of India, BNS/BNSS/BSA 2023, central & sectoral Acts, courts, citizen services and a legal drafting studio."
+            "inLanguage": ["en-IN", "en"],
+            "description": "India's complete CA and Commerce learning platform covering CA Foundation, Intermediate and Final — study material, PYQ, RTP, MTP, MCQ practice, mock tests, AI tutor, law and tax library, CA calculators and performance analytics.",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://vidhisanhita-indian-laws.vercel.app/#/question-bank?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
           },
           {
             "@type": "EducationalOrganization",
-            "name": "VidhiSanhita Legal Literacy Initiative",
+            "name": "Commerce Helper",
             "url": "https://vidhisanhita-indian-laws.vercel.app/",
-            "sameAs": ["https://github.com/abhishekagrahari307-max/Laws"]
+            "description": "Online learning platform for CA Foundation, Intermediate and Final with study material, question bank, mock tests, AI tutoring and CA-specific calculators.",
+            "sameAs": [
+              "https://github.com/abhishekagrahari307-max/Laws",
+              "https://www.icai.org/",
+              "https://boslive.icai.org/"
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vidhisanhita-indian-laws.vercel.app/" }
+            ]
           }
         ]
       }

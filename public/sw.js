@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
           const fallback = await caches.match('./index.html');
           if (fallback) return fallback;
         }
-        return new Response('Offline — open VidhiSanhita once online to cache modules.', {
+        return new Response('Offline — open Commerce Helper once online to cache modules.', {
           status: 503,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         });

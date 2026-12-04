@@ -1,0 +1,66 @@
+# Commerce Helper
+
+> India's Complete CA & Commerce Learning Platform — study smart, practice more, revise better and become a Chartered Accountant.
+
+Commerce Helper is a single-page web application that helps CA aspirants prepare for the **CA Foundation, CA Intermediate and CA Final** examinations set by ICAI. It combines structured study material, a curated question bank, previous-year and revision test papers, mock tests, an AI tutor, a law & tax library, CA-specific calculators and performance analytics — all in one place.
+
+## What Commerce Helper offers
+
+- **CA Course Structure** — Foundation, Intermediate (Groups 1 & 2) and Final, mapped to the official ICAI syllabus with subjects and chapters.
+- **Study Material** — Chapter-wise notes and summaries aligned to ICAI study-material editions, with strict Content Version Control (scheme version, exam attempt, applicable Finance Act, assessment year, amendments).
+- **Question Bank / Question Vault** — MCQ, practical, theory and case-study questions searchable by course, subject, type, source, difficulty and exam attempt. Each question cites the applicable attempt, Finance Act and study-material edition.
+- **Previous Year Papers (PYQ)** — Official ICAI question papers linked by course and attempt. Official PDFs are linked, never re-hosted (copyright-respecting).
+- **RTP & MTP** — Revision Test Papers and Mock Test Papers sourced from the ICAI BoS portal.
+- **MCQ Practice** — Chapter-wise practice sets with instant answers and explanations.
+- **Mock Test Series** — Timed, auto-graded mock tests that flag weak chapters for AI review.
+- **AI Tutor** — Subject-specific AI assistants (CA tutor, law assistant, tax assistant, accounts solver, audit tutor, MCQ generator, notes maker, revision assistant, test generator, doubt solver, case-study tutor, study planner). AI answers always cite the applicable attempt, Finance Act, amendments and study-material edition. AI-assisted descriptive evaluation is never presented as ICAI's official evaluation.
+- **Law Library** — Companies Act 2013, Indian Contract Act 1872, Negotiable Instruments Act 1881 and GST Act 2017, with bare acts, explanations, case laws and MCQs.
+- **Tax Library** — Income Tax and GST reference with Finance-Act-aware provisions and linked calculators.
+- **CA Tools** — 17 working calculators: GST, income tax (old vs new regime), TDS, capital gains, depreciation (SLM/WDV), ratio analysis, break-even, NPV, IRR, compound interest, TVM, journal entry, trial balance, balance sheet, cash flow, audit checklist and SA reference.
+- **Revision Planner** — Personalized spaced-revision schedules.
+- **Exam Updates** — Official ICAI announcements, syllabus and amendment tracking.
+- **Student Community** — Peer discussion and doubt-solving.
+- **Admin Panel** — Full content management; admins can add question papers, notes, RTP, MTP and mock tests without code changes.
+- **Autonomous Content Intelligence Engine** — Automatic discovery, extraction, classification, verification and publishing of ICAI content with an admin approval queue (no 100% auto-publish).
+
+## How the platform is organized
+
+The app is a React + TypeScript single-page application with a hash-based router. All views live under the same root URL; routes are appended after `#/`.
+
+| Route | Area |
+| --- | --- |
+| `/#/dashboard` | Learner home — progress, syllabus coverage, weak topics |
+| `/#/foundation`, `/#/intermediate`, `/#/final` | Course structure and chapter drill-down |
+| `/#/study` | Study material by course and subject |
+| `/#/question-bank` | Question vault with filters and detail |
+| `/#/previous-papers` | PYQ by course and attempt |
+| `/#/rtp`, `/#/mtp` | Revision / Mock test papers |
+| `/#/mcq` | MCQ practice |
+| `/#/mock-tests` | Mock test series with auto-grading |
+| `/#/performance` | Result analysis and weak-chapter tracking |
+| `/#/ai-tutor` | AI tutoring assistants |
+| `/#/revision` | Revision planner |
+| `/#/law-library` | Law encyclopedia |
+| `/#/tax-library` | Tax reference and calculators |
+| `/#/accounts`, `/#/audit` | Accounting & audit practice tools |
+| `/#/tools` | CA calculator tools |
+| `/#/exam-updates` | ICAI exam updates |
+| `/#/community` | Student community |
+| `/#/notes` | Personal notes |
+| `/#/automation` | Content intelligence engine |
+| `/#/admin` | Admin panel (staff only) |
+
+## Accuracy & disclaimer
+
+Commerce Helper is an **educational reference only** and is not legal or professional advice. Content mirrors ICAI study-material editions where available; where official ICAI PDFs cannot be re-hosted, the platform links the original source and stores metadata only. Always confirm the latest ICAI study material and the applicable Finance Act before relying on any figure, provision or answer.
+
+## Official sources
+
+- ICAI official site: https://www.icai.org/
+- ICAI BoS Knowledge Portal (study material, RTP, MTP, suggested answers): https://boslive.icai.org/
+- ICAI Question Papers: https://www.icai.org/post/question-papers-new-scheme-of-education-and-training
+- ICAI Students: https://www.icai.org/students.shtml
+
+## Technology
+
+React 19, TypeScript, Vite, Tailwind CSS, Supabase (PostgreSQL / Auth / Storage), AI API integration, PostgreSQL Full Text Search, Recharts-style analytics, PWA Service Workers.

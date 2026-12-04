@@ -1,0 +1,64 @@
+# ════════════════════════════════════════════════════════════════════════════
+# Commerce Helper — Cloudflare Workers + Pages configuration
+# The $0/month full-stack: Pages (front-end) + Workers (back-end API) + D1
+# (SQL) + R2 (storage) + Workers AI (free models).
+#
+# Deploy with:  npx wrangler deploy        (Worker)
+#               npx wrangler pages deploy dist (Pages front-end)
+#
+# Bind the D1 database & R2 bucket first:
+#   npx wrangler d1 create ch-db
+#   npx wrangler r2 bucket create ch-storage
+# Then re-run `npx wrangler deploy` so the bindings resolve.
+# ════════════════════════════════════════════════════════════════════════════
+
+name = "commerce-helper-api"
+main = "cloudflare/worker.ts"
+compatibility_date = "2025-01-01"
+
+# ── D1 database binding ─────────────────────────────────────────────────────
+[[d1_databases]]
+binding = "CH_DB"
+database_name = "ch-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# ── R2 object storage binding ───────────────────────────────────────────────
+[[r2_buckets]]
+binding = "CH_STORAGE"
+bucket_name = "ch-storage"
+
+# ── Workers AI binding (optional; enables @cf/* free models) ───────────────
+# Uncomment after creating the Workers AI binding in the dashboard:
+# [[ai_bindings]]
+# binding = "AI"
+# name    = "commerce-helper-ai"
+
+# ── Free AI provider selection ───────────────────────────────────────────────
+# Set via `wrangler secret put` or in the dashboard under Settings > Variables:
+#   CF_AI_PROVIDER = "groq"          (or "gemini" | "cloudflare" | "openai")
+#   GROQ_API_KEY   = <your free Groq key>
+#   GEMINI_API_KEY = <your free Gemini key>
+#   CF_AI_MODEL    = "llama-3.3-70b-versatile"   (default for the provider)
+#   ADMIN_TOKEN    = <bearer token for write routes>
+
+[observability]
+enabled = true
+
+# ── Env (non-secret defaults; secrets go via wrangler secret put) ───────────
+[vars]
+CF_AI_PROVIDER = "groq"
+CF_AI_MODEL = "llama-3.3-70b-versatile"
+
+# ── Cloudflare Pages (front-end) config ──────────────────────────────────────
+# Cloudflare Pages reads build config from the dashboard or a functions/ folder.
+# This file documents the expected Pages project setup:
+#   Build command:     npm run build
+#   Output directory:  dist
+#   Install command:   npm install
+#   Project name:      commerce-helper
+#
+# The front-end calls this Worker at /api/* — bind it as a Pages Function
+# (or use the Workers subdomain URL). See README deployment notes.
+
+# Local dev: `npm run dev` serves the front-end; the Worker runs via
+# `npx wrangler dev` on port 8787, with Vite proxying /api → localhost:8787.
