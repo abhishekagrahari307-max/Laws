@@ -1,5 +1,6 @@
 import { AppView, BareActUnit, DraftTemplateId, GazetteIpcBnsEntry, StatuteId } from '../types/legal';
 import { normalizeSearchQuery } from './pdfAdoptedHelpers';
+import { CATALOG_COUNTS } from '../data/catalogMeta';
 
 export interface QuickActionItem {
   id: string;
@@ -98,12 +99,12 @@ export const QUICK_ACTION_INDEX: QuickActionItem[] = [
   },
   {
     id: 'qa-draft-studio',
-    title: 'Legal Drafting Studio — 125+ templates (Plaint, Notice, Deed, RTI, GST reply)',
-    hindiTitle: 'विधिक प्रारूपण स्टूडियो — 125+ टेम्पलेट (वाद, नोटिस, विलेख, RTI, GST उत्तर)',
+    title: `Legal Drafting Studio — ${CATALOG_COUNTS.draftTemplates} templates (Plaint, Notice, Deed, RTI, GST reply, State)`,
+    hindiTitle: `विधिक प्रारूपण स्टूडियो — ${CATALOG_COUNTS.draftTemplates} टेम्पलेट (वाद, नोटिस, विलेख, RTI, GST उत्तर, राज्य)`,
     subtitle: 'Editor · Hindi/English/Bilingual · DOCX & PDF · Verification',
     category: 'Draft',
     targetView: 'draft-studio',
-    keywords: ['draft', 'drafting', 'template', 'plaint', 'affidavit', 'deed', 'agreement', 'nda', 'notice', 'petition', 'docx', 'प्रारूप', 'शपथ पत्र', 'अनुबंध'],
+    keywords: ['draft', 'drafting', 'template', 'plaint', 'affidavit', 'deed', 'agreement', 'nda', 'notice', 'petition', 'docx', 'rera', 'grievance', 'bihar', 'rajasthan', 'maharashtra', 'delhi', 'प्रारूप', 'शपथ पत्र', 'अनुबंध'],
   },
   {
     id: 'qa-judiciary',
