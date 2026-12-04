@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState, useCallback } from 'react';
 import { Sidebar } from './ca/components/Sidebar';
 import { Topbar } from './ca/components/Topbar';
 import { AdSlot, loadAdScript } from './ca/components/AdSlot';
+import { PrivacyPolicy, Disclaimer, AboutUs, ContactUs } from './pages/LegalPages';
 import { MODULES } from './ca/data/catalog';
 import { BRAND } from './ca/lib/brand';
 import { NOTIFICATIONS } from './ca/data/seed';
@@ -89,7 +90,7 @@ export default function App() {
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} active={route} onNavigate={navigate} />
         {/* Desktop sidebar ad slot */}
         <aside className="hidden lg:block w-60 shrink-0 px-3 py-5">
-          <AdSlot id="sidebar-ad" format="sidebar" />
+          <AdSlot slotId="SIDEBAR_SLOT_ID" placementName="CommerceHelper_Sidebar" format="sidebar" />
         </aside>
         <div className="flex-1 min-w-0 flex flex-col">
           <Topbar
@@ -114,12 +115,18 @@ export default function App() {
 
       {/* Banner ad above footer */}
       <div className="px-4 sm:px-6 lg:px-8">
-        <AdSlot id="footer-banner-ad" format="banner" />
+        <AdSlot slotId="FOOTER_SLOT_ID" placementName="CommerceHelper_Footer" format="banner" />
       </div>
 
       <footer className="border-t border-[var(--border-subtle)] px-6 py-4 text-center text-[11px] text-[var(--text-muted)]">
         <strong className="text-[var(--accent)]">{BRAND.name}</strong> — {BRAND.subtitle} · {BRAND.tagline}<br />
         Educational reference only — always confirm with the latest ICAI study material & applicable Finance Act. · © {new Date().getFullYear()}
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <button onClick={() => navigate('privacy-policy')} className="hover:text-[var(--accent)]">Privacy Policy</button>
+          <button onClick={() => navigate('disclaimer')} className="hover:text-[var(--accent)]">Disclaimer</button>
+          <button onClick={() => navigate('about')} className="hover:text-[var(--accent)]">About</button>
+          <button onClick={() => navigate('contact')} className="hover:text-[var(--accent)]">Contact</button>
+        </div>
       </footer>
     </div>
   );
@@ -139,6 +146,11 @@ function viewFor(id: string) {
     case 'performance': return Performance;
     case 'automation': return AutomationDashboard;
     case 'admin': return AdminPanel;
+    // Legal / AdSense compliance pages
+    case 'privacy-policy': return PrivacyPolicy;
+    case 'disclaimer': return Disclaimer;
+    case 'about': return AboutUs;
+    case 'contact': return ContactUs;
     // All secondary modules render via the single ModuleRouter
     case 'study':
     case 'notes':

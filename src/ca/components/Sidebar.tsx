@@ -53,6 +53,34 @@ export function Sidebar({
           })}
         </nav>
 
+        <div className="px-3 py-2">
+          <div className="mb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Legal
+          </div>
+          <div className="space-y-0.5">
+            {[
+              { id: 'privacy-policy', label: 'Privacy Policy' },
+              { id: 'disclaimer', label: 'Disclaimer' },
+              { id: 'about', label: 'About Us' },
+              { id: 'contact', label: 'Contact Us' },
+            ].map((l) => (
+              <button
+                key={l.id}
+                onClick={() => onNavigate(l.id)}
+                className={clsx(
+                  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition',
+                  active === l.id
+                    ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                    : 'text-[var(--text-secondary)] hover:bg-white/5'
+                )}
+              >
+                <Icon name="ShieldCheck" size={17} className={active === l.id ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'} />
+                <span className="flex-1 truncate">{l.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="border-t border-[var(--border-subtle)] p-3 text-[11px] text-[var(--text-muted)]">
           <div className="flex items-center gap-2 rounded-lg bg-white/5 p-2">
             <Icon name="Bot" className="text-[var(--accent2)]" />
