@@ -1,13 +1,16 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { AdSlot } from './components/AdSlot';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingView } from './components/LandingView';
 import { MobileBottomNav, VidhiAiFab } from './components/MobileNav';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { useStudyContext } from './context/StudyContext';
-import { buildErrorReportUrl } from './data/catalogMeta';
+import { buildErrorReportUrl, CATALOG_COUNTS } from './data/catalogMeta';
 import { NavTarget } from './data/navigation';
 import { BHARAT_GST_BILLING } from './data/relatedApps';
+import { CONTENT_LAST_REVIEWED, formatReviewedDate, SITE_TAGLINE } from './data/siteMeta';
+import { loadAdsenseScript, viewAllowsAds } from './lib/ads';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
 import { AppView, CitizenHubTab, DraftTemplateId, StatuteId } from './types/legal';
 import { buildHashRoute, parseHashRoute, syncDocumentMeta } from './utils/router';
@@ -172,6 +175,11 @@ export function App() {
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  // Google AdSense: loads only when VITE_ADSENSE_CLIENT is configured (see src/lib/ads.ts).
+  useEffect(() => {
+    loadAdsenseScript();
   }, []);
 
   const pushRoute = useCallback(
@@ -402,58 +410,100 @@ export function App() {
             </Suspense>
           </ErrorBoundary>
 
-          {/* Academic & Statutory Disclaimer + Verification Footer */}
-          <footer className="mt-8 py-6 border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
-            <div className="space-y-1">
-              <div>
-                <strong className="text-[var(--text-secondary)]">VidhiSanhita</strong> — 21 Indian Laws, 2,396 Bare-Act JSON Secs, 465 COI Articles, BNSS 2023 &amp; Citizen Draft Hub.
+          {currentView !== 'landing' && viewAllowsAds(currentView) && <AdSlot key={currentView} placement="content" lang={lang} />}
+
+          {/* 3.0 footer: brand, explore, verify & policies — with statutory disclaimer */}
+          <footer className="mt-10 pt-8 pb-6 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-6">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-2 sm:col-span-2 lg:col-span-1">
+                <div className="font-legal-serif text-lg font-bold text-gold-gradient">VidhiSanhita</div>
+                <p className="text-[var(--text-secondary)] italic font-legal-serif">{SITE_TAGLINE}</p>
+                <p>
+                  {CATALOG_COUNTS.statutes} Indian laws · {CATALOG_COUNTS.bareActUnits.toLocaleString('en-IN')} bare-act sections · {CATALOG_COUNTS.constitutionArticles} Constitution article entries · {CATALOG_COUNTS.draftTemplates} drafting templates.
+                </p>
               </div>
-              <div>
-                Educational Reference Only (Not Legal Advice) · Free Legal Aid: <strong className="text-[var(--text-secondary)]">NALSA 15100</strong> · Last Updated: <span className="font-mono-code text-[var(--accent-teal)]">Dec 2026</span>
+              <nav aria-label="Explore" className="space-y-2">
+                <div className="font-mono-code uppercase tracking-wider text-[var(--accent-teal)] text-[11px]">{lang === 'hi' ? 'देखें' : 'Explore'}</div>
+                <ul className="space-y-1.5">
+                  {(
+                    [
+                      ['reader', 'Indian Laws', 'भारतीय कानून'],
+                      ['constitution-explorer', 'Constitution', 'संविधान'],
+                      ['ai-assistant', 'VidhiAI', 'विधि AI'],
+                      ['draft-studio', 'Drafting Studio', 'प्रारूपण स्टूडियो'],
+                      ['judiciary', 'Judiciary', 'न्यायपालिका'],
+                      ['citizen-gov-hub', 'Citizen Services', 'नागरिक सेवाएँ'],
+                    ] as [AppView, string, string][]
+                  ).map(([view, en, hi]) => (
+                    <li key={view}>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate(view, view === 'reader' ? 'all' : undefined)}
+                        className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)] cursor-pointer"
+                      >
+                        {lang === 'hi' ? hi : en}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="space-y-2">
+                <div className="font-mono-code uppercase tracking-wider text-[var(--accent-teal)] text-[11px]">{lang === 'hi' ? 'सत्यापन' : 'Verify'}</div>
+                <ul className="space-y-1.5">
+                  <li>
+                    <a href="https://www.indiacode.nic.in/" target="_blank" rel="noopener noreferrer" className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)]">
+                      Verify on India Code ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a href={buildErrorReportUrl('General Statutory Feedback')} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-gold)] hover:underline underline-offset-4">
+                      Report Error / Amendment ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/abhishekagrahari307-max/Laws" target="_blank" rel="noopener noreferrer" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                      GitHub Source ↗
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div className="space-y-2">
+                <div className="font-mono-code uppercase tracking-wider text-[var(--accent-teal)] text-[11px]">{lang === 'hi' ? 'नीतियाँ व ऐप' : 'Policies & apps'}</div>
+                <ul className="space-y-1.5">
+                  <li>
+                    <a href="privacy/" className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)]">
+                      {lang === 'hi' ? 'गोपनीयता व विज्ञापन नीति' : 'Privacy & Advertising Policy'}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={BHARAT_GST_BILLING.primaryUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-teal)] hover:underline underline-offset-4">
+                      {BHARAT_GST_BILLING.en} ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={BHARAT_GST_BILLING.mirrorUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)]"
+                      aria-label={`${BHARAT_GST_BILLING.en} — GitHub Pages mirror`}
+                    >
+                      GST Billing (GitHub) ↗
+                    </a>
+                  </li>
+                </ul>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 font-medium">
-              <a
-                href="https://www.indiacode.nic.in/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)] underline-offset-4 hover:underline"
-              >
-                Verify on India Code ↗
-              </a>
-              <a
-                href={buildErrorReportUrl('General Statutory Feedback')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--accent-gold)] hover:underline underline-offset-4"
-              >
-                Report Error / Amendment ↗
-              </a>
-              <a
-                href={BHARAT_GST_BILLING.primaryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--accent-teal)] hover:underline underline-offset-4"
-              >
-                {BHARAT_GST_BILLING.en} ↗
-              </a>
-              <a
-                href={BHARAT_GST_BILLING.mirrorUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)] underline-offset-4 hover:underline"
-                aria-label={`${BHARAT_GST_BILLING.en} — GitHub Pages mirror`}
-              >
-                GST Billing (GitHub) ↗
-              </a>
-              <a
-                href="https://github.com/abhishekagrahari307-max/Laws"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline"
-              >
-                GitHub Source ↗
-              </a>
+            <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                Educational Reference Only (Not Legal Advice) · Free Legal Aid: <strong className="text-[var(--text-secondary)]">NALSA 15100</strong>
+              </div>
+              <div>
+                Last Updated:{' '}
+                <time dateTime={CONTENT_LAST_REVIEWED} className="font-mono-code text-[var(--accent-teal)]">
+                  {formatReviewedDate(CONTENT_LAST_REVIEWED)}
+                </time>
+              </div>
             </div>
           </footer>
         </main>

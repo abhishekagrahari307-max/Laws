@@ -28,6 +28,7 @@ import {
   canonicalUrl,
 } from '../../src/data/seoRoutes';
 import { CATALOG_COUNTS } from '../../src/data/catalogMeta';
+import { STATIC_PAGES } from '../../src/data/siteMeta';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -153,7 +154,18 @@ export function renderSitemap(): string {
     <changefreq>${r.path === '' ? 'weekly' : 'monthly'}</changefreq>
     <priority>${r.priority.toFixed(2)}</priority>
   </url>`
-  ).join('\n');
+  )
+    .concat(
+      STATIC_PAGES.map(
+        (p) => `  <url>
+    <loc>${SITE_ORIGIN}/${p.path}/</loc>
+    <lastmod>${CONTENT_LAST_REVIEWED}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>${p.priority.toFixed(2)}</priority>
+  </url>`
+      )
+    )
+    .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}

@@ -10,6 +10,7 @@ import {
   reachableViews,
 } from '../data/navigation';
 import { SEO_ROUTES, SITE_ORIGIN, canonicalUrl, hashForPath } from '../data/seoRoutes';
+import { STATIC_PAGES } from '../data/siteMeta';
 import { Navbar } from '../components/Navbar';
 import { MobileBottomNav, VidhiAiFab } from '../components/MobileNav';
 import type { AppView } from '../types/legal';
@@ -183,7 +184,8 @@ describe('Search & AI visibility (sitemap, llms.txt, Open Graph)', () => {
   it('sitemap lists real URLs (no #fragments) on the canonical origin', () => {
     const xml = renderSitemap();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs.length).toBe(SEO_ROUTES.length);
+    // every pre-rendered route + the static pages in public/ (privacy policy)
+    expect(locs.length).toBe(SEO_ROUTES.length + STATIC_PAGES.length);
     for (const u of locs) {
       expect(u.startsWith(`${SITE_ORIGIN}/`)).toBe(true);
       expect(u).not.toContain('#');
