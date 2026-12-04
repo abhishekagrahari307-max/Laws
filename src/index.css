@@ -734,6 +734,14 @@ html.overlay-open body {
   text-transform: uppercase;
   color: var(--text-muted);
 }
+/* CommerceHelper_Sidebar (right rail): a fixed 300px-wide unit that stays in view while reading. */
+.ad-slot--sidebar {
+  margin: 0;
+  min-height: 250px;
+}
+.ad-slot--footer {
+  min-height: 90px;
+}
 .ad-slot:has(ins[data-ad-status='unfilled']) {
   display: none;
 }

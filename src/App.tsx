@@ -9,8 +9,8 @@ import { useStudyContext } from './context/StudyContext';
 import { buildErrorReportUrl, CATALOG_COUNTS } from './data/catalogMeta';
 import { NavTarget } from './data/navigation';
 import { BHARAT_GST_BILLING } from './data/relatedApps';
-import { CONTENT_LAST_REVIEWED, formatReviewedDate, SITE_TAGLINE } from './data/siteMeta';
-import { loadAdsenseScript, viewAllowsAds } from './lib/ads';
+import { CONTENT_LAST_REVIEWED, formatReviewedDate, SITE_INFO_LINKS, SITE_TAGLINE } from './data/siteMeta';
+import { hasAdSlot, loadAdsenseScript, viewAllowsAds } from './lib/ads';
 import { useScrollProgress, useScrollReveal } from './hooks/useEffects';
 import { AppView, CitizenHubTab, DraftTemplateId, StatuteId } from './types/legal';
 import { buildHashRoute, parseHashRoute, syncDocumentMeta } from './utils/router';
@@ -176,6 +176,8 @@ export function App() {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
+
+  const showAdRail = currentView !== 'landing' && viewAllowsAds(currentView) && hasAdSlot('sidebar');
 
   // Google AdSense: loads only when VITE_ADSENSE_CLIENT is configured (see src/lib/ads.ts).
   useEffect(() => {
@@ -470,11 +472,13 @@ export function App() {
               <div className="space-y-2">
                 <div className="font-mono-code uppercase tracking-wider text-[var(--accent-teal)] text-[11px]">{lang === 'hi' ? 'नीतियाँ व ऐप' : 'Policies & apps'}</div>
                 <ul className="space-y-1.5">
-                  <li>
-                    <a href="privacy/" className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)]">
-                      {lang === 'hi' ? 'गोपनीयता व विज्ञापन नीति' : 'Privacy & Advertising Policy'}
-                    </a>
-                  </li>
+                  {SITE_INFO_LINKS.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href} className="text-[var(--text-secondary)] hover:text-[var(--accent-teal)]">
+                        {lang === 'hi' ? l.hi : l.en}
+                      </a>
+                    </li>
+                  ))}
                   <li>
                     <a href={BHARAT_GST_BILLING.primaryUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-teal)] hover:underline underline-offset-4">
                       {BHARAT_GST_BILLING.en} ↗
@@ -494,6 +498,7 @@ export function App() {
                 </ul>
               </div>
             </div>
+            {viewAllowsAds(currentView) && <AdSlot key={`footer-${currentView}`} placement="footer" lang={lang} className="!my-0" />}
             <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div>
                 Educational Reference Only (Not Legal Advice) · Free Legal Aid: <strong className="text-[var(--text-secondary)]">NALSA 15100</strong>
@@ -507,6 +512,15 @@ export function App() {
             </div>
           </footer>
         </main>
+
+        {/* CommerceHelper_Sidebar: wide screens only, reading pages only, rendered only when configured */}
+        {showAdRail && (
+          <aside className="hidden xl:block w-[300px] shrink-0 pr-6 pt-6" aria-label={lang === 'hi' ? 'विज्ञापन' : 'Advertisement'}>
+            <div className="sticky top-[7.5rem]">
+              <AdSlot key={`rail-${currentView}`} placement="sidebar" lang={lang} className="!mt-0" />
+            </div>
+          </aside>
+        )}
       </div>
 
       <MobileBottomNav

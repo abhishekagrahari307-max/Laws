@@ -21,5 +21,16 @@ export function formatReviewedDate(iso: string = CONTENT_LAST_REVIEWED, lang: 'e
 
 /** Plain static pages served from public/ (listed in sitemap.xml alongside the pre-rendered routes). */
 export const STATIC_PAGES: { path: string; title: string; priority: number }[] = [
+  { path: 'about', title: 'About VidhiSanhita', priority: 0.4 },
+  { path: 'contact', title: 'Contact Us', priority: 0.3 },
   { path: 'privacy', title: 'Privacy Policy & Advertising', priority: 0.3 },
+  { path: 'disclaimer', title: 'Disclaimer', priority: 0.3 },
+];
+
+/** Footer / policy links to the static pages above (relative: the app always runs at the site root). */
+export const SITE_INFO_LINKS: { href: string; en: string; hi: string }[] = [
+  { href: 'about/', en: 'About VidhiSanhita', hi: 'हमारे बारे में' },
+  { href: 'contact/', en: 'Contact Us', hi: 'संपर्क करें' },
+  { href: 'privacy/', en: 'Privacy & Advertising Policy', hi: 'गोपनीयता व विज्ञापन नीति' },
+  { href: 'disclaimer/', en: 'Disclaimer', hi: 'अस्वीकरण' },
 ];
