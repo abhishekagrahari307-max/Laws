@@ -618,7 +618,7 @@ ${escaped}
                   onClick={() => setDraftLang('hi')}
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
                     draftLang === 'hi'
-                      ? 'bg-[var(--accent-gold)] text-slate-950'
+                      ? 'bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)]'
                       : 'text-[var(--text-secondary)]'
                   }`}
                 >
@@ -629,7 +629,7 @@ ${escaped}
                   onClick={() => setDraftLang('en')}
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
                     draftLang === 'en'
-                      ? 'bg-[var(--accent-teal-strong)] text-white'
+                      ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)]'
                       : 'text-[var(--text-secondary)]'
                   }`}
                 >
@@ -853,7 +853,7 @@ ${escaped}
                   type="checkbox"
                   checked={isBplRti}
                   onChange={(e) => setIsBplRti(e.target.checked)}
-                  className="rounded accent-teal-600"
+                  className="rounded accent-[var(--accent-teal-strong)]"
                 />
                 <span>
                   BPL Applicant — Claim ₹0 Fee Exemption under Proviso to Section 7(5) RTI Act
@@ -922,7 +922,7 @@ ${escaped}
                 <button
                   type="button"
                   onClick={handlePrintPdf}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-teal-strong)] text-white text-xs font-semibold transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-semibold transition cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print / PDF</span>

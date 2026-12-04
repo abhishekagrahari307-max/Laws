@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { IPC_BNS_CORRECTIONS, deriveUnitStatus } from './ipcBnsCorrections.mjs';
 
 const RAW_DIR = '/tmp/raw_laws';
 const OUT_DIR = path.resolve('src/data/bareActs');
@@ -23,6 +24,11 @@ const ipcToBnsMap = {};
 const ipcToBnsList = [];
 for (const [ipcSec, val] of Object.entries(rawMapping)) {
   if (ipcSec === '_metadata' || !val || typeof val !== 'object') continue;
+  const fix = IPC_BNS_CORRECTIONS[String(ipcSec).toUpperCase()];
+  if (fix) {
+    val.bns_section = fix[0];
+    val.notes = fix[1];
+  }
   const bnsSec = String(val.bns_section || '').replace(/^BNS\s+/i, '').trim();
   ipcToBnsMap[String(ipcSec).toUpperCase()] = {
     bnsSection: bnsSec,
@@ -117,7 +123,7 @@ const constitutionArticles = rawCoi.map((item) => {
     label: artNum === '0' ? 'Preamble' : `Article ${artNum}`,
     title: cleanText(item.title),
     text: cleanText(item.description),
-    status: 'In Force',
+    status: deriveUnitStatus(`coi-art-${artNum.toLowerCase()}`, cleanText(item.description), 'In Force'),
   };
 });
 
@@ -162,7 +168,7 @@ function normalizeAct(rawArr, meta) {
       chapter: row.chapter ? `Chapter ${row.chapter}${row.chapter_title ? ` — ${cleanText(row.chapter_title)}` : ''}` : undefined,
       title,
       text,
-      status: meta.status,
+      status: meta.status === 'In Force' ? deriveUnitStatus(id, text, meta.status) : meta.status,
       replacement,
     });
   }

@@ -87,7 +87,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
                 onClick={() => setQuery(chip === query ? '' : chip)}
                 className={`font-mono-code text-xs px-2.5 py-1 rounded-lg border transition cursor-pointer ${
                   query === chip
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                 }`}
               >
@@ -121,7 +121,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
               { id: 'ALL', label: 'All Reforms' },
               { id: 'CrPC-BNSS', label: 'CrPC → BNSS' },
               { id: 'IPC-BNS', label: 'IPC → BNS' },
-              { id: 'GAZETTE-IPC-BNS', label: '86 Gazette IPC→BNS Table' },
+              { id: 'GAZETTE-IPC-BNS', label: '86-Row IPC→BNS Table' },
               { id: 'IEA-BSA', label: 'IEA → BSA' },
               { id: 'SECTORAL-REFORM', label: 'Sectoral Repeals & New Acts' },
             ] as const
@@ -132,7 +132,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
               onClick={() => setCodeFilter(tab.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
                 codeFilter === tab.id
-                  ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                  ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                   : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
               }`}
             >
@@ -253,10 +253,10 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-legal-serif text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-                Official Gazette IPC 1860 → BNS 2023 Rapid Lookup Table ({gazetteMap.length} Core Sections)
+                IPC 1860 → BNS 2023 Rapid Lookup Table ({gazetteMap.length} Core Sections)
               </h2>
               <p className="text-xs text-[var(--text-muted)]">
-                Open-source Gazette reference table covering Abetment, Conspiracy, Homicide, Hurt, Women &amp; Child Offences, Theft, Robbery, Cheating, Forgery &amp; Defamation.
+                Covers Abetment, Conspiracy, Homicide, Hurt, Women &amp; Child Offences, Theft, Robbery, Cheating, Forgery &amp; Defamation. Section numbers checked against the NCRB / BPR&amp;D IPC–BNS correspondence tables and the BNS text on India Code (last reviewed 2 Dec 2026). Always confirm the sub-section in the official text.
               </p>
             </div>
             {codeFilter !== 'GAZETTE-IPC-BNS' && (
@@ -265,7 +265,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
                 onClick={() => setCodeFilter('GAZETTE-IPC-BNS')}
                 className="text-xs font-semibold text-[var(--accent-teal)] hover:underline cursor-pointer"
               >
-                Show All {gazetteMap.length} Gazette Rows →
+                Show All {gazetteMap.length} Rows →
               </button>
             )}
           </div>
@@ -277,7 +277,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
                   <th className="py-2 pr-3">Old IPC 1860</th>
                   <th className="py-2 px-3">New BNS 2023</th>
                   <th className="py-2 px-3">Category</th>
-                  <th className="py-2 pl-3">Gazette Change Note</th>
+                  <th className="py-2 pl-3">Change Note</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">

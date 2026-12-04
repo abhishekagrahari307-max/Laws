@@ -1,5 +1,7 @@
 import { AppView, BareActUnit, DraftTemplateId, GazetteIpcBnsEntry, StatuteId } from '../types/legal';
 import { normalizeSearchQuery } from './pdfAdoptedHelpers';
+import { CATALOG_COUNTS } from '../data/catalogMeta';
+import { candidateActsFor, parseLegalReference, parseReplacement } from './aiQueryIntent';
 
 export interface QuickActionItem {
   id: string;
@@ -23,7 +25,7 @@ export const QUICK_ACTION_INDEX: QuickActionItem[] = [
     category: 'BNS/IPC',
     targetView: 'reader',
     targetStatute: 'bns',
-    targetProvisionId: 'bns-sec-318',
+    targetProvisionId: 'bns-sec-303-304-316-318-356',
     keywords: ['420', '318', 'cheating', 'fraud', 'dhokhadhadi', 'धोखाधड़ी', 'ipc 420'],
   },
   {
@@ -34,7 +36,7 @@ export const QUICK_ACTION_INDEX: QuickActionItem[] = [
     category: 'BNS/IPC',
     targetView: 'reader',
     targetStatute: 'bns',
-    targetProvisionId: 'bns-sec-103',
+    targetProvisionId: 'bns-sec-100-103-106',
     keywords: ['302', '103', 'murder', 'hatya', 'हत्या', 'lynching', 'ipc 302'],
   },
   {
@@ -98,12 +100,12 @@ export const QUICK_ACTION_INDEX: QuickActionItem[] = [
   },
   {
     id: 'qa-draft-studio',
-    title: 'Legal Drafting Studio — 125+ templates (Plaint, Notice, Deed, RTI, GST reply)',
-    hindiTitle: 'विधिक प्रारूपण स्टूडियो — 125+ टेम्पलेट (वाद, नोटिस, विलेख, RTI, GST उत्तर)',
+    title: `Legal Drafting Studio — ${CATALOG_COUNTS.draftTemplates} templates (Plaint, Notice, Deed, RTI, GST reply, State)`,
+    hindiTitle: `विधिक प्रारूपण स्टूडियो — ${CATALOG_COUNTS.draftTemplates} टेम्पलेट (वाद, नोटिस, विलेख, RTI, GST उत्तर, राज्य)`,
     subtitle: 'Editor · Hindi/English/Bilingual · DOCX & PDF · Verification',
     category: 'Draft',
     targetView: 'draft-studio',
-    keywords: ['draft', 'drafting', 'template', 'plaint', 'affidavit', 'deed', 'agreement', 'nda', 'notice', 'petition', 'docx', 'प्रारूप', 'शपथ पत्र', 'अनुबंध'],
+    keywords: ['draft', 'drafting', 'template', 'plaint', 'affidavit', 'deed', 'agreement', 'nda', 'notice', 'petition', 'docx', 'rera', 'grievance', 'bihar', 'rajasthan', 'maharashtra', 'delhi', 'प्रारूप', 'शपथ पत्र', 'अनुबंध'],
   },
   {
     id: 'qa-judiciary',
@@ -164,6 +166,8 @@ const ACT_ALIAS_MAP: Record<string, BareActUnit['actCode']> = {
   article: 'COI',
   art: 'COI',
   अनुच्छेद: 'COI',
+  anuchhed: 'COI',
+  anuched: 'COI',
   संविधान: 'COI',
   ipc: 'IPC',
   crpc: 'CRPC',
@@ -175,6 +179,7 @@ const ACT_ALIAS_MAP: Record<string, BareActUnit['actCode']> = {
   parivahan: 'MVA',
   traffic: 'MVA',
   nia: 'NIA',
+  ni: 'NIA',
   cheque: 'NIA',
   negotiable: 'NIA',
   ida: 'IDA',
@@ -213,6 +218,11 @@ export function searchBareActsSync(
     }
   }
 
+  // Act-aware number matching: "dhara 302" / "section 302" means IPC 302 (never Article 302),
+  // "BNS 318" finds the repealed IPC section whose official replacement is BNS 318.
+  const ref = actFilter === 'ALL' && targetNum ? parseLegalReference(rawQuery) : null;
+  const numberActs = ref && !hintedAct ? candidateActsFor(ref) : null;
+
   const terms = q
     .replace(/\b(section|sec|article|art|act|dhara|धारा|अनुच्छेद)\b/gi, '')
     .trim()
@@ -231,11 +241,18 @@ export function searchBareActsSync(
       score += 35;
     }
 
-    if (targetNum) {
-      if (unitNumLower === targetNum) {
-        score += 120;
-      } else if (unitNumLower.startsWith(targetNum)) {
-        score += 45;
+    if (ref?.newCode) {
+      const rep = parseReplacement(unit.replacement);
+      if (rep && rep.code === ref.newCode && rep.number === ref.number) score += 150;
+    } else if (targetNum) {
+      const actRank = numberActs ? numberActs.indexOf(unit.actCode) : 0;
+      if (actRank >= 0) {
+        const priority = numberActs ? (numberActs.length - actRank) * 4 : 0;
+        if (unitNumLower === targetNum) {
+          score += 120 + priority;
+        } else if (unitNumLower.startsWith(targetNum)) {
+          score += 45;
+        }
       }
     }
 

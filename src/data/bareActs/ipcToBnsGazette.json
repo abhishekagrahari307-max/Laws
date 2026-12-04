@@ -3,31 +3,31 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 107",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 108",
+    "newSection": "Sec. 45",
     "category": "General Exceptions & Abetment",
-    "notes": "Abetment of an offense - Definition and scope remain similar"
+    "notes": "Abetment of a thing - definition carried over"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 109",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 110",
+    "newSection": "Sec. 49",
     "category": "General Exceptions & Abetment",
-    "notes": "Punishment of abetment if the act abetted is committed"
+    "notes": "Punishment of abetment if the act abetted is committed and no express provision is made"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 141",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 189",
+    "newSection": "Sec. 189(1)",
     "category": "Offenses Against Public Tranquility",
-    "notes": "Unlawful assembly - Definition substantially similar"
+    "notes": "Unlawful assembly - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 144",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 192",
+    "newSection": "Sec. 189(4)",
     "category": "Offenses Against Public Tranquility",
     "notes": "Joining unlawful assembly armed with deadly weapon"
   },
@@ -35,39 +35,39 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 147",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 195",
+    "newSection": "Sec. 191(2)",
     "category": "Offenses Against Public Tranquility",
-    "notes": "Rioting - Punishment remains similar"
+    "notes": "Punishment for rioting - up to 2 years, or fine, or both"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 148",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 196",
+    "newSection": "Sec. 191(3)",
     "category": "Offenses Against Public Tranquility",
-    "notes": "Rioting armed with deadly weapon - Enhanced provisions"
+    "notes": "Rioting armed with deadly weapon - up to 5 years, or fine, or both"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 166",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 220",
+    "newSection": "Sec. 198",
     "category": "Offenses by Public Servants",
-    "notes": "Public servant disobeying law with intent to cause injury"
+    "notes": "Public servant disobeying law with intent to cause injury to any person"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 167",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 221",
+    "newSection": "Sec. 201",
     "category": "Offenses by Public Servants",
-    "notes": "Public servant framing incorrect document"
+    "notes": "Public servant framing an incorrect document with intent to cause injury"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 168",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 222",
+    "newSection": "Sec. 202",
     "category": "Offenses by Public Servants",
     "notes": "Public servant unlawfully engaging in trade"
   },
@@ -171,9 +171,9 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 302",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 103",
+    "newSection": "Sec. 103(1)",
     "category": "Offenses Against Human Body",
-    "notes": "Punishment for murder - Death or life imprisonment; enhanced for certain categories"
+    "notes": "Punishment for murder - death or imprisonment for life, and fine; group murder on specified grounds in 103(2)"
   },
   {
     "oldAct": "IPC 1860",
@@ -219,49 +219,49 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 320",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 115",
+    "newSection": "Sec. 116",
     "category": "Offenses Against Human Body",
-    "notes": "Grievous hurt - Eight types listed similar to IPC"
+    "notes": "Grievous hurt - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 321",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 116",
+    "newSection": "Sec. 115(1)",
     "category": "Offenses Against Human Body",
-    "notes": "Voluntarily causing hurt"
+    "notes": "Voluntarily causing hurt - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 323",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 118",
+    "newSection": "Sec. 115(2)",
     "category": "Offenses Against Human Body",
-    "notes": "Punishment for voluntarily causing hurt - Up to 1 year or fine up to Rs 10,000"
+    "notes": "Punishment for voluntarily causing hurt - up to 1 year, or fine up to Rs 10,000, or both"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 324",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 119",
+    "newSection": "Sec. 118(1)",
     "category": "Offenses Against Human Body",
-    "notes": "Voluntarily causing hurt by dangerous weapons - Up to 3 years"
+    "notes": "Voluntarily causing hurt by dangerous weapons or means - up to 3 years, or fine up to Rs 20,000, or both"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 325",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 120",
+    "newSection": "Sec. 117(2)",
     "category": "Offenses Against Human Body",
-    "notes": "Voluntarily causing grievous hurt - Up to 7 years and fine"
+    "notes": "Voluntarily causing grievous hurt - up to 7 years and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 326",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 121",
+    "newSection": "Sec. 118(2)",
     "category": "Offenses Against Human Body",
-    "notes": "Grievous hurt by dangerous weapons - Up to 10 years and fine"
+    "notes": "Grievous hurt by dangerous weapons or means - life, or 1 to 10 years, and fine"
   },
   {
     "oldAct": "IPC 1860",
@@ -269,31 +269,31 @@
     "newAct": "BNS 2023",
     "newSection": "Sec. 74",
     "category": "Offenses Against Women",
-    "notes": "Assault or criminal force to woman with intent to outrage modesty - Punishment enhanced to 1-5 years"
+    "notes": "Assault or criminal force to woman with intent to outrage her modesty - 1 to 5 years and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 359",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 135",
+    "newSection": "Sec. 137(1)",
     "category": "Offenses Against Human Body",
-    "notes": "Kidnapping - Two types: from India and from lawful guardianship"
+    "notes": "Kidnapping - definition (from India / from lawful guardianship)"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 363",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 137",
+    "newSection": "Sec. 137(2)",
     "category": "Offenses Against Human Body",
-    "notes": "Punishment for kidnapping - Up to 7 years and fine"
+    "notes": "Punishment for kidnapping - up to 7 years and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 366",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 139",
+    "newSection": "Sec. 87",
     "category": "Offenses Against Women",
-    "notes": "Kidnapping woman to compel marriage - Up to 10 years and fine"
+    "notes": "Kidnapping, abducting or inducing woman to compel her marriage - up to 10 years and fine"
   },
   {
     "oldAct": "IPC 1860",
@@ -317,47 +317,47 @@
     "newAct": "BNS 2023",
     "newSection": "Sec. 64",
     "category": "Offenses Against Women",
-    "notes": "Punishment for rape - Minimum 10 years, may extend to life; death for repeat offenders"
+    "notes": "Punishment for rape - minimum 10 years, may extend to imprisonment for life, and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 377",
     "newAct": "BNS 2023",
-    "newSection": "Sec. Decriminalized",
+    "newSection": "Omitted / Merged",
     "category": "Decriminalized",
-    "notes": "Unnatural offenses - Consensual acts between adults decriminalized per Supreme Court; non-consensual acts covered under other sections"
+    "notes": "Not retained in BNS - consensual acts between adults were already decriminalised (Navtej Singh Johar, 2018)"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 378",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 303",
+    "newSection": "Sec. 303(1)",
     "category": "Offenses Against Property",
-    "notes": "Theft - Definition similar, value-based punishment tiers added"
+    "notes": "Theft - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 379",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 305",
+    "newSection": "Sec. 303(2)",
     "category": "Offenses Against Property",
-    "notes": "Punishment for theft - Up to 3 years or fine or both"
+    "notes": "Punishment for theft - up to 3 years, or fine, or both; community service for first-time theft under Rs 5,000 on restitution"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 380",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 306",
+    "newSection": "Sec. 305",
     "category": "Offenses Against Property",
-    "notes": "Theft in dwelling house - Up to 7 years and fine"
+    "notes": "Theft in a dwelling house, means of transportation or place of worship - up to 7 years and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 384",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 308",
+    "newSection": "Sec. 308(2)",
     "category": "Offenses Against Property",
-    "notes": "Extortion - Punishment up to 3 years or fine or both"
+    "notes": "Punishment for extortion - up to 7 years, or fine, or both"
   },
   {
     "oldAct": "IPC 1860",
@@ -371,145 +371,145 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 392",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 311",
+    "newSection": "Sec. 309(4)",
     "category": "Offenses Against Property",
-    "notes": "Punishment for robbery - Up to 10 years and fine"
+    "notes": "Punishment for robbery - up to 10 years (14 years on highway between sunset and sunrise) and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 395",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 310",
+    "newSection": "Sec. 310(2)",
     "category": "Offenses Against Property",
-    "notes": "Dacoity - Five or more persons committing robbery"
+    "notes": "Punishment for dacoity - imprisonment for life, or up to 10 years, and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 397",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 312",
+    "newSection": "Sec. 311",
     "category": "Offenses Against Property",
-    "notes": "Robbery or dacoity with attempt to cause death - Minimum 7 years"
+    "notes": "Robbery or dacoity with attempt to cause death or grievous hurt - minimum 7 years"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 405",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 315",
+    "newSection": "Sec. 316(1)",
     "category": "Criminal Breach of Trust",
-    "notes": "Criminal breach of trust - Definition retained"
+    "notes": "Criminal breach of trust - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 406",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 316",
+    "newSection": "Sec. 316(2)",
     "category": "Criminal Breach of Trust",
-    "notes": "Punishment for criminal breach of trust - Up to 3 years or fine or both"
+    "notes": "Punishment for criminal breach of trust - up to 5 years, or fine, or both"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 409",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 317",
+    "newSection": "Sec. 316(5)",
     "category": "Criminal Breach of Trust",
-    "notes": "Criminal breach of trust by public servant - Up to 10 years and fine"
+    "notes": "Criminal breach of trust by public servant, banker, merchant or agent - life, or up to 10 years, and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 415",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 318",
+    "newSection": "Sec. 318(1)",
     "category": "Cheating",
-    "notes": "Cheating - Definition includes inducing delivery of property or consent"
+    "notes": "Cheating - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 417",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 319",
+    "newSection": "Sec. 318(2)",
     "category": "Cheating",
-    "notes": "Punishment for cheating - Up to 1 year or fine or both"
+    "notes": "Punishment for cheating - up to 3 years, or fine, or both"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 420",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 318",
+    "newSection": "Sec. 318(4)",
     "category": "Cheating",
-    "notes": "Cheating and dishonestly inducing delivery of property - Up to 7 years and fine; commonly invoked section for fraud cases"
+    "notes": "Cheating and dishonestly inducing delivery of property - up to 7 years and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 463",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 336",
+    "newSection": "Sec. 336(1)",
     "category": "Offenses Relating to Documents",
-    "notes": "Forgery - Making false document with intent to cause damage"
+    "notes": "Forgery - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 465",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 338",
+    "newSection": "Sec. 336(2)",
     "category": "Offenses Relating to Documents",
-    "notes": "Punishment for forgery - Up to 2 years or fine or both"
+    "notes": "Punishment for forgery - up to 2 years, or fine, or both"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 467",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 340",
+    "newSection": "Sec. 338",
     "category": "Offenses Relating to Documents",
-    "notes": "Forgery of valuable security - Up to 10 years and fine"
+    "notes": "Forgery of valuable security, will, etc. - imprisonment for life, or up to 10 years, and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 468",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 341",
+    "newSection": "Sec. 336(3)",
     "category": "Offenses Relating to Documents",
-    "notes": "Forgery for purpose of cheating - Up to 7 years and fine"
+    "notes": "Forgery for purpose of cheating - up to 7 years and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 471",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 344",
+    "newSection": "Sec. 340(2)",
     "category": "Offenses Relating to Documents",
-    "notes": "Using forged document as genuine"
+    "notes": "Using as genuine a forged document or electronic record"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 494",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 82",
+    "newSection": "Sec. 82(1)",
     "category": "Offenses Relating to Marriage",
-    "notes": "Bigamy - Marrying again during lifetime of spouse; up to 7 years"
+    "notes": "Marrying again during lifetime of husband or wife - up to 7 years and fine"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 499",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 356",
+    "newSection": "Sec. 356(1)",
     "category": "Defamation",
-    "notes": "Defamation - Definition and exceptions similar"
+    "notes": "Defamation - definition and exceptions"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 500",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 357",
+    "newSection": "Sec. 356(2)",
     "category": "Defamation",
-    "notes": "Punishment for defamation - Up to 2 years or fine or both"
+    "notes": "Punishment for defamation - simple imprisonment up to 2 years, or fine, or both, or community service"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 503",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 351",
+    "newSection": "Sec. 351(1)",
     "category": "Criminal Intimidation",
-    "notes": "Criminal intimidation - Threat to cause injury"
+    "notes": "Criminal intimidation - definition"
   },
   {
     "oldAct": "IPC 1860",
@@ -523,9 +523,9 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 506",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 351",
+    "newSection": "Sec. 351(2) & 351(3)",
     "category": "Criminal Intimidation",
-    "notes": "Criminal intimidation - Up to 2 years or fine; 7 years for death/grievous hurt threats"
+    "notes": "Punishment for criminal intimidation - up to 2 years; up to 7 years if threat is to cause death or grievous hurt, etc."
   },
   {
     "oldAct": "IPC 1860",
@@ -547,15 +547,15 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 120A",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 61",
+    "newSection": "Sec. 61(1)",
     "category": "Criminal Conspiracy",
-    "notes": "Criminal conspiracy - Definition retained with similar scope"
+    "notes": "Criminal conspiracy - definition"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 120B",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 62",
+    "newSection": "Sec. 61(2)",
     "category": "Criminal Conspiracy",
     "notes": "Punishment for criminal conspiracy"
   },
@@ -571,9 +571,9 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 153A",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 197",
+    "newSection": "Sec. 196",
     "category": "Offenses Against Public Tranquility",
-    "notes": "Promoting enmity between groups on grounds of religion, race, etc."
+    "notes": "Promoting enmity between different groups on grounds of religion, race, place of birth, language, etc."
   },
   {
     "oldAct": "IPC 1860",
@@ -595,9 +595,9 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 228A",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 73",
+    "newSection": "Sec. 72",
     "category": "Offenses Against Women",
-    "notes": "Disclosure of identity of victim of certain offenses - Protection enhanced"
+    "notes": "Disclosure of identity of victim of certain offences"
   },
   {
     "oldAct": "IPC 1860",
@@ -611,9 +611,9 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 304A",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 106",
+    "newSection": "Sec. 106(1)",
     "category": "Offenses Against Human Body",
-    "notes": "Death by negligence - Punishment enhanced, includes specific provisions for medical negligence"
+    "notes": "Causing death by negligence - up to 5 years and fine (registered medical practitioner: up to 2 years)"
   },
   {
     "oldAct": "IPC 1860",
@@ -621,7 +621,7 @@
     "newAct": "BNS 2023",
     "newSection": "Sec. 80",
     "category": "Offenses Against Women",
-    "notes": "Dowry death - Minimum punishment increased to 7 years"
+    "notes": "Dowry death - minimum 7 years, may extend to imprisonment for life"
   },
   {
     "oldAct": "IPC 1860",
@@ -667,17 +667,17 @@
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 376AB",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 65",
+    "newSection": "Sec. 65(2)",
     "category": "Offenses Against Women",
-    "notes": "Rape of woman under 12 - Minimum 20 years, may extend to death"
+    "notes": "Rape of woman under 12 years of age - minimum 20 years, may extend to life or death"
   },
   {
     "oldAct": "IPC 1860",
     "oldSection": "Sec. 376D",
     "newAct": "BNS 2023",
-    "newSection": "Sec. 70",
+    "newSection": "Sec. 70(1)",
     "category": "Offenses Against Women",
-    "notes": "Gang rape - Minimum 20 years to life imprisonment"
+    "notes": "Gang rape - minimum 20 years, may extend to imprisonment for life (remainder of natural life)"
   },
   {
     "oldAct": "IPC 1860",

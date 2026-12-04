@@ -1,3 +1,5 @@
+import { useHandoff } from '../hooks/useHandoff';
+import { CONSTITUTION_TABS, type ConstitutionTab } from '../data/homeData';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, Compass, ScrollText, Search } from 'lucide-react';
 import {
@@ -18,9 +20,12 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
   lang,
   onNavigate,
 }) => {
+  const wantedTab = useHandoff('constitution-tab');
   const [tab, setTab] = useState<
     'preamble' | 'articles-json' | 'parts' | 'schedules' | 'amendments'
-  >('preamble');
+  >(() =>
+    wantedTab && (CONSTITUTION_TABS as readonly string[]).includes(wantedTab) ? (wantedTab as ConstitutionTab) : 'preamble'
+  );
   const [allArticles, setAllArticles] = useState<BareActUnit[]>([]);
   const [artQuery, setArtQuery] = useState('');
   const [expandedArtId, setExpandedArtId] = useState<string | null>('coi-art-21');
@@ -56,7 +61,7 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
         <button
           type="button"
           onClick={() => onNavigate('reader', 'constitution')}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-semibold shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-semibold shrink-0 cursor-pointer"
         >
           <BookOpen className="w-4 h-4" />
           <span>{lang === 'hi' ? 'प्रमुख अनुच्छेद पढ़ें' : 'Read Landmark Articles'}</span>
@@ -267,7 +272,7 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
                     onClick={() => setArtQuery(artQuery === num ? '' : num)}
                     className={`font-mono-code text-[11px] px-2.5 py-1 rounded-lg border cursor-pointer transition ${
                       artQuery === num
-                        ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                        ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                         : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                     }`}
                   >

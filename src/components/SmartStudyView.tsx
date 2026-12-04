@@ -315,7 +315,7 @@ export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
                 onClick={() => setSelectedId(item.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border shrink-0 ${
                   active
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-lg'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-lg'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                 }`}
               >
@@ -351,7 +351,7 @@ export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
             <button
               type="button"
               onClick={handleDownloadPoster}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs sm:text-sm font-bold shadow-md hover:opacity-95 transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] text-xs sm:text-sm font-bold shadow-md hover:opacity-95 transition cursor-pointer"
             >
               {downloaded ? (
                 <>
@@ -368,10 +368,10 @@ export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
           </div>
         </div>
 
-        <div className="rounded-3xl p-5 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 border-2 border-slate-700 shadow-2xl space-y-6">
+        <div className="rounded-3xl p-5 sm:p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-[#0b1430] border-2 border-slate-700 shadow-2xl space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
             <div>
-              <div className="text-[11px] font-mono-code uppercase tracking-widest text-teal-300 font-bold">
+              <div className="text-[11px] font-mono-code uppercase tracking-widest text-amber-300 font-bold">
                 ONE-GLANCE STICKY NOTES WALL · 6 CORE POINTS IN ONE FRAME
               </div>
               <h3 className="font-legal-serif text-xl sm:text-2xl font-bold text-white mt-0.5">
@@ -445,7 +445,7 @@ export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
           ))}
         </div>
 
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-teal-500/10 to-transparent border border-[var(--accent-gold)]/40 space-y-2">
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-yellow-500/10 to-transparent border border-[var(--accent-gold)]/40 space-y-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-gold)] uppercase tracking-wider">
             <Lightbulb className="w-4 h-4" />
             <span>{chapter.easyExplanation.realLifeStoryTitle}</span>
@@ -521,7 +521,7 @@ export const SmartStudyView: React.FC<SmartStudyViewProps> = ({ lang }) => {
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[var(--accent-teal-strong)] text-white font-mono-code text-xs font-bold">
+                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] font-mono-code text-xs font-bold">
                     Exam Point #{item.pointNumber}
                   </span>
                   <Brain className="w-4 h-4 text-[var(--accent-gold)]" />

@@ -4,225 +4,258 @@
     <loc>https://vidhisanhita-indian-laws.vercel.app/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <priority>1.00</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/constitution</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/constitution-explorer/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/bnss</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/mapper/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/bns</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/comparisons/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.60</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/bsa</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/cases/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/contract</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/judiciary/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/soga</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/citizen-gov-hub/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/partnership</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/citizen-gov-hub/states/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/companies</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/railway-parivahan/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/nia</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/draft-studio/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/drafts/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/ai-assistant/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/dictionary/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/maxims/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/smart-study/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/flashcards/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/mcq/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/constitution/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/bnss/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/consumer-rti-cyber</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/bns/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/railway</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/bsa/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/parivahan</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/contract/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/aviation</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/soga/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/maritime</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/banking</loc>
-    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/admin-gov</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/partnership/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/property</loc>
-    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/family</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/companies/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/cyber-ip</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/nia/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/health-medical</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/property/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/reader/env-edu-labour</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/smart-study</loc>
-    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/ai-assistant</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/family/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/railway-parivahan</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/railway/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/citizen-gov-hub</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/mapper</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/constitution-explorer</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/cases</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/comparisons</loc>
-    <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/dictionary</loc>
-    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/maxims</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/parivahan/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/flashcards</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/aviation/</loc>
     <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/mcq</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/maritime/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/draft-studio</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/banking/</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/judiciary</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/cyber-ip/</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/drafts</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/health-medical/</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/drafts/rti</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/env-edu-labour/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/drafts/cheque138</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/consumer-rti-cyber/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/drafts/cyber1930</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/reader/admin-gov/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.9</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/drafts/consumer</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/about/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.85</priority>
+    <changefreq>yearly</changefreq>
+    <priority>0.40</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/drafts/zerofir</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/contact/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.85</priority>
+    <changefreq>yearly</changefreq>
+    <priority>0.30</priority>
   </url>
   <url>
-    <loc>https://vidhisanhita-indian-laws.vercel.app/#/drafts/rent</loc>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/privacy/</loc>
     <lastmod>2026-12-02</lastmod>
-    <priority>0.85</priority>
+    <changefreq>yearly</changefreq>
+    <priority>0.30</priority>
+  </url>
+  <url>
+    <loc>https://vidhisanhita-indian-laws.vercel.app/disclaimer/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.30</priority>
   </url>
 </urlset>

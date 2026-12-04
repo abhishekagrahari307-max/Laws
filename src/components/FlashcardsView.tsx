@@ -186,7 +186,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       aria-pressed={mode === value}
       className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
         mode === value
-          ? 'bg-[var(--accent-teal-strong)] text-white shadow-md'
+          ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] shadow-md'
           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
       }`}
     >
@@ -258,7 +258,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               onClick={() => selectTopic('all')}
               className={`snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition ${
                 subject === 'all'
-                  ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                  ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                   : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
               }`}
             >
@@ -602,7 +602,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setOnlyUnmastered(false)}
-                  className="px-4 py-2 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-semibold cursor-pointer"
                 >
                   {lang === 'hi' ? 'सभी कार्ड दिखाएँ' : 'Show Full Deck'}
                 </button>

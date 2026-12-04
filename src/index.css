@@ -1,58 +1,97 @@
 @import "tailwindcss";
+@import "./styles/fonts.css";
 
+/*
+ * VidhiSanhita 3.0 design system — "Sovereign Navy & Gold".
+ * Deep Navy / Midnight Blue surfaces, Metallic Gold + Saffron accents, white / soft-grey text.
+ * NOTE: the legacy token names (--accent-teal*, --accent-gold*) are kept so every existing module
+ * re-skins from one place: --accent-teal* now carries the primary METALLIC GOLD accent and
+ * --accent-gold* carries the secondary SAFFRON accent. New code should prefer the --brand-* aliases.
+ */
 :root,
 html[data-theme="dark"] {
-  --bg-primary: #070b14;
-  --bg-secondary: #0c1322;
-  --bg-elevated: rgba(10, 16, 30, 0.94);
-  --bg-header: rgba(7, 11, 20, 0.96);
-  --bg-card: rgba(15, 23, 42, 0.78);
-  --bg-card-solid: #10192d;
-  --bg-card-hover: rgba(22, 34, 60, 0.9);
-  --bg-input: rgba(10, 16, 30, 0.88);
-  --border-subtle: rgba(148, 163, 184, 0.15);
-  --border-strong: rgba(45, 212, 191, 0.36);
-  --text-primary: #f5f2eb;
-  --text-secondary: #c5d0e3;
-  --text-muted: #94a3b8;
-  --accent-teal: #2dd4bf;
-  --accent-teal-strong: #14b8a6;
-  --accent-teal-soft: rgba(45, 212, 191, 0.13);
-  --accent-gold: #f59e0b;
-  --accent-gold-soft: rgba(245, 158, 11, 0.14);
+  color-scheme: dark;
+  --bg-primary: #050b1a;
+  --bg-secondary: #0b1430;
+  --bg-elevated: rgba(8, 15, 36, 0.95);
+  --bg-header: rgba(5, 11, 26, 0.9);
+  --bg-card: rgba(17, 28, 58, 0.62);
+  --bg-card-solid: #0f1a37;
+  --bg-card-hover: rgba(24, 38, 76, 0.78);
+  --bg-input: rgba(7, 14, 33, 0.86);
+  --border-subtle: rgba(148, 163, 214, 0.14);
+  --border-strong: rgba(227, 189, 90, 0.42);
+  --text-primary: #f5f3ec;
+  --text-secondary: #c9d1e4;
+  --text-muted: #9aa6c4;
+  --text-on-accent: #0a1226;
+  --accent-teal: #e3bd5a;
+  --accent-teal-strong: #d4af37;
+  --accent-teal-soft: rgba(227, 189, 90, 0.12);
+  --accent-gold: #ff9f43;
+  --accent-gold-strong: #ff9f43;
+  --accent-gold-soft: rgba(255, 159, 67, 0.13);
   --accent-crimson: #fb7185;
   --accent-crimson-soft: rgba(251, 113, 133, 0.14);
-  --shadow-elevated: 0 18px 44px -15px rgba(2, 6, 23, 0.75);
-  --orb-1: rgba(20, 184, 166, 0.22);
-  --orb-2: rgba(245, 158, 11, 0.15);
-  --orb-3: rgba(56, 189, 248, 0.14);
+  --shadow-elevated: 0 18px 44px -16px rgba(1, 4, 15, 0.8);
+  --orb-1: rgba(212, 175, 55, 0.2);
+  --orb-2: rgba(255, 153, 51, 0.13);
+  --orb-3: rgba(59, 91, 219, 0.2);
+  /* 3.0 brand aliases */
+  --brand-navy: #050b1a;
+  --brand-midnight: #0b1430;
+  --brand-gold: var(--accent-teal);
+  --brand-gold-strong: var(--accent-teal-strong);
+  --brand-saffron: var(--accent-gold);
+  --gold-gradient: linear-gradient(135deg, #f7dc8a 0%, #e3bd5a 32%, #c9a227 64%, #a8821c 100%);
+  --saffron-gradient: linear-gradient(135deg, #ffc27a 0%, #ff9f43 45%, #f07c1a 100%);
+  --hero-gradient: radial-gradient(1200px 600px at 12% -10%, rgba(212, 175, 55, 0.14), transparent 60%),
+    radial-gradient(900px 520px at 100% 0%, rgba(59, 91, 219, 0.16), transparent 62%);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --nav-active-bg: rgba(227, 189, 90, 0.12);
+  --bg-panel: #0b1430;
 }
 
 html[data-theme="light"] {
-  --bg-primary: #faf7f0;
-  --bg-secondary: #f2ede2;
-  --bg-elevated: rgba(255, 253, 248, 0.95);
-  --bg-header: rgba(250, 247, 240, 0.97);
-  --bg-card: rgba(255, 253, 249, 0.92);
+  color-scheme: light;
+  --bg-primary: #f8f5ee;
+  --bg-secondary: #efe9dc;
+  --bg-elevated: rgba(255, 253, 248, 0.96);
+  --bg-header: rgba(248, 245, 238, 0.92);
+  --bg-card: rgba(255, 253, 249, 0.86);
   --bg-card-solid: #fffdf9;
-  --bg-card-hover: rgba(255, 255, 255, 0.99);
+  --bg-card-hover: rgba(255, 255, 255, 0.98);
   --bg-input: #ffffff;
-  --border-subtle: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(13, 148, 136, 0.38);
-  --text-primary: #121926;
-  --text-secondary: #334155;
-  --text-muted: #475569;
-  --accent-teal: #0f766e;
-  --accent-teal-strong: #0d9488;
-  --accent-teal-soft: rgba(13, 148, 136, 0.1);
-  --accent-gold: #b45309;
-  --accent-gold-soft: rgba(180, 83, 9, 0.11);
+  --border-subtle: rgba(11, 20, 48, 0.12);
+  --border-strong: rgba(124, 94, 14, 0.4);
+  --text-primary: #0b1430;
+  --text-secondary: #3a4664;
+  --text-muted: #56607a;
+  --text-on-accent: #0a1226;
+  --accent-teal: #7c5e0e;
+  --accent-teal-strong: #c9a227;
+  --accent-teal-soft: rgba(201, 162, 39, 0.13);
+  --accent-gold: #a3470a;
+  --accent-gold-strong: #f58a2a;
+  --accent-gold-soft: rgba(240, 124, 26, 0.12);
   --accent-crimson: #be123c;
   --accent-crimson-soft: rgba(190, 18, 60, 0.1);
-  --shadow-elevated: 0 16px 38px -16px rgba(15, 23, 42, 0.12);
-  --orb-1: rgba(13, 148, 136, 0.14);
-  --orb-2: rgba(217, 119, 6, 0.12);
-  --orb-3: rgba(14, 116, 144, 0.1);
+  --shadow-elevated: 0 16px 38px -18px rgba(11, 20, 48, 0.2);
+  --orb-1: rgba(201, 162, 39, 0.16);
+  --orb-2: rgba(240, 124, 26, 0.1);
+  --orb-3: rgba(59, 91, 219, 0.08);
+  --brand-navy: #0b1430;
+  --brand-midnight: #16224a;
+  --brand-gold: var(--accent-teal);
+  --brand-gold-strong: var(--accent-teal-strong);
+  --brand-saffron: var(--accent-gold);
+  --gold-gradient: linear-gradient(135deg, #f3d77e 0%, #dcb648 34%, #c9a227 66%, #a8821c 100%);
+  --saffron-gradient: linear-gradient(135deg, #ffb866 0%, #f58a2a 50%, #d9650b 100%);
+  --hero-gradient: radial-gradient(1200px 600px at 12% -10%, rgba(201, 162, 39, 0.14), transparent 60%),
+    radial-gradient(900px 520px at 100% 0%, rgba(59, 91, 219, 0.08), transparent 62%);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --nav-active-bg: rgba(201, 162, 39, 0.14);
+  --bg-panel: #fffdf9;
 }
 
 *,
@@ -70,14 +109,22 @@ html[data-theme="light"] {
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--bg-primary);
   color: var(--text-primary);
   overflow-x: clip;
 }
 
+:root {
+  --font-sans: 'Inter Variable', 'Noto Sans Devanagari Variable', 'Inter', 'Noto Sans Devanagari', -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Playfair Display Variable', 'Noto Serif Devanagari Variable', 'Playfair Display',
+    'Noto Serif Devanagari', Georgia, Cambria, 'Times New Roman', serif;
+  --font-hindi: 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', 'Inter Variable', sans-serif;
+}
+
 .font-hindi {
-  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-hindi);
   line-height: 1.7;
   overflow-wrap: break-word;
 }
@@ -93,13 +140,17 @@ body {
   transition: background-color 0.22s ease, color 0.22s ease;
 }
 
-.font-legal-serif {
-  font-family: Georgia, Cambria, 'Times New Roman', serif;
+/* Headings: Playfair Display for Latin, Noto Serif Devanagari for Hindi (Playfair has no Devanagari glyphs). */
+.font-legal-serif,
+.font-display {
+  font-family: var(--font-display);
   overflow-wrap: break-word;
+  letter-spacing: -0.01em;
 }
 
 .font-mono-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Noto Sans Devanagari Variable',
+    'Noto Sans Devanagari', monospace;
 }
 
 a:focus-visible,
@@ -133,8 +184,8 @@ textarea:focus-visible {
   left: 0;
   height: 3px;
   z-index: 100;
-  background: linear-gradient(90deg, #14b8a6 0%, #2dd4bf 55%, #f59e0b 100%);
-  box-shadow: 0 0 12px rgba(45, 212, 191, 0.6);
+  background: linear-gradient(90deg, #a8821c 0%, #e3bd5a 50%, #ff9f43 100%);
+  box-shadow: 0 0 12px rgba(227, 189, 90, 0.55);
   transition: width 0.08s linear;
   pointer-events: none;
 }
@@ -156,7 +207,9 @@ textarea:focus-visible {
 }
 
 .glass-card {
-  background: var(--bg-card);
+  background:
+    linear-gradient(180deg, var(--glass-highlight), transparent 38%),
+    var(--bg-card);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
@@ -167,7 +220,9 @@ textarea:focus-visible {
 
 .glass-card:hover {
   border-color: var(--border-strong);
-  background: var(--bg-card-hover);
+  background:
+    linear-gradient(180deg, var(--glass-highlight), transparent 38%),
+    var(--bg-card-hover);
 }
 
 /* 3D Perspective Tilt Layer (Desktop hover only; smooth static on touch phones) */
@@ -188,7 +243,7 @@ textarea:focus-visible {
   opacity: var(--glare-opacity, 0);
   background: radial-gradient(
     420px circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(45, 212, 191, 0.13),
+    rgba(227, 189, 90, 0.14),
     transparent 65%
   );
   transition: opacity 0.25s ease;
@@ -301,19 +356,421 @@ textarea:focus-visible {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(45, 212, 191, 0.45);
+  background: rgba(227, 189, 90, 0.5);
+}
+
+/* ───────────── VidhiSanhita 3.0 components ───────────── */
+
+/* Metallic gold gradient text for display headings */
+.text-gold-gradient {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 3D gradient buttons: layered highlight + bevel + drop shadow; press sinks the button. */
+.btn-3d,
+.btn-3d-saffron {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  font-weight: 700;
+  color: var(--text-on-accent);
+  background: var(--gold-gradient);
+  border: 1px solid rgba(255, 236, 179, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 0 rgba(120, 84, 10, 0.35),
+    0 6px 0 -1px rgba(120, 84, 10, 0.55),
+    0 14px 26px -10px rgba(212, 175, 55, 0.55);
+  transform: translateY(0);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.18s ease;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-3d-saffron {
+  background: var(--saffron-gradient);
+  border-color: rgba(255, 214, 170, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(140, 60, 0, 0.35),
+    0 6px 0 -1px rgba(140, 60, 0, 0.5),
+    0 14px 26px -10px rgba(255, 153, 51, 0.5);
+}
+.btn-3d:hover,
+.btn-3d-saffron:hover {
+  filter: brightness(1.06) saturate(1.05);
+  transform: translateY(-1px);
+}
+.btn-3d:active,
+.btn-3d-saffron:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(120, 84, 10, 0.3),
+    0 2px 0 -1px rgba(120, 84, 10, 0.55),
+    0 6px 14px -8px rgba(212, 175, 55, 0.5);
+}
+.btn-3d:disabled,
+.btn-3d-saffron:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Glass secondary button that pairs with .btn-3d */
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, var(--glass-highlight), transparent), var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-glass:hover {
+  border-color: var(--border-strong);
+}
+.btn-glass:active {
+  transform: translateY(1px);
+}
+
+/* Brand mark tile in header */
+.brand-mark {
+  background: var(--gold-gradient);
+  color: var(--text-on-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 8px 20px -10px rgba(212, 175, 55, 0.7);
+}
+
+/* Desktop primary nav link (row 2 of the header) */
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 2.25rem;
+  padding: 0 0.7rem;
+  border-radius: 0.625rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color 0.16s ease, background-color 0.16s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-link:hover,
+.nav-link[aria-expanded='true'] {
+  color: var(--text-primary);
+  background: var(--bg-card-hover);
+}
+.nav-link[data-active='true'] {
+  color: var(--accent-teal);
+  background: var(--nav-active-bg);
+}
+.nav-link[data-active='true']::after {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: -0.32rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold-gradient);
+}
+
+/* Mega menu + popover entrance */
+@keyframes megaIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mega-panel {
+  animation: megaIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Opaque on purpose: nested inside the blurred header, a translucent panel would let page text bleed through. */
+  background:
+    linear-gradient(180deg, var(--glass-highlight), transparent 30%),
+    var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 30px 60px -24px rgba(1, 4, 15, 0.65);
+}
+.mega-link {
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.mega-link:hover,
+.mega-link:focus-visible {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+}
+
+/* Full-screen overlays (mobile search) */
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.overlay-in {
+  animation: overlayIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mobile bottom navigation */
+.bottom-nav {
+  background:
+    linear-gradient(180deg, var(--glass-highlight), transparent 60%),
+    var(--bg-header);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-top: 1px solid var(--border-subtle);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -10px 30px -18px rgba(1, 4, 15, 0.7);
+}
+.bottom-nav-item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 3.5rem;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+.bottom-nav-item[data-active='true'] {
+  color: var(--accent-teal);
+}
+.bottom-nav-item[data-active='true']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--gold-gradient);
+}
+
+/* Floating VidhiAI action button (sits above the bottom nav) */
+@keyframes fabGlow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 10px 24px -8px rgba(212, 175, 55, 0.65),
+      0 0 0 0 rgba(227, 189, 90, 0.45);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 10px 24px -8px rgba(212, 175, 55, 0.65),
+      0 0 0 10px rgba(227, 189, 90, 0);
+  }
+}
+.vidhi-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 35;
+  background: var(--gold-gradient);
+  color: var(--text-on-accent);
+  border: 1px solid rgba(255, 236, 179, 0.6);
+  animation: fabGlow 2.8s ease-in-out infinite;
+  transition: transform 0.14s ease;
+}
+.vidhi-fab:active {
+  transform: scale(0.94);
+}
+
+/* Main content clears the fixed mobile bottom nav */
+.pb-bottom-nav {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  .pb-bottom-nav {
+    padding-bottom: 0;
+  }
+}
+
+/* Lock page scroll while a full-screen overlay is open */
+html.overlay-open,
+html.overlay-open body {
+  overflow: hidden;
+}
+
+/* Pre-rendered crawlable page body (replaced by React on load; also what no-JS crawlers & AI bots read) */
+.seo-prerender {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.seo-prerender h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0.75rem 0 0.25rem;
+}
+.seo-prerender h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text-primary);
+  margin: 1.75rem 0 0.4rem;
+}
+.seo-prerender p,
+.seo-prerender ul {
+  margin: 0.6rem 0;
+}
+.seo-prerender ul {
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.seo-prerender a {
+  color: var(--accent-teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.seo-prerender__brand a {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+.seo-prerender__brand span,
+.seo-prerender__crumbs,
+.seo-prerender__meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.seo-prerender__hi {
+  font-family: var(--font-hindi);
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+
+/* ───────────── 3.0 homepage ───────────── */
+.home-hero {
+  background: var(--hero-gradient), var(--bg-secondary);
+}
+.home-index {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.9rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 0.45rem;
+  background: var(--gold-gradient);
+  color: var(--text-on-accent);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.home-section {
+  scroll-margin-top: 5.5rem;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.home-cat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, var(--glass-highlight), transparent), var(--accent-teal-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-teal);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 18px -12px rgba(212, 175, 55, 0.6);
+}
+
+/* Labelled advertisement unit; collapses when Google has no ad to fill it. */
+.ad-slot {
+  display: block;
+  margin: 1.5rem auto;
+  max-width: 100%;
+  min-height: 120px;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+.ad-slot__label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+/* CommerceHelper_Sidebar (right rail): a fixed 300px-wide unit that stays in view while reading. */
+.ad-slot--sidebar {
+  margin: 0;
+  min-height: 250px;
+}
+.ad-slot--footer {
+  min-height: 90px;
+}
+.ad-slot:has(ins[data-ad-status='unfilled']) {
+  display: none;
+}
+@media print {
+  .ad-slot,
+  ins.adsbygoogle,
+  .google-auto-placed {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .float-orb,
   .tilt-card,
   .reveal,
-  .flashcard-inner {
+  .flashcard-inner,
+  .mega-panel,
+  .overlay-in,
+  .vidhi-fab,
+  .btn-3d,
+  .btn-3d-saffron {
     animation: none !important;
     transition: none !important;
     transform: none !important;
   }
   .reveal {
     opacity: 1 !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

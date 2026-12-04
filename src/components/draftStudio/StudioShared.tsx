@@ -23,9 +23,9 @@ export const INPUT_CLS =
 export const BTN_CLS =
   'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--accent-teal)] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 export const BTN_PRIMARY =
-  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent-teal-strong)] text-white hover:opacity-90 cursor-pointer disabled:opacity-50';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] hover:opacity-90 cursor-pointer disabled:opacity-50';
 export const BTN_GOLD =
-  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent-gold)] text-slate-950 hover:opacity-90 cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] hover:opacity-90 cursor-pointer';
 
 export function composeForLang(t: DraftTemplate, values: DraftValues, lang: DocLang, courtId?: string): string {
   return lang === 'bilingual' ? composeBilingual(t, values, { courtId }) : composeDraft(t, values, { lang, courtId });
@@ -77,7 +77,7 @@ export const SafeLink: React.FC<{ href: string; children: React.ReactNode; class
 
 export const Pill: React.FC<{ children: React.ReactNode; tone?: 'teal' | 'gold' | 'rose' | 'muted' | 'violet' }> = ({ children, tone = 'muted' }) => {
   const map = {
-    teal: 'bg-teal-500/10 text-[var(--accent-teal)] border-teal-500/30',
+    teal: 'bg-[var(--accent-teal-soft)] text-[var(--accent-teal)] border-[var(--border-strong)]',
     gold: 'bg-amber-500/10 text-[var(--accent-gold)] border-amber-500/30',
     rose: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
     violet: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
