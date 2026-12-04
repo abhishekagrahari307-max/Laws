@@ -230,7 +230,7 @@ export const StudioEditor: React.FC<Props> = ({ lang, doc: initial, onSave, onBa
               key={s}
               type="button"
               onClick={() => setDoc((d) => ({ ...d, status: s }))}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${doc.status === s ? 'bg-[var(--accent-teal-strong)] text-white' : 'text-[var(--text-secondary)]'}`}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${doc.status === s ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)]' : 'text-[var(--text-secondary)]'}`}
             >
               {s === 'draft' ? tx('Draft', 'ड्राफ्ट') : tx('Final', 'अंतिम')}
             </button>
@@ -269,7 +269,7 @@ export const StudioEditor: React.FC<Props> = ({ lang, doc: initial, onSave, onBa
                 aria-selected={side === t.id}
                 type="button"
                 onClick={() => setSide(t.id)}
-                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${side === t.id ? 'bg-[var(--accent-teal-strong)] text-white' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${side === t.id ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)]' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
               >
                 {lang === 'hi' ? t.hi : t.en}
               </button>
@@ -293,7 +293,7 @@ export const StudioEditor: React.FC<Props> = ({ lang, doc: initial, onSave, onBa
                       type="button"
                       disabled={!template}
                       onClick={() => setLang(id)}
-                      className={`flex-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${doc.lang === id ? 'bg-[var(--accent-gold)] text-slate-950 border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}
+                      className={`flex-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${doc.lang === id ? 'bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] border-transparent' : 'border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}
                     >
                       {label}
                     </button>
@@ -644,7 +644,7 @@ export const StudioEditor: React.FC<Props> = ({ lang, doc: initial, onSave, onBa
                   role="tab"
                   aria-selected={view === v}
                   onClick={() => setView(v)}
-                  className={`px-3 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${view === v ? 'bg-[var(--accent-teal-strong)] text-white' : 'text-[var(--text-secondary)]'}`}
+                  className={`px-3 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${view === v ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)]' : 'text-[var(--text-secondary)]'}`}
                 >
                   {v === 'edit' ? tx('Edit', 'संपादन') : tx('Preview', 'पूर्वावलोकन')}
                 </button>

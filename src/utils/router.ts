@@ -1,4 +1,4 @@
-import { AppView, DraftTemplateId, StatuteId } from '../types/legal';
+import { AppView, CitizenHubTab, DraftTemplateId, StatuteId } from '../types/legal';
 import { ALL_STATUTES, CATALOG_COUNTS, STATUTE_BY_ID } from '../data/catalogMeta';
 
 export interface RouteState {
@@ -6,6 +6,8 @@ export interface RouteState {
   statute: StatuteId | 'all';
   provisionId: string | null;
   draftTemplate?: DraftTemplateId;
+  /** Sub-section of a view; currently the Citizen & Government Services hub tab. */
+  section?: CitizenHubTab;
 }
 
 const VALID_VIEWS = new Set<AppView>([
@@ -28,6 +30,21 @@ const VALID_VIEWS = new Set<AppView>([
   'mcq',
   'workspace',
 ]);
+
+export const CITIZEN_HUB_TABS: readonly CitizenHubTab[] = [
+  'rights',
+  'calculators',
+  'forms',
+  'portals',
+  'departments',
+  'rules',
+  'states',
+];
+const VALID_HUB_TABS = new Set<string>(CITIZEN_HUB_TABS);
+
+export function isCitizenHubTab(value: unknown): value is CitizenHubTab {
+  return typeof value === 'string' && VALID_HUB_TABS.has(value);
+}
 
 const VALID_DRAFTS = new Set<DraftTemplateId>([
   'rti',
@@ -80,6 +97,16 @@ export function parseHashRoute(rawHash: string): RouteState {
     };
   }
 
+  if (first === 'citizen-gov-hub') {
+    const second = parts[1];
+    return {
+      view: first,
+      statute: 'all',
+      provisionId: null,
+      section: isCitizenHubTab(second) ? second : undefined,
+    };
+  }
+
   return { view: first, statute: 'all', provisionId: null };
 }
 
@@ -87,9 +114,13 @@ export function buildHashRoute(
   view: AppView,
   statute: StatuteId | 'all' = 'all',
   provisionId?: string | null,
-  draftTemplate?: DraftTemplateId
+  draftTemplate?: DraftTemplateId,
+  section?: CitizenHubTab
 ): string {
   if (view === 'landing') return '#/';
+  if (view === 'citizen-gov-hub' && section && isCitizenHubTab(section)) {
+    return `#/citizen-gov-hub/${section}`;
+  }
   if (view === 'reader') {
     if (statute !== 'all' && provisionId) {
       return `#/reader/${statute}/${encodeURIComponent(provisionId)}`;
@@ -143,6 +174,16 @@ const VIEW_TITLES: Record<AppView, string> = {
 
 export function syncDocumentMeta(route: RouteState): void {
   if (typeof document === 'undefined') return;
+
+  // Pre-rendered SEO pages ship a hand-written title/description for their route
+  // (see src/data/seoRoutes.ts). Keep them while the visitor is still on that route.
+  const html = document.documentElement;
+  const prerendered = html.dataset.spaRoute;
+  if (prerendered) {
+    const current = buildHashRoute(route.view, route.statute, route.provisionId, route.draftTemplate, route.section);
+    if (prerendered === current) return;
+    delete html.dataset.spaRoute;
+  }
 
   let title = VIEW_TITLES[route.view] || VIEW_TITLES.landing;
   let description =

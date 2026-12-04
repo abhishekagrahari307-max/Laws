@@ -61,6 +61,16 @@ export type AppView =
   | 'mcq'
   | 'workspace';
 
+/** Deep-linkable tabs inside the Citizen & Government Services hub (`#/citizen-gov-hub/<tab>`). */
+export type CitizenHubTab =
+  | 'rights'
+  | 'calculators'
+  | 'forms'
+  | 'portals'
+  | 'departments'
+  | 'rules'
+  | 'states';
+
 export type ProvisionImportance = 'core' | 'landmark' | 'reform-2023' | 'standard';
 
 export interface StatuteMeta {

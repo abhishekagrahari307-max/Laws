@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   Calculator,
@@ -24,15 +24,19 @@ import {
 import { OPEN_LEGAL_DATA_PORTALS } from '../data/catalogMeta';
 import { CITIZEN_RIGHTS_MODULES, CitizenRightsModule } from '../data/govDirectoryExtended';
 import { HIGH_COURTS } from '../data/judiciaryData';
-import { AppView, DraftTemplateId, LanguageMode } from '../types/legal';
+import { AppView, CitizenHubTab, DraftTemplateId, LanguageMode } from '../types/legal';
 import { exportAsPrintablePdf } from '../utils/printExport';
 
 interface CitizenGovHubViewProps {
   lang: LanguageMode;
   onNavigate?: (view: AppView, statute?: 'all', draftTemplate?: DraftTemplateId) => void;
+  /** Tab requested by the URL (`#/citizen-gov-hub/states`) or the 3.0 mega menu. */
+  initialTab?: CitizenHubTab;
+  /** Reports user tab switches so the URL stays shareable. */
+  onTabChange?: (tab: CitizenHubTab) => void;
 }
 
-type HubTab = 'rights' | 'calculators' | 'forms' | 'portals' | 'departments' | 'rules' | 'states';
+type HubTab = CitizenHubTab;
 
 function addDays(dateStr: string, days: number): string {
   const d = new Date(dateStr);
@@ -41,8 +45,21 @@ function addDays(dateStr: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNavigate }) => {
-  const [tab, setTab] = useState<HubTab>('rights');
+export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({
+  lang,
+  onNavigate,
+  initialTab,
+  onTabChange,
+}) => {
+  const [tab, setTabState] = useState<HubTab>(initialTab ?? 'rights');
+  // Follow external navigation (mega menu / back-forward) to another hub tab.
+  useEffect(() => {
+    if (initialTab) setTabState(initialTab);
+  }, [initialTab]);
+  const setTab = (next: HubTab) => {
+    setTabState(next);
+    onTabChange?.(next);
+  };
 
   // Calculator 1: Cheque Bounce Sec 138
   const [dishonourDate, setDishonourDate] = useState('2026-12-01');
@@ -185,7 +202,7 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
   const filterChipCls = (active: boolean) =>
     `px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${
       active
-        ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+        ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
         : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
     }`;
   const emptyState = (en: string, hi: string) => (
@@ -216,7 +233,7 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
             <button
               type="button"
               onClick={() => onNavigate('drafts', 'all', 'rti')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] text-xs font-bold shadow-sm cursor-pointer"
             >
               <FileSignature className="w-4 h-4" />
               <span>
@@ -243,7 +260,7 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
                 onClick={() => setTab(tItem.id)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
                   active
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-md'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-md'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -560,7 +577,7 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
                       setCopiedFormId(f.id);
                       setTimeout(() => setCopiedFormId(null), 1800);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-bold cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>{copiedFormId === f.id ? 'Copied ✓' : 'Copy Draft'}</span>
@@ -660,7 +677,7 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
                 onClick={() => setRuleCat(cat)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
                   ruleCat === cat
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                 }`}
               >
@@ -738,7 +755,7 @@ export const CitizenGovHubView: React.FC<CitizenGovHubViewProps> = ({ lang, onNa
                 onClick={() => setSelectedState(st.stateCode)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                   activeStateProfile.stateCode === st.stateCode
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                 }`}
               >

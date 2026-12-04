@@ -132,7 +132,7 @@ export const JudiciaryExplorerView: React.FC<JudiciaryExplorerViewProps> = ({ la
   const chipCls = (active: boolean) =>
     `px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer whitespace-nowrap ${
       active
-        ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+        ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
         : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
     }`;
 
@@ -149,7 +149,7 @@ export const JudiciaryExplorerView: React.FC<JudiciaryExplorerViewProps> = ({ la
             <button
               type="button"
               onClick={() => onNavigate('draft-studio')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-gold)] text-slate-950 text-xs font-bold shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent-gold-strong)] text-[var(--text-on-accent)] text-xs font-bold shadow-sm cursor-pointer"
             >
               <PenTool className="w-4 h-4" />
               <span>{isHi ? 'न्यायालय-वार प्रारूप (ड्राफ्टिंग स्टूडियो) →' : 'Court-wise drafts in Drafting Studio →'}</span>
@@ -180,7 +180,7 @@ export const JudiciaryExplorerView: React.FC<JudiciaryExplorerViewProps> = ({ la
                 aria-pressed={active}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
                   active
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent shadow-md'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent shadow-md'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                 }`}
               >

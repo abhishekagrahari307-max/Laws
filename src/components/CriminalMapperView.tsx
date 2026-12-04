@@ -87,7 +87,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
                 onClick={() => setQuery(chip === query ? '' : chip)}
                 className={`font-mono-code text-xs px-2.5 py-1 rounded-lg border transition cursor-pointer ${
                   query === chip
-                    ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                    ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                     : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                 }`}
               >
@@ -132,7 +132,7 @@ export const CriminalMapperView: React.FC<CriminalMapperViewProps> = ({
               onClick={() => setCodeFilter(tab.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border ${
                 codeFilter === tab.id
-                  ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                  ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                   : 'bg-[var(--bg-input)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
               }`}
             >

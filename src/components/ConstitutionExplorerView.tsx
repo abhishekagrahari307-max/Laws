@@ -56,7 +56,7 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
         <button
           type="button"
           onClick={() => onNavigate('reader', 'constitution')}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] text-white text-xs font-semibold shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-semibold shrink-0 cursor-pointer"
         >
           <BookOpen className="w-4 h-4" />
           <span>{lang === 'hi' ? 'प्रमुख अनुच्छेद पढ़ें' : 'Read Landmark Articles'}</span>
@@ -267,7 +267,7 @@ export const ConstitutionExplorerView: React.FC<ConstitutionExplorerViewProps> =
                     onClick={() => setArtQuery(artQuery === num ? '' : num)}
                     className={`font-mono-code text-[11px] px-2.5 py-1 rounded-lg border cursor-pointer transition ${
                       artQuery === num
-                        ? 'bg-[var(--accent-teal-strong)] text-white border-transparent'
+                        ? 'bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] border-transparent'
                         : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                     }`}
                   >

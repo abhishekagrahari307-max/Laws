@@ -94,6 +94,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     }
   }, [open, initialQuery]);
 
+  // Full-screen overlay on phones: stop the page behind from scrolling.
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.classList.add('overlay-open');
+    return () => root.classList.remove('overlay-open');
+  }, [open]);
+
   // Online index (Supabase full-text): debounced, cancellable, silent on failure.
   const [onlineHits, setOnlineHits] = useState<OnlineSearchHit[]>([]);
   const [onlineLoading, setOnlineLoading] = useState(false);
@@ -211,7 +219,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     onlineHits.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-16 px-3 sm:px-4">
+    <div className="fixed inset-0 z-50 flex items-stretch sm:items-start justify-center sm:pt-16 sm:px-4">
       <div
         className="fixed inset-0 bg-black/70 backdrop-blur-xs"
         onClick={onClose}
@@ -221,10 +229,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Universal Legal Search across 2,396 Bare Act Sections & Citizen Tools"
-        className="relative z-10 w-full max-w-2xl rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-strong)] shadow-2xl overflow-hidden"
+        className="overlay-in relative z-10 flex flex-col w-full h-[100dvh] sm:h-auto sm:max-w-2xl rounded-none sm:rounded-2xl bg-[var(--bg-secondary)] sm:border border-[var(--border-strong)] shadow-2xl overflow-hidden"
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)]">
+        <div className="shrink-0 flex items-center gap-3 px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:pt-3.5 border-b border-[var(--border-subtle)]">
           <Search className="w-5 h-5 text-[var(--accent-teal)] shrink-0" />
           <input
             ref={inputRef}
@@ -240,7 +248,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 ? 'धारा नंबर (420, 302, 138, अनुच्छेद 21, MVA 185), RTI, साइबर 1930 खोजें...'
                 : 'Search 2,396 Bare Act Sections (420, 302, 138, Art 21, MVA 185), RTI, 1930...'
             }
-            className="flex-1 bg-transparent text-sm sm:text-base text-[var(--text-primary)] focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-base text-[var(--text-primary)] focus:outline-none focus-visible:outline-none"
           />
           {voiceMic.supported && (
             <button
@@ -264,15 +272,15 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             type="button"
             aria-label="Close search modal"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            className="p-2.5 sm:p-1.5 -mr-1.5 sm:mr-0 rounded-xl sm:rounded-lg text-[var(--text-secondary)] sm:text-[var(--text-muted)] hover:text-[var(--text-primary)] bg-[var(--bg-input)] sm:bg-transparent border border-[var(--border-subtle)] sm:border-0 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5 sm:w-4 sm:h-4" />
           </button>
         </div>
 
         {/* Inline Bare-Act Verbatim Reader Drawer */}
         {selectedBareUnit ? (
-          <div className="max-h-[70vh] overflow-y-auto p-4 sm:p-5 space-y-4">
+          <div className="flex-1 min-h-0 sm:flex-none sm:max-h-[70vh] overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -330,7 +338,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     onNavigate('reader', selectedBareUnit.statuteId);
                     onClose();
                   }}
-                  className="px-3 py-1 rounded-lg bg-[var(--accent-teal-strong)] text-white text-xs font-semibold cursor-pointer"
+                  className="px-3 py-1 rounded-lg bg-[var(--accent-teal-strong)] text-[var(--text-on-accent)] text-xs font-semibold cursor-pointer"
                 >
                   Open {STATUTE_BY_ID[selectedBareUnit.statuteId]?.shortName || 'Act'} Reader →
                 </button>
@@ -365,7 +373,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           </div>
         ) : (
           /* Results Body */
-          <div className="max-h-[70vh] overflow-y-auto p-3 space-y-4">
+          <div className="flex-1 min-h-0 sm:flex-none sm:max-h-[70vh] overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-4">
             {/* 0. Recent & popular searches (empty query only) */}
             {!query.trim() && (
               <div className="space-y-2 px-1">
