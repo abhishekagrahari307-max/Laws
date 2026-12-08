@@ -26,6 +26,17 @@ const Performance = lazy(() => import('./ca/components/Performance').then((m) =>
 const AdminPanel = lazy(() => import('./ca/components/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 const AutomationDashboard = lazy(() => import('./ca/components/AutomationDashboard').then((m) => ({ default: m.AutomationDashboard })));
 const ModuleRouter = lazy(() => import('./ca/components/Modules').then((m) => ({ default: m.default })));
+// ── Business Law 2.0 — Bharat Business Law Academy ──
+const BusinessLawHub = lazy(() => import('./ca/components/bl/BlHub').then((m) => ({ default: m.BusinessLawHub })));
+const BlQuestionBank = lazy(() => import('./ca/components/bl/BlQuestionBank').then((m) => ({ default: m.BlQuestionBank })));
+const BlExamSimulator = lazy(() => import('./ca/components/bl/BlQuestionBank').then((m) => ({ default: m.BlExamSimulator })));
+const BlMistakeIntelligence = lazy(() => import('./ca/components/bl/BlQuestionBank').then((m) => ({ default: m.BlMistakeIntelligence })));
+const BlAiTutor = lazy(() => import('./ca/components/bl/BlIntelligence').then((m) => ({ default: m.BlAiTutor })));
+const BlRevision = lazy(() => import('./ca/components/bl/BlIntelligence').then((m) => ({ default: m.BlRevision })));
+const BlDashboard = lazy(() => import('./ca/components/bl/BlIntelligence').then((m) => ({ default: m.BlDashboard })));
+const BlSectionMap = lazy(() => import('./ca/components/bl/BlIntelligence').then((m) => ({ default: m.BlSectionMap })));
+const BlLawVisualStudio = lazy(() => import('./ca/components/bl/BlIntelligence').then((m) => ({ default: m.BlLawVisualStudio })));
+const BlCaseLawIntel = lazy(() => import('./ca/components/bl/BlIntelligence').then((m) => ({ default: m.BlCaseLawIntel })));
 
 type Route = string; // module id
 
@@ -146,6 +157,17 @@ function viewFor(id: string) {
     case 'performance': return Performance;
     case 'automation': return AutomationDashboard;
     case 'admin': return AdminPanel;
+    // ── Business Law 2.0 — Bharat Business Law Academy ──
+    case 'bl-dashboard': return BlDashboard;
+    case 'bl-hub': return BusinessLawHub;
+    case 'bl-questions': return BlQuestionBank;
+    case 'bl-exam': return BlExamSimulator;
+    case 'bl-ai': return BlAiTutor;
+    case 'bl-revision': return BlRevision;
+    case 'bl-mistakes': return BlMistakeIntelligence;
+    case 'bl-section-map': return BlSectionMap;
+    case 'bl-caselaws': return BlCaseLawIntel;
+    case 'bl-visuals': return BlLawVisualStudio;
     // Legal / AdSense compliance pages
     case 'privacy-policy': return PrivacyPolicy;
     case 'disclaimer': return Disclaimer;
