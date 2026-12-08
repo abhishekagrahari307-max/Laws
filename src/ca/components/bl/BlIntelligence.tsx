@@ -4,6 +4,7 @@ import { Icon } from '../icons';
 import { BUSINESS_LAW_CHAPTERS, LEARNING_MODULES, REVISION_SETS, CASE_LAWS, BARE_ACTS, LEGAL_ACCURACY_NOTES, VISUAL_LEARNING } from '../../data/businessLawData';
 import { BUSINESS_LAW_QUESTIONS } from '../../data/businessLawQuestions';
 import { VisualGallery } from './BlVisuals';
+import { Reveal, StaggerGroup } from '../../lib/scrollReveal';
 import type { RevisionMode, BlQuestionType } from '../../types';
 
 // ── AI Learning Assistant ───────────────────────────────────────────────────
@@ -261,68 +262,75 @@ export function BlDashboard({ onNavigate }: { onNavigate: (id: string) => void }
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-gradient-to-br from-[#0f1a2e] via-[#11203a] to-[#0b1220] p-6">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-[var(--accent)] opacity-10 blur-3xl" />
-        <div className="relative">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="gold">CA Foundation · Business Laws</Badge>
-            <Badge tone="teal">Business Law 2.0</Badge>
+      <Reveal>
+        <div className="relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-gradient-to-br from-[#0f1a2e] via-[#11203a] to-[#0b1220] p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-[var(--accent)] opacity-10 blur-3xl bl-orb" />
+          <div className="pointer-events-none absolute -left-8 -bottom-8 h-40 w-40 rounded-full bg-[var(--accent2)] opacity-10 blur-3xl bl-orb" style={{ animationDelay: '2s' }} />
+          <div className="relative">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="gold">CA Foundation · Business Laws</Badge>
+              <Badge tone="teal">Business Law 2.0</Badge>
+            </div>
+            <h1 className="mt-3 text-2xl font-extrabold text-[var(--text-primary)] bl-shimmer-text">Bharat Business Law Academy</h1>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">Complete Legal Learning & Exam Preparation System</p>
           </div>
-          <h1 className="mt-3 text-2xl font-extrabold text-[var(--text-primary)]">Bharat Business Law Academy</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">Complete Legal Learning & Exam Preparation System</p>
         </div>
-      </div>
+      </Reveal>
 
       {/* 12 Metrics */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <StaggerGroup className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Metric icon="Database" label="Total Questions" value={String(totals.questions)} tone="sky" />
         <Metric icon="ListChecks" label="MCQs" value={String(totals.mcqs)} tone="teal" />
         <Metric icon="Archive" label="Case Laws" value={String(totals.cases)} tone="gold" />
         <Metric icon="Layers" label="Modules" value={String(totals.modules)} tone="violet" />
         <Metric icon="Network" label="Visuals" value={String(totals.visuals)} tone="green" />
         <Metric icon="BookOpen" label="Chapters" value={String(totals.chapters)} tone="sky" />
-      </div>
+      </StaggerGroup>
 
       {/* Chapter breakdown */}
-      <div>
-        <SectionTitle title="Chapter Coverage" subtitle="Complete breakdown across all 7 chapters" icon={<Icon name="BarChart3" />} />
-        <div className="space-y-2">
-          {chapterStats.map((ch) => (
-            <Card key={ch.id} className="!p-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]">{ch.no}</span>
-                  <span className="text-sm font-semibold text-[var(--text-primary)]">{ch.title}</span>
+      <Reveal variant="left">
+        <div>
+          <SectionTitle title="Chapter Coverage" subtitle="Complete breakdown across all 7 chapters" icon={<Icon name="BarChart3" />} />
+          <StaggerGroup className="space-y-2">
+            {chapterStats.map((ch) => (
+              <Card key={ch.id} className="!p-3 hover:shadow-[0_10px_28px_-14px_var(--accent)]">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[var(--accent-soft)] to-[var(--accent2-soft)] text-xs font-bold text-[var(--accent)]">{ch.no}</span>
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">{ch.title}</span>
+                  </div>
+                  <div className="flex gap-3 text-[11px] text-[var(--text-muted)]">
+                    <span>{ch.total} Qs</span>
+                    <span>{ch.mcqs} MCQ</span>
+                    <span>{ch.cases} Cases</span>
+                    <span>{ch.visuals} Visuals</span>
+                    {ch.accuracy > 0 && <span className="text-[var(--accent-rose)]">⚠ {ch.accuracy} flags</span>}
+                  </div>
                 </div>
-                <div className="flex gap-3 text-[11px] text-[var(--text-muted)]">
-                  <span>{ch.total} Qs</span>
-                  <span>{ch.mcqs} MCQ</span>
-                  <span>{ch.cases} Cases</span>
-                  <span>{ch.visuals} Visuals</span>
-                  {ch.accuracy > 0 && <span className="text-[var(--accent-rose)]">⚠ {ch.accuracy} flags</span>}
-                </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            ))}
+          </StaggerGroup>
         </div>
-      </div>
+      </Reveal>
 
       {/* Quick navigation */}
-      <div>
-        <SectionTitle title="Quick Access" subtitle="Jump into any Business Law 2.0 feature" icon={<Icon name="Zap" />} />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-          <NavCard icon="Layers" title="Learning Hub" sub="7 chapters" onClick={() => onNavigate('bl-hub')} />
-          <NavCard icon="Database" title="Question Bank" sub={`${totals.questions} Qs`} onClick={() => onNavigate('bl-questions')} />
-          <NavCard icon="Timer" title="Exam Simulator" sub="Timed mock" onClick={() => onNavigate('bl-exam')} />
-          <NavCard icon="Sparkles" title="AI Tutor" sub="Ask anything" onClick={() => onNavigate('bl-ai')} />
-          <NavCard icon="RotateCcw" title="Revision" sub="3 modes" onClick={() => onNavigate('bl-revision')} />
-          <NavCard icon="Brain" title="Mistake Intel" sub="Track errors" onClick={() => onNavigate('bl-mistakes')} />
-          <NavCard icon="Scale" title="Case Laws" sub="Verified" onClick={() => onNavigate('bl-hub')} />
-          <NavCard icon="Network" title="Visual Studio" sub="Diagrams" onClick={() => onNavigate('bl-hub')} />
-          <NavCard icon="Map" title="Section Mapping" sub="Act → Qs" onClick={() => onNavigate('bl-section-map')} />
-          <NavCard icon="AlertTriangle" title="Legal Accuracy" sub="Flags" onClick={() => onNavigate('bl-hub')} />
+      <Reveal variant="up">
+        <div>
+          <SectionTitle title="Quick Access" subtitle="Jump into any Business Law 2.0 feature" icon={<Icon name="Zap" />} />
+          <StaggerGroup className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            <NavCard icon="Layers" title="Learning Hub" sub="7 chapters" onClick={() => onNavigate('bl-hub')} />
+            <NavCard icon="Database" title="Question Bank" sub={`${totals.questions} Qs`} onClick={() => onNavigate('bl-questions')} />
+            <NavCard icon="Timer" title="Exam Simulator" sub="Timed mock" onClick={() => onNavigate('bl-exam')} />
+            <NavCard icon="Sparkles" title="AI Tutor" sub="Ask anything" onClick={() => onNavigate('bl-ai')} />
+            <NavCard icon="RotateCcw" title="Revision" sub="3 modes" onClick={() => onNavigate('bl-revision')} />
+            <NavCard icon="Brain" title="Mistake Intel" sub="Track errors" onClick={() => onNavigate('bl-mistakes')} />
+            <NavCard icon="Scale" title="Case Laws" sub="Verified" onClick={() => onNavigate('bl-hub')} />
+            <NavCard icon="Network" title="Visual Studio" sub="Diagrams" onClick={() => onNavigate('bl-hub')} />
+            <NavCard icon="Map" title="Section Mapping" sub="Act → Qs" onClick={() => onNavigate('bl-section-map')} />
+            <NavCard icon="AlertTriangle" title="Legal Accuracy" sub="Flags" onClick={() => onNavigate('bl-hub')} />
+          </StaggerGroup>
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 }
@@ -346,27 +354,31 @@ export function BlSectionMap() {
 
   return (
     <div className="space-y-4">
-      <SectionTitle title="Section-to-Question Mapping" subtitle="Map each bare act section to its practice questions" icon={<Icon name="Map" />} />
+      <Reveal>
+        <SectionTitle title="Section-to-Question Mapping" subtitle="Map each bare act section to its practice questions" icon={<Icon name="Map" />} />
+      </Reveal>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={chapterId}
-          onChange={(e) => setChapterId(e.target.value)}
-          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm"
-        >
-          {BUSINESS_LAW_CHAPTERS.map((ch) => (
-            <option key={ch.id} value={ch.id}>Ch {ch.no}: {ch.title}</option>
-          ))}
-        </select>
-        {act && <Badge tone="gold">{act.sections.length} sections</Badge>}
-        <Badge tone="sky">{questions.length} questions</Badge>
-      </div>
+      <Reveal variant="left" delay={0.1}>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={chapterId}
+            onChange={(e) => setChapterId(e.target.value)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm"
+          >
+            {BUSINESS_LAW_CHAPTERS.map((ch) => (
+              <option key={ch.id} value={ch.id}>Ch {ch.no}: {ch.title}</option>
+            ))}
+          </select>
+          {act && <Badge tone="gold">{act.sections.length} sections</Badge>}
+          <Badge tone="sky">{questions.length} questions</Badge>
+        </div>
+      </Reveal>
 
-      <div className="space-y-3">
+      <StaggerGroup className="space-y-3">
         {act?.sections.map((s) => {
           const mapped = sectionQuestions[s.no] || [];
           return (
-            <Card key={s.no} className="!p-4">
+            <Card key={s.no} className="!p-4 hover:shadow-[0_10px_28px_-14px_var(--accent)]">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
@@ -390,7 +402,7 @@ export function BlSectionMap() {
             </Card>
           );
         })}
-      </div>
+      </StaggerGroup>
     </div>
   );
 }
@@ -401,46 +413,52 @@ export function BlLawVisualStudio() {
   const visuals = useMemo(() => VISUAL_LEARNING.filter((v) => v.chapterId === chapterId), [chapterId]);
   return (
     <div className="space-y-4">
-      <SectionTitle title="Law Visual Studio" subtitle="Interactive visual learning studio — 8 diagram types per chapter" icon={<Icon name="Network" />} />
+      <Reveal>
+        <SectionTitle title="Law Visual Studio" subtitle="Interactive visual learning studio — 8 diagram types per chapter" icon={<Icon name="Network" />} />
+      </Reveal>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={chapterId}
-          onChange={(e) => setChapterId(e.target.value)}
-          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm"
-        >
-          {BUSINESS_LAW_CHAPTERS.map((ch) => (
-            <option key={ch.id} value={ch.id}>Ch {ch.no}: {ch.title}</option>
-          ))}
-        </select>
-        <Badge tone="sky">{visuals.length} visuals</Badge>
-      </div>
+      <Reveal variant="left" delay={0.1}>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={chapterId}
+            onChange={(e) => setChapterId(e.target.value)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm"
+          >
+            {BUSINESS_LAW_CHAPTERS.map((ch) => (
+              <option key={ch.id} value={ch.id}>Ch {ch.no}: {ch.title}</option>
+            ))}
+          </select>
+          <Badge tone="sky">{visuals.length} visuals</Badge>
+        </div>
+      </Reveal>
 
       <VisualGallery visuals={visuals} />
 
-      <Card className="!p-4">
-        <div className="flex items-center gap-2">
-          <Icon name="Lightbulb" size={18} className="text-[var(--accent)]" />
-          <span className="text-sm font-bold text-[var(--text-primary)]">Visual Studio Features</span>
-        </div>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: 'Network', label: 'Mind Maps' },
-            { icon: 'Workflow', label: 'Flowcharts' },
-            { icon: 'Clock', label: 'Case Timelines' },
-            { icon: 'GitCompare', label: 'Comparison Charts' },
-            { icon: 'GitBranch', label: 'Process Diagrams' },
-            { icon: 'Share2', label: 'Concept Maps' },
-            { icon: 'FileText', label: 'One-Page Summaries' },
-            { icon: 'Target', label: 'Exam Infographics' },
-          ].map((f) => (
-            <div key={f.label} className="flex items-center gap-2 rounded-lg bg-[var(--bg-card-hover)] p-2 text-xs text-[var(--text-secondary)]">
-              <Icon name={f.icon} size={14} className="text-[var(--accent)]" />
-              {f.label}
-            </div>
-          ))}
-        </div>
-      </Card>
+      <Reveal variant="scale">
+        <Card className="!p-4">
+          <div className="flex items-center gap-2">
+            <Icon name="Lightbulb" size={18} className="text-[var(--accent)]" />
+            <span className="text-sm font-bold text-[var(--text-primary)]">Visual Studio Features</span>
+          </div>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: 'Network', label: 'Mind Maps' },
+              { icon: 'Workflow', label: 'Flowcharts' },
+              { icon: 'Clock', label: 'Case Timelines' },
+              { icon: 'GitCompare', label: 'Comparison Charts' },
+              { icon: 'GitBranch', label: 'Process Diagrams' },
+              { icon: 'Share2', label: 'Concept Maps' },
+              { icon: 'FileText', label: 'One-Page Summaries' },
+              { icon: 'Target', label: 'Exam Infographics' },
+            ].map((f) => (
+              <div key={f.label} className="flex items-center gap-2 rounded-lg bg-gradient-to-br from-[var(--bg-card-hover)] to-[var(--accent-soft)] p-2 text-xs text-[var(--text-secondary)]">
+                <Icon name={f.icon} size={14} className="text-[var(--accent)]" />
+                {f.label}
+              </div>
+            ))}
+          </div>
+        </Card>
+      </Reveal>
     </div>
   );
 }
@@ -456,25 +474,29 @@ export function BlCaseLawIntel() {
 
   return (
     <div className="space-y-4">
-      <SectionTitle title="Case Law Intelligence" subtitle="Verified judgments with facts, issues, holdings, and principles" icon={<Icon name="Scale" />} />
+      <Reveal>
+        <SectionTitle title="Case Law Intelligence" subtitle="Verified judgments with facts, issues, holdings, and principles" icon={<Icon name="Scale" />} />
+      </Reveal>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={chapterId}
-          onChange={(e) => setChapterId(e.target.value)}
-          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm"
-        >
-          <option value="all">All Chapters</option>
-          {BUSINESS_LAW_CHAPTERS.map((ch) => (
-            <option key={ch.id} value={ch.id}>Ch {ch.no}: {ch.title}</option>
-          ))}
-        </select>
-        <Badge tone="sky">{cases.length} cases</Badge>
-      </div>
+      <Reveal variant="left" delay={0.1}>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={chapterId}
+            onChange={(e) => setChapterId(e.target.value)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-sm"
+          >
+            <option value="all">All Chapters</option>
+            {BUSINESS_LAW_CHAPTERS.map((ch) => (
+              <option key={ch.id} value={ch.id}>Ch {ch.no}: {ch.title}</option>
+            ))}
+          </select>
+          <Badge tone="sky">{cases.length} cases</Badge>
+        </div>
+      </Reveal>
 
-      <div className="space-y-2">
+      <StaggerGroup className="space-y-2">
         {cases.map((c) => (
-          <Card key={c.id} className="!p-4">
+          <Card key={c.id} className="!p-4 hover:shadow-[0_10px_28px_-14px_var(--accent3)]">
             <div
               className="cursor-pointer"
               onClick={() => setExpanded(expanded === c.id ? null : c.id)}
@@ -505,7 +527,7 @@ export function BlCaseLawIntel() {
             </div>
           </Card>
         ))}
-      </div>
+      </StaggerGroup>
     </div>
   );
 }

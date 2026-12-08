@@ -3,6 +3,7 @@ import { Card, SectionTitle, Badge, Button } from '../ui';
 import { Icon } from '../icons';
 import { BUSINESS_LAW_CHAPTERS } from '../../data/businessLawData';
 import { BUSINESS_LAW_QUESTIONS } from '../../data/businessLawQuestions';
+import { Reveal, StaggerGroup } from '../../lib/scrollReveal';
 import type { BlQuestionType } from '../../types';
 
 const TYPE_LABELS: Record<BlQuestionType, string> = {
@@ -84,31 +85,35 @@ export function BlQuestionBank({ chapterId }: { chapterId?: string; onNavigate?:
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="rounded-2xl border border-[var(--border-strong)] bg-gradient-to-br from-[#0f1a2e] to-[#0b1220] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-extrabold text-[var(--text-primary)]">Ultimate Question Bank</h1>
-            <p className="text-xs text-[var(--text-muted)]">{BUSINESS_LAW_QUESTIONS.length} questions across 7 chapters</p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {(['all', 'mcq', 'truefalse', 'fill', 'match', 'descriptive', 'case-study', 'practical'] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setSelectedType(t)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                  selectedType === t
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                {t === 'all' ? 'All' : TYPE_LABELS[t as BlQuestionType]}
-              </button>
-            ))}
+      <Reveal>
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-gradient-to-br from-[#0f1a2e] to-[#0b1220] p-4">
+          <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-[var(--accent)] opacity-10 blur-3xl bl-orb" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-extrabold text-[var(--text-primary)] bl-shimmer-text">Ultimate Question Bank</h1>
+              <p className="text-xs text-[var(--text-muted)]">{BUSINESS_LAW_QUESTIONS.length} questions across 7 chapters</p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {(['all', 'mcq', 'truefalse', 'fill', 'match', 'descriptive', 'case-study', 'practical'] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setSelectedType(t)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                    selectedType === t
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_4px_16px_-8px_var(--accent)]'
+                      : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  {t === 'all' ? 'All' : TYPE_LABELS[t as BlQuestionType]}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* Chapter selector + search */}
+      <Reveal variant="left" delay={0.1}>
       <div className="flex flex-wrap items-center gap-2">
         <select
           value={selectedChapter}
@@ -136,11 +141,12 @@ export function BlQuestionBank({ chapterId }: { chapterId?: string; onNavigate?:
           </Badge>
         ))}
       </div>
+      </Reveal>
 
       {/* Questions list */}
-      <div className="space-y-2">
+      <StaggerGroup className="space-y-2">
         {filtered.map((q) => (
-          <Card key={q.id} className="!p-4">
+          <Card key={q.id} className="!p-4 hover:shadow-[0_10px_28px_-14px_var(--accent)]">
             <div className="flex items-start gap-3">
               <div className="flex flex-col items-center gap-1">
                 <Badge tone={TYPE_COLORS[q.type] as any}>{TYPE_LABELS[q.type]}</Badge>
@@ -159,13 +165,13 @@ export function BlQuestionBank({ chapterId }: { chapterId?: string; onNavigate?:
                         onClick={() => recordBlAttempt(q.id, !!opt.correct)}
                         className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-xs transition ${
                           opt.correct
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20'
                             : 'bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:bg-[var(--accent-soft)]'
                         }`}
                       >
                         <span className="font-bold">{opt.id}.</span>
                         {opt.text}
-                        {opt.correct && <Icon name="CheckCircle2" size={12} className="ml-auto" />}
+                        {opt.correct && <Icon name="CheckCircle2" size={12} className="ml-auto text-[var(--accent-green)]" />}
                       </div>
                     ))}
                   </div>
@@ -179,7 +185,7 @@ export function BlQuestionBank({ chapterId }: { chapterId?: string; onNavigate?:
                     {showAnswer === q.id ? 'Hide Answer' : 'Show Answer'}
                   </button>
                   {showAnswer === q.id && (
-                    <div className="mt-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-hover)] p-2.5 text-xs text-[var(--text-secondary)]">
+                    <div className="mt-1.5 rounded-lg border border-[var(--accent)]/20 bg-[var(--accent-soft)]/40 p-2.5 text-xs text-[var(--text-secondary)]">
                       <span className="font-semibold text-[var(--accent)]">Answer:</span> {q.answer}
                       {q.sectionRef && <span className="block mt-1 text-[var(--text-muted)]">📎 {q.sectionRef}</span>}
                     </div>
@@ -189,7 +195,7 @@ export function BlQuestionBank({ chapterId }: { chapterId?: string; onNavigate?:
             </div>
           </Card>
         ))}
-      </div>
+      </StaggerGroup>
 
       {filtered.length === 0 && (
         <Card className="text-center text-sm text-[var(--text-muted)]">No questions found. Try a different filter.</Card>

@@ -33,10 +33,31 @@ html[data-theme="dark"] {
   --accent-gold-soft: rgba(255, 159, 67, 0.13);
   --accent-crimson: #fb7185;
   --accent-crimson-soft: rgba(251, 113, 133, 0.14);
+  --accent-blue: #60a5fa;
+  --accent-blue-soft: rgba(96, 165, 250, 0.14);
+  --accent-violet: #a78bfa;
+  --accent-violet-soft: rgba(167, 139, 250, 0.14);
+  --accent-green: #34d399;
+  --accent-green-soft: rgba(52, 211, 153, 0.14);
   --shadow-elevated: 0 18px 44px -16px rgba(1, 4, 15, 0.8);
   --orb-1: rgba(212, 175, 55, 0.2);
   --orb-2: rgba(255, 153, 51, 0.13);
   --orb-3: rgba(59, 91, 219, 0.2);
+  /* Short aliases used across BL 2.0 components */
+  --accent: var(--accent-teal);
+  --accent-strong: var(--accent-teal-strong);
+  --accent-soft: var(--accent-teal-soft);
+  --accent2: var(--accent-gold);
+  --accent2-strong: var(--accent-gold-strong);
+  --accent2-soft: var(--accent-gold-soft);
+  --accent3: var(--accent-blue);
+  --accent3-soft: var(--accent-blue-soft);
+  --accent-rose: var(--accent-crimson);
+  --accent-rose-soft: var(--accent-crimson-soft);
+  --accent-violet: var(--accent-violet);
+  --accent-violet-soft: var(--accent-violet-soft);
+  --accent-green: var(--accent-green);
+  --accent-green-soft: var(--accent-green-soft);
   /* 3.0 brand aliases */
   --brand-navy: #050b1a;
   --brand-midnight: #0b1430;
@@ -76,10 +97,31 @@ html[data-theme="light"] {
   --accent-gold-soft: rgba(240, 124, 26, 0.12);
   --accent-crimson: #be123c;
   --accent-crimson-soft: rgba(190, 18, 60, 0.1);
+  --accent-blue: #2563eb;
+  --accent-blue-soft: rgba(37, 99, 235, 0.1);
+  --accent-violet: #7c3aed;
+  --accent-violet-soft: rgba(124, 58, 237, 0.1);
+  --accent-green: #059669;
+  --accent-green-soft: rgba(5, 150, 105, 0.1);
   --shadow-elevated: 0 16px 38px -18px rgba(11, 20, 48, 0.2);
   --orb-1: rgba(201, 162, 39, 0.16);
   --orb-2: rgba(240, 124, 26, 0.1);
   --orb-3: rgba(59, 91, 219, 0.08);
+  /* Short aliases used across BL 2.0 components */
+  --accent: var(--accent-teal);
+  --accent-strong: var(--accent-teal-strong);
+  --accent-soft: var(--accent-teal-soft);
+  --accent2: var(--accent-gold);
+  --accent2-strong: var(--accent-gold-strong);
+  --accent2-soft: var(--accent-gold-soft);
+  --accent3: var(--accent-blue);
+  --accent3-soft: var(--accent-blue-soft);
+  --accent-rose: var(--accent-crimson);
+  --accent-rose-soft: var(--accent-crimson-soft);
+  --accent-violet: var(--accent-violet);
+  --accent-violet-soft: var(--accent-violet-soft);
+  --accent-green: var(--accent-green);
+  --accent-green-soft: var(--accent-green-soft);
   --brand-navy: #0b1430;
   --brand-midnight: #16224a;
   --brand-gold: var(--accent-teal);
@@ -744,6 +786,127 @@ html.overlay-open body {
 }
 .ad-slot:has(ins[data-ad-status='unfilled']) {
   display: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Scroll-Reveal Animations — Business Law 2.0
+   Fade + slide up on scroll, staggered by index
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes bl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bl-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bl-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bl-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bl-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bl-glow-pulse {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.22; }
+}
+
+@keyframes bl-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Scroll-reveal: elements start hidden, JS adds .bl-reveal--visible to animate in */
+.bl-reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.bl-reveal--visible {
+  animation: bl-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.bl-reveal--left.bl-reveal--visible {
+  animation-name: bl-slide-left;
+}
+.bl-reveal--right.bl-reveal--visible {
+  animation-name: bl-slide-right;
+}
+.bl-reveal--scale.bl-reveal--visible {
+  animation-name: bl-scale-in;
+}
+
+/* Stagger delays for children */
+.bl-stagger > * {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.bl-stagger--visible > * {
+  animation: bl-fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.bl-stagger--visible > *:nth-child(1) { animation-delay: 0.05s; }
+.bl-stagger--visible > *:nth-child(2) { animation-delay: 0.12s; }
+.bl-stagger--visible > *:nth-child(3) { animation-delay: 0.19s; }
+.bl-stagger--visible > *:nth-child(4) { animation-delay: 0.26s; }
+.bl-stagger--visible > *:nth-child(5) { animation-delay: 0.33s; }
+.bl-stagger--visible > *:nth-child(6) { animation-delay: 0.40s; }
+.bl-stagger--visible > *:nth-child(7) { animation-delay: 0.47s; }
+.bl-stagger--visible > *:nth-child(8) { animation-delay: 0.54s; }
+.bl-stagger--visible > *:nth-child(n+9) { animation-delay: 0.61s; }
+
+/* Animated gradient header orbs */
+.bl-orb {
+  animation: bl-glow-pulse 6s ease-in-out infinite;
+}
+
+/* Shimmer gradient text */
+.bl-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--accent-teal-strong) 0%,
+    var(--accent-gold) 25%,
+    var(--accent-teal) 50%,
+    var(--accent-gold) 75%,
+    var(--accent-teal-strong) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: bl-shimmer 4s linear infinite;
 }
 @media print {
   .ad-slot,

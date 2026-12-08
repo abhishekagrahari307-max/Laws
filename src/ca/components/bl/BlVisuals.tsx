@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card } from '../ui';
 import { Icon } from '../icons';
+import { Reveal, StaggerGroup } from '../../lib/scrollReveal';
 import type { VisualLearning } from '../../types';
 
 // ── Mind Map ────────────────────────────────────────────────────────────────
@@ -251,28 +252,30 @@ export function VisualGallery({ visuals }: { visuals: VisualLearning[] }) {
   const shown = visuals.filter((v) => !active || v.id === active);
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {visuals.map((v) => (
-          <button
-            key={v.id}
-            onClick={() => setActive(v.id === active ? null : v.id)}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-              active === v.id
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-            }`}
-          >
-            {KIND_LABELS[v.kind] || v.kind}
-          </button>
-        ))}
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-2">
+      <Reveal>
+        <div className="flex flex-wrap gap-2">
+          {visuals.map((v) => (
+            <button
+              key={v.id}
+              onClick={() => setActive(v.id === active ? null : v.id)}
+              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                active === v.id
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_4px_16px_-8px_var(--accent)]'
+                  : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              {KIND_LABELS[v.kind] || v.kind}
+            </button>
+          ))}
+        </div>
+      </Reveal>
+      <StaggerGroup className="grid gap-3 sm:grid-cols-2 lg:grid-cols-2">
         {shown.map((v) => (
-          <Card key={v.id}>
+          <Card key={v.id} className="hover:shadow-[0_12px_32px_-16px_var(--accent2)]">
             <VisualRenderer vis={v} />
           </Card>
         ))}
-      </div>
+      </StaggerGroup>
     </div>
   );
 }
