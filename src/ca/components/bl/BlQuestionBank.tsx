@@ -27,6 +27,37 @@ const TYPE_COLORS: Record<BlQuestionType, string> = {
   'practical': 'green',
 };
 
+// ── Attempt tracking helper ─────────────────────────────────────────────────
+type BlAttemptData = { attempts: number; correct: number; incorrect: number };
+const BL_ATTEMPTS_KEY = 'bl-attempts';
+
+function loadBlAttempts(): Record<string, BlAttemptData> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const stored = window.localStorage.getItem(BL_ATTEMPTS_KEY);
+    return stored ? JSON.parse(stored) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveBlAttempts(data: Record<string, BlAttemptData>) {
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem(BL_ATTEMPTS_KEY, JSON.stringify(data));
+  }
+}
+
+function recordBlAttempt(qid: string, isCorrect: boolean) {
+  const data = loadBlAttempts();
+  const existing = data[qid] || { attempts: 0, correct: 0, incorrect: 0 };
+  data[qid] = {
+    attempts: existing.attempts + 1,
+    correct: existing.correct + (isCorrect ? 1 : 0),
+    incorrect: existing.incorrect + (isCorrect ? 0 : 1),
+  };
+  saveBlAttempts(data);
+}
+
 export function BlQuestionBank({ chapterId }: { chapterId?: string; onNavigate?: (id: string) => void }) {
   const [selectedChapter, setSelectedChapter] = useState(chapterId || BUSINESS_LAW_CHAPTERS[0].id);
   const [selectedType, setSelectedType] = useState<BlQuestionType | 'all'>('all');
@@ -125,10 +156,11 @@ export function BlQuestionBank({ chapterId }: { chapterId?: string; onNavigate?:
                     {q.options.map((opt) => (
                       <div
                         key={opt.id}
-                        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs ${
+                        onClick={() => recordBlAttempt(q.id, !!opt.correct)}
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-xs transition ${
                           opt.correct
                             ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                            : 'bg-[var(--bg-card-hover)] text-[var(--text-secondary)]'
+                            : 'bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:bg-[var(--accent-soft)]'
                         }`}
                       >
                         <span className="font-bold">{opt.id}.</span>
@@ -189,7 +221,9 @@ export function BlExamSimulator({ chapterId, onNavigate }: { chapterId?: string;
   const submit = () => {
     let correct = 0;
     pool.forEach((q) => {
-      if (answers[q.id] && q.options?.some((o) => o.correct && o.id === answers[q.id])) correct++;
+      const isCorrect = answers[q.id] && q.options?.some((o) => o.correct && o.id === answers[q.id]);
+      if (isCorrect) correct++;
+      recordBlAttempt(q.id, !!isCorrect);
     });
     setResults({ correct, total: pool.length });
     setActive('result');
@@ -312,76 +346,117 @@ export function BlExamSimulator({ chapterId, onNavigate }: { chapterId?: string;
 
 // ── Mistake Intelligence ─────────────────────────────────────────────────────
 export function BlMistakeIntelligence({ onNavigate }: { onNavigate?: (id: string) => void }) {
-  // Simulated mistake tracking — in production this comes from localStorage/attempt data
-  const [mistakes, setMistakes] = useState<Record<string, number>>(() => {
-    const stored = typeof window !== 'undefined' ? window.localStorage.getItem('bl-mistakes') : null;
+  // Real attempt tracking: each question has {attempts, correct, incorrect}
+  const [attempts, setAttempts] = useState<Record<string, { attempts: number; correct: number; incorrect: number }>>(() => {
+    const stored = typeof window !== 'undefined' ? window.localStorage.getItem('bl-attempts') : null;
     return stored ? JSON.parse(stored) : {};
   });
 
-  const chapterMistakeCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    Object.entries(mistakes).forEach(([qid, count]) => {
-      const q = BUSINESS_LAW_QUESTIONS.find((q) => q.id === qid);
-      if (q) counts[q.chapterId] = (counts[q.chapterId] || 0) + count;
-    });
-    return counts;
-  }, [mistakes]);
-
-  const totalMistakes = Object.values(mistakes).reduce((a, b) => a + b, 0);
-  const topMistakes = Object.entries(mistakes).sort((a, b) => b[1] - a[1]).slice(0, 5);
-
-  const recordMistake = (qid: string) => {
-    setMistakes((prev) => {
-      const next = { ...prev, [qid]: (prev[qid] || 0) + 1 };
-      if (typeof window !== 'undefined') window.localStorage.setItem('bl-mistakes', JSON.stringify(next));
+  const recordAttempt = (qid: string, isCorrect: boolean) => {
+    setAttempts((prev) => {
+      const existing = prev[qid] || { attempts: 0, correct: 0, incorrect: 0 };
+      const next = {
+        ...prev,
+        [qid]: {
+          attempts: existing.attempts + 1,
+          correct: existing.correct + (isCorrect ? 1 : 0),
+          incorrect: existing.incorrect + (isCorrect ? 0 : 1),
+        },
+      };
+      if (typeof window !== 'undefined') window.localStorage.setItem('bl-attempts', JSON.stringify(next));
       return next;
     });
   };
 
-  const clearMistakes = () => {
-    setMistakes({});
-    if (typeof window !== 'undefined') window.localStorage.removeItem('bl-mistakes');
+  const clearAttempts = () => {
+    setAttempts({});
+    if (typeof window !== 'undefined') window.localStorage.removeItem('bl-attempts');
   };
+
+  const totalAttempts = Object.values(attempts).reduce((a, b) => a + b.attempts, 0);
+  const totalCorrect = Object.values(attempts).reduce((a, b) => a + b.correct, 0);
+  const totalIncorrect = Object.values(attempts).reduce((a, b) => a + b.incorrect, 0);
+  const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+  // Chapter-level stats
+  const chapterStats = useMemo(() => {
+    const stats: Record<string, { attempts: number; correct: number; incorrect: number }> = {};
+    Object.entries(attempts).forEach(([qid, data]) => {
+      const q = BUSINESS_LAW_QUESTIONS.find((q) => q.id === qid);
+      if (q) {
+        if (!stats[q.chapterId]) stats[q.chapterId] = { attempts: 0, correct: 0, incorrect: 0 };
+        stats[q.chapterId].attempts += data.attempts;
+        stats[q.chapterId].correct += data.correct;
+        stats[q.chapterId].incorrect += data.incorrect;
+      }
+    });
+    return stats;
+  }, [attempts]);
+
+  const chapterAccuracy = (cid: string) => {
+    const s = chapterStats[cid];
+    return s ? Math.round((s.correct / s.attempts) * 100) : 0;
+  };
+
+  // Top mistakes (sorted by incorrect count)
+  const topMistakes = useMemo(() => {
+    return Object.entries(attempts)
+      .filter(([_, d]) => d.incorrect > 0)
+      .sort((a, b) => b[1].incorrect - a[1].incorrect)
+      .slice(0, 5);
+  }, [attempts]);
 
   return (
     <div className="space-y-4">
-      <SectionTitle title="Mistake Intelligence" subtitle="Track repeated mistakes and focus your revision" icon={<Icon name="Brain" />} />
+      <SectionTitle title="Mistake Intelligence" subtitle="Track your attempts, accuracy, and weak areas" icon={<Icon name="Brain" />} />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      {/* Stats */}
+      <div className="grid gap-3 sm:grid-cols-4">
         <Card className="text-center">
-          <div className="text-2xl font-extrabold text-[var(--accent)]">{totalMistakes}</div>
-          <div className="text-xs text-[var(--text-muted)]">Total Mistakes Tracked</div>
+          <div className="text-2xl font-extrabold text-[var(--accent)]">{totalAttempts}</div>
+          <div className="text-xs text-[var(--text-muted)]">Total Attempts</div>
         </Card>
         <Card className="text-center">
-          <div className="text-2xl font-extrabold text-[var(--accent2)]">{Object.keys(mistakes).length}</div>
-          <div className="text-xs text-[var(--text-muted)]">Unique Mistake Topics</div>
+          <div className="text-2xl font-extrabold text-[#34d399]">{totalCorrect}</div>
+          <div className="text-xs text-[var(--text-muted)]">Correct</div>
         </Card>
         <Card className="text-center">
-          <div className="text-2xl font-extrabold text-[var(--accent3)]">{Object.keys(chapterMistakeCounts).length}</div>
-          <div className="text-xs text-[var(--text-muted)]">Chapters Affected</div>
+          <div className="text-2xl font-extrabold text-[var(--accent-rose)]">{totalIncorrect}</div>
+          <div className="text-xs text-[var(--text-muted)]">Incorrect</div>
+        </Card>
+        <Card className="text-center">
+          <div className="text-2xl font-extrabold text-[var(--accent2)]">{accuracy}%</div>
+          <div className="text-xs text-[var(--text-muted)]">Overall Accuracy</div>
         </Card>
       </div>
 
-      {/* Weak chapters */}
-      {Object.keys(chapterMistakeCounts).length > 0 && (
+      {/* Chapter performance */}
+      {Object.keys(chapterStats).length > 0 && (
         <div>
-          <SectionTitle title="Weak Chapters" subtitle="Chapters with the most mistakes" icon={<Icon name="AlertTriangle" />} />
+          <SectionTitle title="Chapter Performance" subtitle="Accuracy breakdown across chapters" icon={<Icon name="BarChart3" />} />
           <div className="space-y-2">
-            {Object.entries(chapterMistakeCounts).sort((a, b) => b[1] - a[1]).map(([cid, count]) => {
-              const ch = BUSINESS_LAW_CHAPTERS.find((c) => c.id === cid)!;
-              const max = Math.max(...Object.values(chapterMistakeCounts));
-              return (
-                <Card key={cid} className="!p-3">
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm font-semibold text-[var(--text-primary)]">{ch.title}</div>
-                    <Badge tone="rose">{count} mistakes</Badge>
-                  </div>
-                  <div className="mt-2 h-2 rounded-full bg-[var(--bg-card-hover)]">
-                    <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${(count / max) * 100}%` }} />
-                  </div>
-                </Card>
-              );
-            })}
+            {Object.entries(chapterStats)
+              .sort((a, b) => b[1].incorrect - a[1].incorrect)
+              .map(([cid, s]) => {
+                const ch = BUSINESS_LAW_CHAPTERS.find((c) => c.id === cid)!;
+                const acc = chapterAccuracy(cid);
+                return (
+                  <Card key={cid} className="!p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-semibold text-[var(--text-primary)]">{ch.title}</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">{s.attempts} attempts · {s.correct} correct · {s.incorrect} incorrect</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge tone={acc >= 70 ? 'green' : acc >= 50 ? 'gold' : 'rose'}>{acc}%</Badge>
+                      </div>
+                    </div>
+                    <div className="mt-2 h-2 rounded-full bg-[var(--bg-card-hover)]">
+                      <div className="h-full rounded-full" style={{ width: `${acc}%`, background: acc >= 70 ? '#34d399' : acc >= 50 ? 'var(--accent)' : 'var(--accent-rose)' }} />
+                    </div>
+                  </Card>
+                );
+              })}
           </div>
         </div>
       )}
@@ -391,22 +466,22 @@ export function BlMistakeIntelligence({ onNavigate }: { onNavigate?: (id: string
         <div>
           <SectionTitle title="Top Mistake Topics" subtitle="Most frequently incorrect questions" icon={<Icon name="History" />} />
           <div className="space-y-2">
-            {topMistakes.map(([qid, count]) => {
+            {topMistakes.map(([qid, data]) => {
               const q = BUSINESS_LAW_QUESTIONS.find((q) => q.id === qid)!;
               return (
                 <Card key={qid} className="!p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="text-xs font-semibold text-[var(--text-primary)] line-clamp-2">{q.question}</div>
-                    <Badge tone="rose">{count}×</Badge>
+                    <Badge tone="rose">{data.incorrect}× wrong</Badge>
                   </div>
                   <div className="mt-1 text-xs text-[var(--text-muted)]">
                     <span className="font-semibold text-[var(--accent2)]">Correct answer:</span> {q.options?.find((o) => o.correct)?.text || q.answer}
                   </div>
                   <button
-                    onClick={() => recordMistake(qid)}
+                    onClick={() => recordAttempt(qid, false)}
                     className="mt-1.5 text-[11px] font-semibold text-[var(--accent-rose)] hover:underline"
                   >
-                    + Mark again
+                    + Mark as wrong again
                   </button>
                 </Card>
               );
@@ -415,18 +490,28 @@ export function BlMistakeIntelligence({ onNavigate }: { onNavigate?: (id: string
         </div>
       )}
 
+      {/* Empty state */}
+      {totalAttempts === 0 && (
+        <Card className="!p-6 text-center">
+          <Icon name="Activity" size={32} className="mx-auto text-[var(--text-muted)]" />
+          <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">No attempts yet</div>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">Answer MCQs in the Question Bank or take an Exam Simulator to start tracking your accuracy.</p>
+          {onNavigate && <Button className="mt-3" onClick={() => onNavigate('bl-questions')}>Start Practice</Button>}
+        </Card>
+      )}
+
       {/* CTA */}
-      <Card className="!p-4 text-center">
-        <Icon name="Lightbulb" size={32} className="mx-auto text-[var(--accent)]" />
-        <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">Focus your revision</div>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">Practice the questions you've gotten wrong most often.</p>
-        <div className="mt-3 flex justify-center gap-2">
-          {onNavigate && <Button className="" onClick={() => onNavigate('bl-questions')}>Practice Mistakes</Button>}
-          {totalMistakes > 0 && (
-            <Button variant="ghost" className="" onClick={clearMistakes}>Clear All Mistakes</Button>
-          )}
-        </div>
-      </Card>
+      {totalAttempts > 0 && (
+        <Card className="!p-4 text-center">
+          <Icon name="Lightbulb" size={32} className="mx-auto text-[var(--accent)]" />
+          <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">Focus your revision</div>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">Practice the questions you've gotten wrong most often to improve your accuracy.</p>
+          <div className="mt-3 flex justify-center gap-2">
+            {onNavigate && <Button className="" onClick={() => onNavigate('bl-questions')}>Practice Mistakes</Button>}
+            <Button variant="ghost" className="" onClick={clearAttempts}>Reset Attempt Data</Button>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
