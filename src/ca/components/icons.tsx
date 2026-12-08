@@ -6,7 +6,9 @@ import {
   PiggyBank, Hourglass, PenLine, ArrowLeftRight, BookMarked, HelpCircle, Circle,
   Search, Sun, Moon, Menu, ChevronRight, Bookmark, CheckCircle2,
   AlertTriangle, Globe, Layers, Target, Zap, Flag, Gauge,
-  type LucideIcon,
+  Network, Share2, GitBranch, GitCompare, Clock, Workflow, Brain,
+  GitMerge, Filter, Map, Route, Lightbulb, RotateCcw, History,
+  BookMarked as BookMarked2, type LucideIcon,
 } from 'lucide-react';
 
 const MAP: Record<string, LucideIcon> = {
@@ -17,6 +19,9 @@ const MAP: Record<string, LucideIcon> = {
   PiggyBank, Hourglass, PenLine, ArrowLeftRight, BookMarked, HelpCircle, Circle,
   Search, Sun, Moon, Menu, ChevronRight, Bookmark, CheckCircle2, AlertTriangle,
   Globe, Layers, Target, Zap, Flag, Gauge,
+  Network, Share2, GitBranch, GitCompare, Clock, Workflow, Brain,
+  GitMerge, Filter, Map, Route, Lightbulb, RotateCcw, History,
+  BookMarked2,
 };
 
 export function Icon({ name, className, size = 18 }: { name: string; className?: string; size?: number }) {

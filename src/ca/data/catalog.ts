@@ -357,6 +357,17 @@ export const MODULES: ModuleDef[] = [
   { id: 'community', label: 'Student Community', icon: 'Users', category: 'tools' },
   { id: 'automation', label: 'Auto Content Engine', icon: 'Bot', category: 'manage', badge: 'New' },
   { id: 'admin', label: 'Admin Panel', icon: 'ShieldCheck', category: 'manage' },
+  // ── Business Law 2.0 — Bharat Business Law Academy ──
+  { id: 'bl-dashboard', label: 'BL Dashboard', icon: 'LayoutDashboard', category: 'learn', badge: 'New' },
+  { id: 'bl-hub', label: 'BL Learning Hub', icon: 'BookOpen', category: 'learn', badge: 'New' },
+  { id: 'bl-questions', label: 'BL Question Bank', icon: 'Database', category: 'practice', badge: '1,650' },
+  { id: 'bl-exam', label: 'BL Exam Simulator', icon: 'Timer', category: 'practice', badge: 'New' },
+  { id: 'bl-ai', label: 'BL AI Tutor', icon: 'Sparkles', category: 'intelligence', badge: 'AI' },
+  { id: 'bl-revision', label: 'BL Revision', icon: 'CalendarClock', category: 'intelligence' },
+  { id: 'bl-mistakes', label: 'BL Mistake Intel', icon: 'Brain', category: 'intelligence', badge: 'New' },
+  { id: 'bl-section-map', label: 'BL Section Mapping', icon: 'Map', category: 'library' },
+  { id: 'bl-caselaws', label: 'BL Case Laws', icon: 'Scale', category: 'library' },
+  { id: 'bl-visuals', label: 'BL Visual Studio', icon: 'Network', category: 'library', badge: 'New' },
 ];
 
 export const MODULE_CATEGORIES: { id: ModuleDef['category']; label: string }[] = [
