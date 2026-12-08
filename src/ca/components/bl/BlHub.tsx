@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Card, SectionTitle, Badge } from '../ui';
 import { Icon } from '../icons';
 import { BUSINESS_LAW_CHAPTERS, LEARNING_MODULES, VISUAL_LEARNING, BARE_ACTS, CASE_LAWS, REVISION_SETS, LEGAL_ACCURACY_NOTES } from '../../data/businessLawData';
+import { INFOGRAPHIC_VISUALS } from '../../data/businessLawInfographics';
 import { BUSINESS_LAW_QUESTIONS } from '../../data/businessLawQuestions';
 import { VisualGallery } from './BlVisuals';
 import type { LearningModuleKind } from '../../types';
@@ -37,7 +38,7 @@ export function BusinessLawHub({ onNavigate }: { onNavigate: (id: string) => voi
   const [chapterId, setChapterId] = useState(BUSINESS_LAW_CHAPTERS[0].id);
 
   const modules = useMemo(() => LEARNING_MODULES.filter((m) => m.chapterId === chapterId), [chapterId]);
-  const visuals = useMemo(() => VISUAL_LEARNING.filter((v) => v.chapterId === chapterId), [chapterId]);
+  const visuals = useMemo(() => [...VISUAL_LEARNING.filter((v) => v.chapterId === chapterId), ...INFOGRAPHIC_VISUALS.filter((v) => v.chapterId === chapterId)], [chapterId]);
   const cases = useMemo(() => CASE_LAWS.filter((c) => c.chapterId === chapterId), [chapterId]);
   const act = useMemo(() => BARE_ACTS.find((a) => a.chapterId === chapterId), [chapterId]);
   const revisions = useMemo(() => REVISION_SETS.filter((r) => r.chapterId === chapterId), [chapterId]);
@@ -89,7 +90,7 @@ export function BusinessLawHub({ onNavigate }: { onNavigate: (id: string) => voi
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         <StatCard icon="Database" label="Questions" value={String(questions.length)} />
         <StatCard icon="FileText" label="Modules" value="10" />
-        <StatCard icon="Network" label="Visuals" value="8" />
+        <StatCard icon="Network" label="Visuals" value={String(VISUAL_LEARNING.filter((v) => v.chapterId === chapterId).length + INFOGRAPHIC_VISUALS.filter((v) => v.chapterId === chapterId).length)} />
         <StatCard icon="Scale" label="Case Laws" value={String(cases.length)} />
         <StatCard icon="Scale" label="Act Sections" value={String(act?.sections.length || 0)} />
         <StatCard icon="RotateCcw" label="Revision Sets" value={String(revisions.length)} />
